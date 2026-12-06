@@ -1,260 +1,90 @@
 # AGENTS.md — Bibleasy Frontend
 
-Guidance for AI coding agents and contributors working on this codebase. Follow these conventions so new work stays consistent with existing patterns.
+Rules for AI agents and contributors. This file is loaded into every agent session, so it holds only what can't be learned by reading the code: commands, conventions, gotchas and the definition of done.
 
-## Deep-dive docs
+How each part works — decisions, flows, patterns — lives in [`docs/`](./docs/README.md) (Portuguese prose). For reader work start at [`docs/domains/bible/overview.md`](./docs/domains/bible/overview.md); for tests, [`docs/testing/vitest.md`](./docs/testing/vitest.md).
 
-Domain-specific guides (Portuguese prose, English filenames) live under **[`docs/`](./docs/README.md)** — **`core/`** (HTTP, shell, UI, SEO) vs **`domains/`** (bible, home, help) vs **`testing/`**. Start at [`docs/domains/bible/overview.md`](./docs/domains/bible/overview.md) for reader work, or [`docs/core/`](./docs/core/) for shared app infrastructure.
+## Product
 
-## Product context
+- **Bibleasy** — Nuxt 4 web app for reading the Bible online ([bibleasy.com](https://bibleasy.com)).
+- Consumes the REST API of [bibleasy-backend](https://github.com/viniciusrvcruz/bibleasy-backend); local dev needs it running.
+- **UI language is pt-BR**: visible strings, `aria-label`s, meta descriptions, schema.org.
+- **English** for code comments (explain *why*, don't narrate), commits, this file and `docs/testing/`. The rest of `docs/` is Portuguese.
 
-- **Bibleasy** (`bibleasy-frontend` in `package.json`) is a **Nuxt 4** web app for reading the Bible online.
-- **Production:** [https://bibleasy.com](https://bibleasy.com)
-- **Backend API:** [bibleasy-backend](https://github.com/viniciusrvcruz/bibleasy-backend) — this frontend consumes its REST API; local dev requires a running backend and valid env vars.
-- **Primary locale for copy and SEO** is **pt-BR** (UI strings, meta descriptions, schema.org). Technical docs and this file are in **English** by convention for tooling.
-- **Code comments** must be in **English**.
+## Stack
 
-## Tech stack
+Nuxt 4 (Vue 3, `<script setup>`, TypeScript) · Tailwind CSS v4 + DaisyUI · PrimeVue (Aura) for complex widgets · Pinia · Zod v4 · `@nuxt/icon` behind a local `Icon` wrapper · `@nuxtjs/seo` + PWA · Vitest + `@nuxt/test-utils`.
 
-| Area | Choice |
-|------|--------|
-| Framework | [Nuxt 4](https://nuxt.com/) (Vue 3, `<script setup>`, Composition API) |
-| Language | TypeScript |
-| Styling | Tailwind CSS v4 (Vite plugin), [DaisyUI](https://daisyui.com/) themes |
-| Components | PrimeVue (Aura preset via `@primeuix/themes`), local Vue SFCs |
-| State | Pinia (`@pinia/nuxt`) |
-| HTTP | `$fetch` wrapper (`app/plugins/api.ts`) exposed as `useNuxtApp().$api` |
-| Validation / API shapes | Zod (`zod` v4) |
-| Icons | `@nuxt/icon` — registered component name **`NuxtIcon`**; prefer semantic **`Icon`** wrapper (`app/components/Icon.vue`) |
-| SEO | `@nuxtjs/seo`, PWA (`@vite-pwa/nuxt`), analytics (`nuxt-gtag`, `nuxt-clarity-analytics`) |
-| Testing | [Vitest](https://vitest.dev/) + [`@nuxt/test-utils`](https://nuxt.com/docs/getting-started/testing) (unit, Nuxt runtime, e2e) |
+No ESLint in-repo: `nuxt typecheck` is the static check; match surrounding style.
 
-There is **no ESLint config** in-repo at the time of writing; rely on TypeScript and match surrounding style.
+## Commands
 
-## Local development
-
-**Prefer Docker** for installing dependencies, running scripts, and verifying builds. The project ships with **`docker-compose.yml`** (service **`bible_frontend`**, container name **`bible_frontend`**, Node 24, port **3000**). Agents should run npm/nuxt commands **inside the container** unless Docker is unavailable or the user explicitly asks for a host install.
-
-### Docker workflow (preferred)
+Run everything **inside the Docker container** `bible_frontend` (Node 24, port 3000). Host npm only if Docker is unavailable or the user asks.
 
 ```bash
-cp .env.example .env   # NUXT_API_BASE_URL=http://bible_api:8080 when backend runs on bible_network
+cp .env.example .env              # first time only
+docker compose up -d              # the container is often stopped — start it first
 
-docker compose up -d
-
-# One-off commands (preferred pattern for agents)
-docker compose exec bible_frontend npm install
-docker compose exec bible_frontend npm run dev      # http://localhost:3000
-
-# Interactive shell when needed
-docker compose exec bible_frontend bash
+docker compose exec -T bible_frontend npm install
+docker compose exec -T bible_frontend npm run dev          # http://localhost:3000
+docker compose exec -T bible_frontend npx nuxt typecheck
+docker compose exec -T bible_frontend npm run test:unit    # Node, fast
+docker compose exec -T bible_frontend npm run test:nuxt    # Nuxt runtime + happy-dom
+docker compose exec -T bible_frontend npm run test:e2e     # full server, slow (~45s+ setup)
+docker compose exec -T bible_frontend npm test             # all three projects (what CI runs)
+docker compose exec -T bible_frontend npm run build
+docker compose exec -T bible_frontend npx vitest run --project nuxt <file>   # one file
 ```
 
-| Command (inside container) | Purpose |
-|----------------------------|---------|
-| `npm run dev` | Dev server with HMR |
-| `npm run build` | Production build |
-| `npm run preview` | Preview production build |
-| `npx nuxt typecheck` | TypeScript check (runs in CI) |
-| `npm test` | Run all Vitest projects (unit, nuxt, e2e) |
-| `npm run test:unit` | Pure unit tests only (Node, fast) |
-| `npm run test:nuxt` | Tests that need the Nuxt runtime (DOM, auto-imports) |
-| `npm run test:e2e` | End-to-end tests via `@nuxt/test-utils/e2e` |
-| `npm run test:watch` | Vitest watch mode |
+`-T` disables the TTY for non-interactive runs. CI (`.github/workflows/ci.yml`) runs typecheck → `npm test` → build.
 
-**Env in Docker:** set **`NUXT_PUBLIC_API_BASE_URL`** to a URL reachable from the browser (e.g. `http://localhost:8080`). Set **`NUXT_API_BASE_URL`** to the backend hostname on **`bible_network`** (e.g. `http://bible_api:8080`) for SSR/server-side `$api` calls.
+Env: `NUXT_PUBLIC_API_BASE_URL` must be reachable from the **browser** (`http://localhost:8080`); `NUXT_API_BASE_URL` is for SSR inside `bible_network` (`http://bible_api:8080`). `NUXT_API_KEY` is server-only. New vars go through the Zod parser in `app/utils/env.ts` and `runtimeConfig`.
 
-**Before opening a PR:** run typecheck, tests, and build **in the container** (mirrors CI):
+## Where code goes
 
-```bash
-docker compose exec bible_frontend npx nuxt typecheck
-docker compose exec bible_frontend npm test
-docker compose exec bible_frontend npm run build
-```
+Mirror the closest existing feature — same folder, same kind of file — before inventing a structure.
 
-### Host fallback (only when Docker is not an option)
+| Kind of code | Place |
+|--------------|-------|
+| UI | `app/components/<domain>/` (`bible`, `home`, `help`); `layout/` and `shared/` are cross-cutting |
+| Reader behavior | `app/composables/bible/` |
+| API calls | `app/composables/services/use<Resource>Service.ts` |
+| Pure helpers | `app/utils/` (`utils/bible/` for book metadata, URLs, sitemap) |
+| API shapes | `app/types/<entity>/<Entity>.schema.ts` (Zod) + `<Entity>.type.ts` (`z.infer`) |
+| Tests | `test/unit/` or `test/nuxt/`, **mirroring `app/`** |
 
-Node.js 20+ and npm on the host — same scripts as above, without `docker compose exec`.
+Logic that deserves a test lives in a composable or util; the SFC only wires it. `components/bible/chapter/index.vue` is already large — don't grow it with logic.
 
-## Repository layout
+## Conventions
 
-```
-app/
-  assets/css/main.css    # Tailwind entry + DaisyUI + shared @utility rules
-  components/            # Vue SFCs grouped by domain (see below)
-  composables/           # Shared composition logic (+ bible/, services/)
-  data/                  # Static TS data (e.g. verse of the day)
-  layouts/default.vue    # Shell: versions/books bootstrap, header, modals
-  pages/                 # File-based routes
-  plugins/               # Nuxt plugins (*.client.ts where needed)
-  stores/                # Pinia stores (defineStore)
-  types/<entity>/        # Zod schemas (*.schema.ts) + inferred types (*.type.ts)
-  utils/                 # env parsing, errors, helpers, bible/* book metadata
-  app.vue                # Root: NuxtLayout + NuxtPage
-server/
-  api/                   # Nitro routes (e.g. sitemap URL source)
-test/
-  unit/                  # Pure logic (Node env) — mirrors app/ (utils/, composables/, …)
-  nuxt/                  # Nuxt runtime (happy-dom) — mirrors app/ for DOM, components, composables
-  e2e/                   # Full app via @nuxt/test-utils/e2e — SSR, Nitro routes
-vitest.config.ts         # Vitest projects (unit / nuxt / e2e)
-.env.test                # Env vars loaded during Vitest runs
-nuxt.config.ts           # Modules, runtimeConfig, SEO, PWA, PrimeVue, color-mode
-```
+- **HTTP**: only through the shared `$api` instance. `useApiFetch<T>(url)` for SSR GETs; `useApi()` for mutations and client-only calls. No second client, no hardcoded URLs.
+- **Types**: Zod schema first, types inferred. Never a hand-written interface that duplicates a schema.
+- **Errors**: `createAppError(message, statusCode?)` from `app/utils/errors.ts` for user-facing failures.
+- **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code.
+- **Styling**: DaisyUI semantic classes and Tailwind utilities used nearby. PrimeVue only where DaisyUI falls short; don't override Aura tokens.
+- **Provide/inject**: `provideXContext` / `useXContext` pairs with a typed `InjectionKey`; the consumer throws without a provider (see `useSelectedVersesContext.ts`).
+- **Git**: branches `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`); PRs target `develop`, which is merged into `main` for release. Conventional Commits in English. Don't commit, push or open PRs unless asked.
 
-### `components/` grouping
+## Gotchas
 
-Use the same buckets when adding UI:
+Things that already bit someone.
 
-- **`bible/`** — Reader: chapter view, verse selector, search, modals tied to reading.
-- **`home/`** — Marketing / landing sections.
-- **`help/`** — Help center, FAQ, support forms.
-- **`layout/header/`** — Global chrome (theme, user/help menus).
-- **`shared/`** — Cross-cutting small widgets (e.g. social links).
+- **Setup code also runs on the server.** `window`, `document`, `localStorage`, `matchMedia` and DOM listeners go in `onMounted` or behind `import.meta.client` — module-level code in composables included.
+- **Every listener needs a cleanup** in `onBeforeUnmount`, with the same function reference. Global listeners otherwise leak across route changes.
+- **Keyboard shortcuts are global and coexist**: letters/`1-3` open the search (`layouts/default.vue`), `←`/`→` switch chapters (`useChapterKeyboardNavigation`). A new shortcut skips when `isInputFocused()`, when a modal is open, and with Ctrl/Alt/Shift/Meta, and goes in the shortcut table in [`docs/core/app-shell.md`](./docs/core/app-shell.md#atalhos-de-teclado).
+- **DaisyUI modals are checkboxes**, not `<dialog>` (`select_verse_modal`, the header `drawer`). "Is a modal open?" must check `dialog[open], .modal-toggle:checked`.
+- **Module-level state is a singleton** shared by every caller (`useHideOnScroll`, `useBibleFullscreen`). Intentional — but tests must reset it.
+- **`useCookie` and `inject` only work during setup**, not in event handlers or timers.
+- **Persisted keys are user data.** Renaming a cookie or localStorage key silently wipes every user's preferences, highlights or history. Migrate the old key or don't rename it.
+- **URL shapes ripple** into `useNavigateToBible`, `useBibleReference`, `app/utils/bible/sitemapUrls.ts` (+ its test) and `server/api/__sitemap__/urls.ts`.
+- **Every page needs the backend.** `layouts/default.vue` bootstraps versions and books and throws without them — dev and e2e need the API or mocks.
+- **Don't `mockNuxtImport('useRouter')`** in tests — the Nuxt test runtime crashes on setup. Use `vi.spyOn(useRouter(), 'push')`.
+- **`v-html` only for trusted backend content** (e.g. version copyright), never user input.
 
-Nested folders often expose a **folder component** via `index.vue` (e.g. `bible/chapter/index.vue` registers as **`BibleChapter`** in templates).
+## Definition of done
 
-### Pages and routes
-
-| Route | File | Role |
-|-------|------|------|
-| `/` | `pages/index.vue` | Landing / home |
-| `/bible` | `pages/bible/index.vue` | Bible entry redirect |
-| `/bible/[reference]` | `pages/bible/[reference]/index.vue` | Chapter reader (e.g. `gn.1`) |
-| `/help` | `pages/help/index.vue` | Help center |
-
-Bible reader URLs encode **book + chapter** (and optionally version) — see **`useBibleReference`** and **`useNavigateToBible`**. Keep **`server/api/__sitemap__/urls.ts`** in sync when URL patterns change.
-
-## Naming conventions
-
-- **Files**: `useSomething.ts` composables; `somethingStore.ts` stores; `Something.vue` or `index.vue` inside a PascalCase-friendly path for components.
-- **Pinia**: store ids like `'version'`; usage **`useVersionStore()`** (auto-imported from `stores/versionStore.ts`).
-- **API path helpers**: **`useChapterService`**, **`useBookService`**, etc. — factories returning **`useShow`**, **`useIndex`**, etc., built on **`useApiFetch`** / **`useApi`**.
-- **REST path segments** in composables: mirror backend resources (e.g. `versions/${version_id}/books/${book}/chapters/${chapter}`) — note **`version_id`** snake_case when matching API fields.
-- **Commits / branches**: Conventional Commits in English (`feat:`, `fix:`, `refactor:`, …).
-
-## Data fetching
-
-1. **Declarative SSR/data** — Prefer **`useApiFetch<T>(url)`** (`app/composables/useApiFetch.ts`): wraps `useFetch` with **`key: url`** and **`$fetch: useNuxtApp().$api`**. Use this from pages/services for GETs that should participate in SSR and dedupe.
-
-2. **Imperative JSON/Form calls** — **`useApi()`** (`app/composables/useApi.ts`): typed **`get` / `post` / `put` / `del`** on the same `$api` instance. Use for mutations, lazy loads, or non-SSR requests.
-
-3. **API base URL** — Plugin sets **`baseURL`** to **`${runtimeConfig.apiBaseUrl}/api/`** on server and **`${public.apiBaseUrl}/api/`** on client (`app/plugins/api.ts`). Server requests attach **`X-Api-Key`** from **`runtimeConfig.apiKey`** (never expose the key to the client).
-
-4. **Bootstrap** — Global versions/books loading lives in **`layouts/default.vue`**; chapter route **`pages/bible/[reference]/index.vue`** loads chapter data and coordinates stores.
-
-### API services (`composables/services/`)
-
-| Service | Typical methods | Resource |
-|---------|-----------------|----------|
-| `useVersionService` | `useIndex` | `versions` |
-| `useBookService` | `useIndex(version_id)` | `versions/{id}/books` |
-| `useChapterService` | `useShow(book, chapter, version_id)` | chapter payload |
-| `useVerseHighlightService` | CRUD helpers | verse highlights |
-| `useSupportService` | form submit | support tickets |
-
-Add new backend resources here — export path builders (e.g. `chapterResourcePath`) when reused.
-
-### Pinia stores (`stores/`)
-
-| Store | Responsibility |
-|-------|----------------|
-| `useVersionStore` | Selected version, books list, version switching |
-| `useLastChapterStore` | Persist last-read chapter reference |
-
-### Bible composables (`composables/bible/`)
-
-Reader-specific logic: `useBibleReference`, `useNavigateToBible`, `useChapterHistory`, `useSelectedVerses`, `useVerseHighlights`, `useVerseFocus`, `useProcessedVerseParts`, `useBibleFullscreen`, `useVerseOfTheDay`.
-
-## Types and validation
-
-- Per entity under **`app/types/<name>/`**:
-  - **`*Schema.ts`** — Zod schemas (export `somethingSchema`).
-  - **`*type.ts`** — `export type Something = z.infer<typeof somethingSchema>` (and related inferred types).
-- Reuse schemas across nested objects (e.g. `chapterSchema` imports `bookSchema`, `verseSchema`).
-- Bible book enums/metadata live in **`app/utils/bible/book.ts`** — use them for routing and sitemap generation, not ad-hoc strings.
-
-## Errors
-
-- Use **`createAppError(message, statusCode?)`** from **`app/utils/errors.ts`** for user-facing failures (wraps Nuxt **`createError`**; **`fatal`** is tied to client).
-
-## Testing
-
-Tests use **Vitest** with three projects defined in **`vitest.config.ts`** (see [Nuxt testing docs](https://nuxt.com/docs/getting-started/testing)):
-
-| Project | Directory | Environment | Use for |
-|---------|-----------|-------------|---------|
-| `unit` | `test/unit/` | Node | Pure functions, Zod schemas, book metadata — no Nuxt auto-imports |
-| `nuxt` | `test/nuxt/` | Nuxt + happy-dom | Components, composables, DOM helpers — use `mountSuspended`, `mockNuxtImport`, `registerEndpoint` |
-| `e2e` | `test/e2e/` | Node + Nuxt server | SSR pages, Nitro routes — use `$fetch` and `setup()` from `@nuxt/test-utils/e2e` |
-
-**Conventions:**
-
-- File pattern: `*.test.ts` or `*.spec.ts` under `test/<project>/`, **mirroring `app/`** (e.g. `app/utils/bible/book.ts` → `test/unit/utils/bible/book.test.ts`).
-- **`test/nuxt/`** files get Nuxt TypeScript context (`~/`, auto-imports). **`test/unit/`** imports source via `~/` alias configured in Vitest — do not rely on Nuxt runtime features there.
-- **`@nuxt/test-utils/runtime`** and **`@nuxt/test-utils/e2e`** must not be mixed in the same file.
-- Env for tests: **`.env.test`** (committed — fake values only; loaded automatically by Vitest). CI may override with GitHub secrets when set.
-- E2e tests that hit pages with API bootstrap (e.g. **`layouts/default.vue`**) need a reachable backend or mocks. Prefer **unit tests** for Nitro route logic (see **`app/utils/bible/sitemapUrls.ts`**) — full **`@nuxt/test-utils/e2e`** `setup()` rebuilds the app and is slow (~45s+); reserve e2e for true SSR/page or browser flows.
-
-**Helpers (Nuxt runtime tests):**
-
-- **`mountSuspended`** — mount Vue components with Nuxt context (`@nuxt/test-utils/runtime`).
-- **`mockNuxtImport`** / **`mockComponent`** — mock auto-imports and components.
-- **`registerEndpoint`** — mock Nitro endpoints for component data fetching.
-
-**CI:** `.github/workflows/ci.yml` runs `npm test` after typecheck and before build.
-
-## Environment
-
-- **`app/utils/env.ts`** parses **`import.meta.env`** with Zod (`NUXT_PUBLIC_API_BASE_URL`, `NUXT_API_KEY`, etc.).
-- **`nuxt.config.ts`** reads **`env`** for **`runtimeConfig`** — keep new secrets/public vars consistent with that pattern.
-
-| Variable | Client | Server | Notes |
-|----------|--------|--------|-------|
-| `NUXT_PUBLIC_API_BASE_URL` | ✓ | fallback | Browser API base |
-| `NUXT_API_BASE_URL` | — | ✓ | SSR/internal (Docker hostnames) |
-| `NUXT_API_KEY` | — | ✓ | `X-Api-Key` header |
-| `NUXT_PUBLIC_DEFAULT_VERSION_ABBREVIATION` | ✓ | — | Optional default version |
-
-## Styling and theming
-
-- Global styles: **`app/assets/css/main.css`** — `@import "tailwindcss"`, DaisyUI `@plugin`, CSS variables (e.g. **`--h-header`**), **`@utility`** helpers (`h-header`, `top-header`, `h-screen-header`), **`color-scheme`** rules per DaisyUI theme.
-- Prefer **DaisyUI semantic classes** (`bg-base-100`, `btn`, etc.) and Tailwind utilities already used nearby.
-- **Color mode**: `@nuxtjs/color-mode` with cookie storage key **`theme`** (`dataValue: 'theme'`). Theme list UI: **`ThemeSelectorPopover.vue`**.
-- **PrimeVue**: use for complex widgets (dialogs, inputs) where DaisyUI alone is insufficient; Aura preset is configured globally — avoid overriding theme tokens without reason.
-
-## Icons
-
-- Use **`Icon`** with semantic keys (`icon="search"`, `icon="book_open"`) — maps to Iconify collections in **`Icon.vue`**.
-- Add new icons to **`ICON_MAP`** in `Icon.vue`; do not scatter raw Iconify strings across templates.
-
-## Plugins
-
-- **`app/plugins/api.ts`** — shared `$api` instance (always loaded).
-- **`app/plugins/theme-color.client.ts`** — client-only theme-color meta updates (suffix **`.client.ts`** for browser-only code).
-
-## What agents should do
-
-- **Run commands in Docker first**: use **`docker compose exec bible_frontend <command>`** for `npm install`, `npm run dev`, `npm run build`, `npm test`, `npx nuxt typecheck`, and similar tasks. Start the stack with **`docker compose up -d`** if the container is not running.
-- **Add tests** mirroring **`app/`** layout under **`test/unit/`** or **`test/nuxt/`**; use **`test/e2e/`** only for full-server SSR or browser flows.
-- **Match domain boundaries**: API glue in **`composables/services/`**, reader behavior in **`composables/bible/`**, pure helpers in **`utils/`**.
-- **Add or extend Zod schemas** when API payloads or forms gain fields; infer types from schemas rather than duplicating interfaces.
-- **Use existing bootstrap flows**: do not bypass `$api` for same-origin API calls; respect server-only headers.
-- **Preserve pt-BR** for visible strings and SEO unless explicitly asked otherwise.
-- **Write code comments in English.**
-- **Keep changes scoped** — follow the same file placement and naming as neighboring features.
-- **Mirror the nearest feature** when adding UI or API glue — open an existing file in the same folder first.
-
-## What agents should avoid
-
-- Running npm/nuxt commands on the host when the **`bible_frontend`** container is available — prefer Docker for a consistent Node 24 environment and **`bible_network`** connectivity to the backend.
-- Introducing a second HTTP client for the main API without strong reason.
-- Hardcoding API URLs outside **`runtimeConfig`** / **`env`** validation.
-- Adding duplicate type definitions that drift from Zod schemas.
-- Large unrelated refactors mixed with feature work.
-- Using **`NuxtIcon`** directly in feature components when a semantic **`Icon`** key could be added instead.
-- Exposing **`NUXT_API_KEY`** or server-only config to client code.
-
----
-
-When in doubt, open the closest existing feature (same folder and file type) and mirror its structure.
+1. **Scope** — everything asked, nothing unrelated mixed in. Out-of-scope problems you notice: mention them, don't fix them.
+2. **Tests** — new behavior is tested in the cheapest Vitest project that can run it, including the guards (each early `return` is a case) and cleanup. A bug fix comes with a test that fails without it.
+3. **UI** — pt-BR copy and `aria-label`s; keyboard-reachable controls; works on mobile and `lg+`, light and dark themes.
+4. **Docs** — only when a **rule, decision or flow** changed (first of a new pattern, a gotcha, a cross-file flow, a shortcut/cookie/route). A new file following an existing pattern needs no doc. Docs must never **contradict** the code — fix stale statements you touch. General rules and gotchas belong here; the rest in the area's `docs/` file.
+5. **Verified in Docker** — typecheck, `test:unit`, `test:nuxt` and build green; `test:e2e` too when SSR pages or `server/` changed. Check exit codes. Anything not run is reported as not run — never as passing.

@@ -35,6 +35,7 @@ useCookie<string | null>('cookie-name', { maxAge: 60 * 60 * 24 * 365 })
 | `current-version-name` | Bible | `versionStore` |
 | `last-chapter-reference` | Bible | `lastChapterStore` |
 | `bible-font-size`, `bible-font-family` | Bible | `BibleChapter` |
+| `bible-hide-on-scroll` | Bible | `useHideOnScroll` (toggle no `MoreMenuDropdown`) |
 | `theme` | Core | `@nuxtjs/color-mode` |
 
 ## localStorage
