@@ -43,12 +43,13 @@ Todos os atalhos do app, em um lugar só. Listeners em `window`, só no client (
 | `a-z`, `A-Z`, `1-3` | Abre a busca com o caractere digitado | Qualquer rota | `layouts/default.vue` |
 | `←` | Capítulo anterior | `/bible/[reference]` | `useChapterKeyboardNavigation` |
 | `→` | Próximo capítulo | `/bible/[reference]` | `useChapterKeyboardNavigation` |
+| `↑` `↓` `PageUp` `PageDown` `Espaço` `Home` `End` | Rolam o capítulo (comportamento nativo; depende do foco no container) | `/bible/[reference]` | `useChapterScrollFocus` |
 
 Guardas que todo atalho global precisa ter:
 
 1. Ignorar com foco em campo editável — `isInputFocused()` (`app/utils/helpers.ts`).
 2. Ignorar com Ctrl/Alt/Shift/Meta — não sequestrar atalhos do navegador.
-3. Ignorar com modal aberto, quando a tecla tem efeito fora do modal — `dialog[open], .modal-toggle:checked`.
+3. Ignorar com modal aberto, quando a tecla tem efeito fora do modal — `isModalOpen()` (`app/utils/helpers.ts`).
 4. Não colidir com teclas desta tabela, e adicionar a nova linha aqui.
 
 ## SEO global

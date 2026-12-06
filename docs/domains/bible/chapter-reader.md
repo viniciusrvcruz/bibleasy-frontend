@@ -55,6 +55,15 @@ Além das guardas comuns a todo atalho ([App shell](../../core/app-shell.md#atal
 
 Fica num composable, e não no SFC, para ser testável sem montar o capítulo inteiro.
 
+### Rolagem pelo teclado — `useChapterScrollFocus`
+
+O texto rola dentro do container do capítulo (`chapterContainerRef`, `overflow-y-auto`), não na página. As teclas de rolagem (`↑` `↓` `PageUp` `PageDown` `Espaço` `Home` `End`) só agem no scroller que contém o foco; com o foco no `<body>` — o normal ao abrir a página ou depois de trocar de capítulo — elas não fazem nada.
+
+- O container tem `tabindex="-1"` (focável por código, fora da ordem do Tab) e `outline-none`.
+- Ao montar e a cada troca de capítulo, recebe o foco com `preventScroll: true` (não desfaz o salto para `#v<n>`).
+- Não move o foco se ele já está dentro do container, com campo editável focado ou com modal aberto.
+- Se o layout passar a rolar a janela (em vez de um container), isso deixa de ser necessário.
+
 ### Hide on scroll — `useHideOnScroll`
 
 Esconde o header global, o header do capítulo e a nav inferior quando o leitor rola para baixo; reaparece ao rolar para cima (com limiar de velocidade), no topo e no fim do capítulo.

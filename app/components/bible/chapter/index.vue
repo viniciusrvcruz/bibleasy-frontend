@@ -14,6 +14,7 @@ import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 import { useHideOnScroll } from '~/composables/bible/useHideOnScroll'
 import { useChapterKeyboardNavigation } from '~/composables/bible/useChapterKeyboardNavigation'
 import { useReaderTypography } from '~/composables/bible/useReaderTypography'
+import { useChapterScrollFocus } from '~/composables/bible/useChapterScrollFocus'
 
 const props = defineProps<{
   chapter: Chapter,
@@ -28,6 +29,7 @@ const { isFullscreen } = useFullscreen()
 
 const chapterContainerRef = ref<HTMLElement | null>(null)
 const { reset: resetHideOnScroll } = useHideOnScroll(chapterContainerRef)
+useChapterScrollFocus(chapterContainerRef, () => props.chapter)
 
 const { fontSize, lineHeight, textStyle } = useReaderTypography()
 
@@ -232,7 +234,8 @@ provideVerseFocusContext({
       <!-- Only chapter text scrolls; header stays sticky inside, footer chrome sits below -->
       <div
         ref="chapterContainerRef"
-        class="flex flex-col overflow-y-auto flex-1 min-h-0 scroll-smooth relative"
+        tabindex="-1"
+        class="flex flex-col overflow-y-auto flex-1 min-h-0 scroll-smooth relative outline-none"
         @scroll="handleScroll"
       >
         <!-- Desktop mini title while chrome is hidden (sticky inside scroll, like ChapterHeader) -->

@@ -25,3 +25,8 @@ export function isInputFocused(): boolean {
   return isInput || isContentEditable
 }
 
+
+/** DaisyUI modals are checkboxes, not <dialog>, so both are checked. */
+export function isModalOpen(): boolean {
+  return !!document.querySelector('dialog[open], .modal-toggle:checked')
+}

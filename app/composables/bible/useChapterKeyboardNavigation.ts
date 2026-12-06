@@ -6,10 +6,6 @@ type ChapterKeyboardNavigationOptions = {
   nextLink: MaybeRefOrGetter<RouteLocationRaw | null>
 }
 
-// Returns true when a modal/dialog is open, so arrow keys should not navigate
-const isModalOpen = () =>
-  !!document.querySelector('dialog[open], .modal-toggle:checked')
-
 /**
  * Keyboard shortcuts for the chapter reader:
  * ArrowLeft / ArrowRight navigate to the previous / next chapter.
