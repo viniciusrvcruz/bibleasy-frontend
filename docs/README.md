@@ -76,6 +76,23 @@ flowchart TD
 3. **Tipos via Zod** — `app/types/<entidade>/`; inferir tipos, não duplicar interfaces.
 4. **pt-BR na UI** — strings visíveis e meta em português; comentários de código em inglês.
 5. **Espelhar o vizinho** — mesma pasta em `app/` que a feature que você está implementando.
+6. **Doc explica o que o código não conta** — decisões e seus porquês, regras, pegadinhas, fluxos que atravessam vários arquivos. Inventário (lista de arquivos, composables, props) não entra: `ls` e `grep` respondem melhor e nunca ficam desatualizados.
+
+## Manter esta documentação
+
+Atualize um doc quando mudar **regra, decisão ou fluxo** — não quando adicionar um arquivo.
+
+| Precisa de doc | Não precisa |
+|----------------|-------------|
+| Padrão novo (primeiro do tipo) ou mudança de padrão | Composable/componente novo que segue padrão existente |
+| Decisão de arquitetura e o porquê | Lista de arquivos, props, funções exportadas |
+| Pegadinha que alguém vai repetir | Detalhe de implementação legível no código |
+| Fluxo que atravessa vários arquivos (ex.: mudar URL) | |
+| Atalho de teclado, cookie/localStorage, rota — mapas transversais pequenos que evitam colisão | |
+
+Regra de ouro: doc que **contradiz** o código é bug — corrija no mesmo PR. Doc que **não menciona** algo novo é normal.
+
+Regras e pegadinhas gerais vão no [`AGENTS.md`](../AGENTS.md); o resto no doc da área.
 
 ## Acoplamento atual (importante)
 

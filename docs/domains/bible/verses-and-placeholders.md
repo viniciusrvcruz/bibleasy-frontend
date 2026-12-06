@@ -36,6 +36,16 @@ Usado em `Verse.vue`, `Title.vue`.
 
 `formatVerseReference([1,2,3,5])` → `"1-3,5"` — testes em `test/unit/`.
 
+## Comparar versões — `useCompareChapterVersions`
+
+`app/composables/bible/useCompareChapterVersions.ts`, usado por `SelectedVersesCompareVersions.vue` (dentro do painel de seleção).
+
+- Busca o mesmo capítulo em outra versão sob demanda: `loadVersion(versionId)` via `chapterService.show` (imperativo, client).
+- Estado por versão: `loading` | `loaded` | `error` — a UI precisa tratar os três.
+- Não refaz fetch de versão já carregada ou em andamento.
+- `getVersePlainText(versionId, n)` devolve o texto sem placeholders.
+- Livro/capítulo/seleção vêm do `useSelectedVersesContext()` ([Chapter reader](./chapter-reader.md#contextos-provideinject)).
+
 ## Highlights
 
 - Service: `useVerseHighlightService` (localStorage)
@@ -70,5 +80,6 @@ stateDiagram-v2
 |---------|----------|
 | Novo placeholder | `versePlaceholders.ts`, `useProcessedVerseParts` |
 | Painel seleção | `SelectedVerses.vue`, `useSelectedVerses` |
+| Comparar versões | `SelectedVersesCompareVersions.vue`, `useCompareChapterVersions` |
 | Highlight | `useVerseHighlightService`, UI de cores |
 | Tooltip ref | `VerseReference.vue` |

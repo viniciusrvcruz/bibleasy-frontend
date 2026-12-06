@@ -84,7 +84,8 @@ flowchart TB
 2. Colocar UI em `components/bible/`, lógica em `composables/bible/`.
 3. Novo endpoint → service em `composables/services/` + schema em `types/`.
 4. Nova abreviação de livro → `utils/bible/book.ts` + [catalog-and-metadata.md](./catalog-and-metadata.md).
-5. Testes em `test/unit/utils/bible/` ou `test/nuxt/` espelhando `app/`.
+5. Testes em `test/unit/` ou `test/nuxt/` espelhando `app/` — ver [Vitest](../../testing/vitest.md).
+6. Criou padrão novo, regra ou pegadinha? Registrar no sub-doc da área. Arquivo novo que segue padrão existente não precisa de doc.
 
 ## Fora deste domínio
 
