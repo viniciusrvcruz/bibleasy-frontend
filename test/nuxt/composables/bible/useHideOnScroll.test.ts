@@ -208,6 +208,121 @@ describe('useHideOnScroll', () => {
     mounted.unmount()
   })
 
+  // happy-dom has no Popover API, so the open state is simulated through `matches`.
+  function mountPopover(parent: HTMLElement, state: 'open' | 'closed' | 'unsupported') {
+    const popover = document.createElement('div')
+    popover.setAttribute('popover', 'auto')
+    vi.spyOn(popover, 'matches').mockImplementation((selector: string) => {
+      if (selector !== ':popover-open') return false
+      if (state === 'unsupported') throw new SyntaxError(`'${selector}' is not a valid selector`)
+      return state === 'open'
+    })
+    parent.appendChild(popover)
+    return popover
+  }
+
+  const scrollDownPastTolerance = (container: HTMLElement, from = 0) => {
+    fakeNow += 16
+    dispatchScroll(container, from + HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA)
+  }
+
+  it('does not hide while a popover in the chrome is open', async () => {
+    const { chapterHeader } = mountChromeElements()
+    mountPopover(chapterHeader, 'open')
+    const mounted = await mountHideOnScroll()
+
+    scrollDownPastTolerance(mounted.container)
+
+    expect(mounted.areHeadersVisible.value).toBe(true)
+    expect(chapterHeader.inert).toBe(false)
+
+    mounted.unmount()
+  })
+
+  it('tracks the scroll while the chrome popover is open, so closing it does not hide on the next nudge', async () => {
+    const { chapterHeader } = mountChromeElements()
+    const popover = mountPopover(chapterHeader, 'open')
+    const mounted = await mountHideOnScroll()
+
+    // Reflow from a font change: scroll anchoring jumps the container down.
+    scrollDownPastTolerance(mounted.container, 200)
+    const anchoredTop = mounted.container.scrollTop
+
+    popover.remove()
+    mountPopover(chapterHeader, 'closed')
+
+    fakeNow += 16
+    dispatchScroll(mounted.container, anchoredTop + HIDE_ON_SCROLL_DOWN_DELTA - 1)
+
+    expect(mounted.areHeadersVisible.value).toBe(true)
+
+    mounted.unmount()
+  })
+
+  it('only looks for open popovers when about to hide, not on every scroll', async () => {
+    const { chapterHeader } = mountChromeElements()
+    mountPopover(chapterHeader, 'closed')
+    const mounted = await mountHideOnScroll()
+    const querySpy = vi.spyOn(document, 'querySelectorAll')
+    const popoverQueries = () =>
+      querySpy.mock.calls.filter(([selector]) => String(selector).includes('[popover]')).length
+
+    // Near the top, then a small move past it: neither is a hide decision.
+    fakeNow += 16
+    dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD - 6)
+    fakeNow += 16
+    dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD + 4)
+
+    expect(mounted.areHeadersVisible.value).toBe(true)
+
+    expect(popoverQueries()).toBe(0)
+
+    scrollDownPastTolerance(mounted.container)
+
+    expect(popoverQueries()).toBe(1)
+
+    mounted.unmount()
+  })
+
+  it('still hides when the chrome popover is closed', async () => {
+    const { chapterHeader } = mountChromeElements()
+    mountPopover(chapterHeader, 'closed')
+    const mounted = await mountHideOnScroll()
+
+    scrollDownPastTolerance(mounted.container)
+
+    expect(mounted.areHeadersVisible.value).toBe(false)
+
+    mounted.unmount()
+  })
+
+  it('ignores open popovers outside the chrome', async () => {
+    mountChromeElements()
+    const outside = document.createElement('div')
+    document.body.appendChild(outside)
+    mountPopover(outside, 'open')
+    const mounted = await mountHideOnScroll()
+
+    scrollDownPastTolerance(mounted.container)
+
+    expect(mounted.areHeadersVisible.value).toBe(false)
+
+    outside.remove()
+    mounted.unmount()
+  })
+
+  it('keeps hiding on browsers without :popover-open', async () => {
+    const { chapterHeader } = mountChromeElements()
+    mountPopover(chapterHeader, 'unsupported')
+    const mounted = await mountHideOnScroll()
+
+    scrollDownPastTolerance(mounted.container)
+
+    expect(mounted.areHeadersVisible.value).toBe(false)
+
+    mounted.unmount()
+  })
+
   it('keeps headers visible after closing the drawer without a new scroll', async () => {
     const drawer = document.createElement('input')
     drawer.type = 'checkbox'

@@ -11,7 +11,8 @@ const emit = defineEmits<{
   'version-select': [version: Version]
 }>()
 
-const fontSize = defineModel<string>('fontSize', { required: true })
+const fontSize = defineModel<number>('fontSize', { required: true })
+const lineHeight = defineModel<number>('lineHeight', { required: true })
 const fontFamily = defineModel<string>('fontFamily', { required: true })
 
 const versionStore = useVersionStore()
@@ -75,6 +76,7 @@ watch(isFullscreen, (newValue, oldValue) => {
       <!-- Font configuration button -->
       <BibleChapterFontConfigDropdown
         v-model:font-size="fontSize"
+        v-model:line-height="lineHeight"
         v-model:font-family="fontFamily"
       />
 
