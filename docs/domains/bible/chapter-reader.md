@@ -45,7 +45,34 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Prev / next
 
-`versionStore.allChapters` → índice → `getChapterUrl()` sem versão.
+`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões circulares no overlay inferior (`hide-on-scroll-nav`); somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
+
+### Atalhos `←` / `→` — `useChapterKeyboardNavigation`
+
+`BibleChapter` passa `previousChapterLink` / `nextChapterLink` ao composable, que faz `router.push` do link correspondente. Sem link (Gênesis 1, Apocalipse 22) a tecla é ignorada.
+
+Além das guardas comuns a todo atalho ([App shell](../../core/app-shell.md#atalhos-de-teclado)), ignora tecla segurada (`repeat`), para não pular vários capítulos, e eventos que outro listener já tratou (`defaultPrevented`).
+
+Fica num composable, e não no SFC, para ser testável sem montar o capítulo inteiro.
+
+### Hide on scroll — `useHideOnScroll`
+
+Esconde o header global, o header do capítulo e a nav inferior quando o leitor rola para baixo; reaparece ao rolar para cima (com limiar de velocidade), no topo e no fim do capítulo.
+
+| Peça | Onde |
+|------|------|
+| Decisão pura (thresholds, velocidade) | `app/utils/bible/hideOnScroll.ts` — `computeHideOnScroll` |
+| Estado + bind no container de scroll | `app/composables/bible/useHideOnScroll.ts` (singleton de módulo) |
+| Classes no `<html>` | `reader-chrome-hidden` (transform) e `reader-layout-expanded` (layout) |
+| CSS | `app/assets/css/main.css` — `.hide-on-scroll-*` |
+| Preferência do usuário | cookie `bible-hide-on-scroll` (default `true`), toggle em `MoreMenuDropdown` |
+
+- `BibleChapter` chama `useHideOnScroll(chapterContainerRef)`; o menu chama `useHideOnScroll()` sem container só para ler/escrever `enabled`.
+- Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto ou com a preferência desligada.
+- Headers escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`).
+- Troca de capítulo chama `reset()`; testes usam `resetHideOnScrollState()`.
+- Por que duas classes no `<html>`: o transform visual e a expansão de layout são separados para evitar flicker no fim do capítulo; por isso, também, ao reaparecer no fim, o scroll é "fixado" no fundo após o reflow.
+- Por que singleton: o capítulo (que rola) e o menu (que liga/desliga) precisam do mesmo estado sem prop drilling.
 
 ### Preferências (cookies)
 
@@ -60,7 +87,13 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Fullscreen
 
-`useBibleFullscreen` — page aplica `fixed inset-0 z-50` no `<main>`.
+`useBibleFullscreen` — page aplica `fixed inset-0 z-50` no `<main>`. Estado é singleton de módulo (`toggle` / `enable` / `disable`).
+
+### Contextos (provide/inject)
+
+`BibleChapter` é dono do estado de seleção e de foco. Filhos profundos (painel de seleção, referência cruzada) acessam esse estado por provide/inject em vez de prop drilling: `provideSelectedVersesContext` / `useSelectedVersesContext` e `provideVerseFocusContext` / `useVerseFocusContext`.
+
+Novo estado do capítulo que filhos distantes precisem: siga o mesmo par provide/use com `InjectionKey` tipada. O `use…` lança erro fora do provider, então em testes o host chama o `provide…`.
 
 ## Tipos
 
@@ -76,6 +109,8 @@ flowchart LR
   BC --> SV[useSelectedVerses]
   BC --> VH[useVerseHighlights]
   BC --> CH[useChapterHistory]
+  BC --> HS[useHideOnScroll]
+  BC --> KN[useChapterKeyboardNavigation]
   VS[versionStore.allChapters] --> BC
 ```
 
@@ -85,3 +120,4 @@ flowchart LR
 - Ação por versículo → `Verse.vue` + composable
 - Campo API novo → schemas Zod primeiro
 - Highlights keyed por `chapterKey`; seleção reseta no remount
+- Comportamento novo no capítulo → composable em `composables/bible/` testável isoladamente; o SFC só conecta (o `index.vue` já é grande)

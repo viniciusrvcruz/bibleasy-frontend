@@ -34,6 +34,8 @@ Handler em `layouts/default.vue` (client only):
 | Ctrl/Alt/Shift/Meta | ignorado |
 | `[a-zA-Z1-3]` | `searchModalRef.open(char)` |
 
+Setas `←` / `→` são do leitor de capítulo, não da busca — mapa completo em [App shell](../../core/app-shell.md#atalhos-de-teclado).
+
 ## `BibleVerseSelectorResponsivePanel`
 
 `app/components/bible/verse_selector/`
@@ -52,5 +54,5 @@ Handler em `layouts/default.vue` (client only):
 ## Implementar melhorias de busca
 
 - Lógica de filtro → manter no modal ou extrair composable `useBibleSearch` se crescer
-- Nova tecla de atalho → `default.vue` + documentar conflitos com inputs
+- Nova tecla de atalho → `default.vue` + atualizar o [mapa de atalhos](../../core/app-shell.md#atalhos-de-teclado)
 - Busca por texto de versículo (full-text) → **novo** endpoint + service; não misturar no modal atual de referência
