@@ -51,6 +51,9 @@ const ICON_MAP = {
   lightbulb: 'lucide:lightbulb',
   attachment: 'lucide:paperclip',
   list_filter: 'lucide:list-filter',
+  line_height_decrease: 'lucide:fold-vertical',
+  line_height_increase: 'lucide:unfold-vertical',
+  reset: 'lucide:rotate-ccw',
 
   history: 'tabler:history',
   letter_case: 'tabler:letter-case',

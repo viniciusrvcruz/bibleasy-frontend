@@ -1,12 +1,13 @@
 <script setup lang="ts">
-const fontSizes = [
-  'text-sm',
-  'text-base',
-  'text-lg',
-  'text-xl',
-  'text-2xl',
-  'text-3xl',
-]
+import {
+  FONT_SIZE_SCALE,
+  LINE_HEIGHT_SCALE,
+  isAtScaleMax,
+  isAtScaleMin,
+  isDefaultTypography,
+  snapToScale,
+  stepOnScale,
+} from '~/utils/bible/readerTypography'
 
 const fontFamilies = [
   { label: 'Sans Serif', value: 'font-sans' },
@@ -15,31 +16,37 @@ const fontFamilies = [
   { label: 'Arial', value: 'font-arial' },
 ]
 
-const selectedFontSize = defineModel<string | null>('fontSize', { required: true })
+const selectedFontSize = defineModel<number>('fontSize', { required: true })
+const selectedLineHeight = defineModel<number>('lineHeight', { required: true })
 const selectedFontFamily = defineModel<string | null>('fontFamily', { required: true })
 
-const currentSizeIndex = computed(() => {
-  return fontSizes.findIndex(size => size === selectedFontSize.value)
-})
+const isMinFontSize = computed(() => isAtScaleMin(selectedFontSize.value, FONT_SIZE_SCALE))
+const isMaxFontSize = computed(() => isAtScaleMax(selectedFontSize.value, FONT_SIZE_SCALE))
+const isMinLineHeight = computed(() => isAtScaleMin(selectedLineHeight.value, LINE_HEIGHT_SCALE))
+const isMaxLineHeight = computed(() => isAtScaleMax(selectedLineHeight.value, LINE_HEIGHT_SCALE))
+const isDefault = computed(() => isDefaultTypography(selectedFontSize.value, selectedLineHeight.value))
 
-const increaseFontSize = () => {
-  const currentIndex = currentSizeIndex.value
-
-  const nextSize = fontSizes[currentIndex + 1]
-
-  if (!nextSize) return
-
-  selectedFontSize.value = nextSize
+const changeFontSize = (direction: 1 | -1) => {
+  selectedFontSize.value = stepOnScale(selectedFontSize.value, FONT_SIZE_SCALE, direction)
 }
 
-const decreaseFontSize = () => {
-  const currentIndex = currentSizeIndex.value
+const changeLineHeight = (direction: 1 | -1) => {
+  selectedLineHeight.value = stepOnScale(selectedLineHeight.value, LINE_HEIGHT_SCALE, direction)
+}
 
-  const prevSize = fontSizes[currentIndex - 1]
+const rangeValue = (event: Event) => Number((event.target as HTMLInputElement).value)
 
-  if (!prevSize) return
+const onFontSizeInput = (event: Event) => {
+  selectedFontSize.value = snapToScale(rangeValue(event), FONT_SIZE_SCALE)
+}
 
-  selectedFontSize.value = prevSize
+const onLineHeightInput = (event: Event) => {
+  selectedLineHeight.value = snapToScale(rangeValue(event), LINE_HEIGHT_SCALE)
+}
+
+const resetTypography = () => {
+  selectedFontSize.value = FONT_SIZE_SCALE.default
+  selectedLineHeight.value = LINE_HEIGHT_SCALE.default
 }
 
 const setFontFamily = (fontValue: string) => {
@@ -67,35 +74,104 @@ const setFontFamily = (fontValue: string) => {
       class="dropdown menu bg-base-300 rounded-box w-56 p-4 shadow-lg text-base-content m-0 top-0.75!"
       :style="{ positionAnchor: '--font-config-anchor', inset: 'auto', positionArea: 'bottom' }"
     >
-      <h3 class="font-bold text-lg mb-4">
-        Configurações de Texto
-      </h3>
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 class="font-bold text-lg">
+          Configurações de Texto
+        </h3>
+        <!-- Not v-tooltip: PrimeVue mounts it on <body>, behind the popover's top layer -->
+        <div
+          class="reset-tooltip tooltip tooltip-bottom shrink-0"
+          :class="{ invisible: isDefault }"
+          data-tip="Restaurar padrão"
+          data-testid="reset-typography"
+        >
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-square"
+            aria-label="Restaurar tamanho e espaçamento padrão"
+            @click="resetTypography"
+          >
+            <Icon icon="reset" :size="16" />
+          </button>
+        </div>
+      </div>
 
-      <!-- Font size controls with join buttons -->
       <div class="mb-4">
-        <label class="label">
+        <label for="font-size-range" class="label">
           <span class="label-text font-semibold">
             Tamanho da Fonte
           </span>
         </label>
-        <div class="join w-full">
+        <div class="flex items-center gap-2">
           <button
-            class="btn btn-sm join-item flex-1 text-sm"
-            :class="{'opacity-45 hover:bg-base-200': currentSizeIndex === 0}"
+            type="button"
+            class="btn btn-ghost btn-sm btn-square text-sm"
+            :class="{ 'opacity-45': isMinFontSize }"
             aria-label="Diminuir tamanho da fonte"
-            :aria-disabled="currentSizeIndex === 0"
-            @click="decreaseFontSize"
+            :aria-disabled="isMinFontSize"
+            @click="changeFontSize(-1)"
           >
             A-
           </button>
+          <input
+            id="font-size-range"
+            type="range"
+            class="range range-xs flex-1"
+            :min="FONT_SIZE_SCALE.min"
+            :max="FONT_SIZE_SCALE.max"
+            :step="FONT_SIZE_SCALE.step"
+            :value="selectedFontSize"
+            @input="onFontSizeInput"
+          >
           <button
-            class="btn btn-sm join-item flex-1 text-lg font-semibold"
-            :class="{'opacity-45 hover:bg-base-200': currentSizeIndex === fontSizes.length - 1}"
+            type="button"
+            class="btn btn-ghost btn-sm btn-square text-lg font-semibold"
+            :class="{ 'opacity-45': isMaxFontSize }"
             aria-label="Aumentar tamanho da fonte"
-            :aria-disabled="currentSizeIndex === fontSizes.length - 1"
-            @click="increaseFontSize"
+            :aria-disabled="isMaxFontSize"
+            @click="changeFontSize(1)"
           >
             A+
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="line-height-range" class="label">
+          <span class="label-text font-semibold">
+            Espaçamento entre Linhas
+          </span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :class="{ 'opacity-45': isMinLineHeight }"
+            aria-label="Diminuir espaçamento entre linhas"
+            :aria-disabled="isMinLineHeight"
+            @click="changeLineHeight(-1)"
+          >
+            <Icon icon="line_height_decrease" :size="18" />
+          </button>
+          <input
+            id="line-height-range"
+            type="range"
+            class="range range-xs flex-1"
+            :min="LINE_HEIGHT_SCALE.min"
+            :max="LINE_HEIGHT_SCALE.max"
+            :step="LINE_HEIGHT_SCALE.step"
+            :value="selectedLineHeight"
+            @input="onLineHeightInput"
+          >
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :class="{ 'opacity-45': isMaxLineHeight }"
+            aria-label="Aumentar espaçamento entre linhas"
+            :aria-disabled="isMaxLineHeight"
+            @click="changeLineHeight(1)"
+          >
+            <Icon icon="line_height_increase" :size="18" />
           </button>
         </div>
       </div>
@@ -124,3 +200,11 @@ const setFontFamily = (fontValue: string) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Centered, the bubble overflows the popover's right edge and gets clipped */
+.reset-tooltip[data-tip]::before {
+  inset: var(--tt-off) 0 auto auto;
+  transform: translateY(var(--tt-pos, -0.25rem));
+}
+</style>

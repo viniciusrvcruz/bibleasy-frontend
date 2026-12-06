@@ -13,6 +13,7 @@ import { useBookService } from '~/composables/services/useBookService'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 import { useHideOnScroll } from '~/composables/bible/useHideOnScroll'
 import { useChapterKeyboardNavigation } from '~/composables/bible/useChapterKeyboardNavigation'
+import { useReaderTypography } from '~/composables/bible/useReaderTypography'
 
 const props = defineProps<{
   chapter: Chapter,
@@ -28,12 +29,10 @@ const { isFullscreen } = useFullscreen()
 const chapterContainerRef = ref<HTMLElement | null>(null)
 const { reset: resetHideOnScroll } = useHideOnScroll(chapterContainerRef)
 
+const { fontSize, lineHeight, textStyle } = useReaderTypography()
+
 // 1 year in seconds
 const cookieMaxAge = 60 * 60 * 24 * 365
-const fontSize = useCookie<string>('bible-font-size', {
-  default: () => 'text-lg',
-  maxAge: cookieMaxAge,
-})
 const fontFamily = useCookie<string>('bible-font-family', {
   default: () => 'font-sans',
   maxAge: cookieMaxAge,
@@ -249,6 +248,7 @@ provideVerseFocusContext({
           :book-name="bookName"
           :chapter-number="chapter.number"
           v-model:font-size="fontSize"
+          v-model:line-height="lineHeight"
           v-model:font-family="fontFamily"
           @version-select="handleVersionSelect"
         />
@@ -278,9 +278,9 @@ provideVerseFocusContext({
           <div 
             :class="[
               'max-w-lg mx-auto px-2',
-              fontSize,
               fontFamily
             ]"
+            :style="textStyle"
           >
             <template v-for="verse in chapter.verses" :key="verse.id">
               <!-- Titles with position "start" (or without position) appear before the verse -->
