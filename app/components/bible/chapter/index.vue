@@ -12,6 +12,7 @@ import { useChapterHistory } from '~/composables/bible/useChapterHistory'
 import { useBookService } from '~/composables/services/useBookService'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 import { useHideOnScroll } from '~/composables/bible/useHideOnScroll'
+import { useChapterKeyboardNavigation } from '~/composables/bible/useChapterKeyboardNavigation'
 
 const props = defineProps<{
   chapter: Chapter,
@@ -94,6 +95,11 @@ const nextChapterLink = computed(() => {
     nextChapter.value.book.abbreviation,
     nextChapter.value.number
   )
+})
+
+useChapterKeyboardNavigation({
+  previousLink: previousChapterLink,
+  nextLink: nextChapterLink,
 })
 
 const clearHash = () => {
