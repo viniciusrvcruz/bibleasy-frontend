@@ -68,7 +68,8 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 | Preferência do usuário | cookie `bible-hide-on-scroll` (default `true`), toggle em `MoreMenuDropdown` |
 
 - `BibleChapter` chama `useHideOnScroll(chapterContainerRef)`; o menu chama `useHideOnScroll()` sem container só para ler/escrever `enabled`.
-- Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto ou com a preferência desligada.
+- Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
+- Por que o popover bloqueia: mudar tamanho/espaçamento reflui o texto e o *scroll anchoring* do navegador dispara um scroll "para baixo", que esconderia o header com o menu aberto. Enquanto bloqueado, o baseline do scroll continua sendo atualizado, então fechar o menu não esconde o chrome no próximo movimento pequeno.
 - Headers escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`).
 - Troca de capítulo chama `reset()`; testes usam `resetHideOnScrollState()`.
 - Por que duas classes no `<html>`: o transform visual e a expansão de layout são separados para evitar flicker no fim do capítulo; por isso, também, ao reaparecer no fim, o scroll é "fixado" no fundo após o reflow.
@@ -76,10 +77,18 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 
 ### Preferências (cookies)
 
-| Cookie | Default |
-|--------|---------|
-| `bible-font-size` | `text-lg` |
-| `bible-font-family` | `font-sans` |
+| Cookie | Default | Valores |
+|--------|---------|---------|
+| `bible-font-size` | `18` | px, de 12 a 40, passo 2 |
+| `bible-line-height` | `1.9` | sem unidade, de 1.5 a 3.1, passo 0.2 |
+| `bible-font-family` | `font-sans` | classe Tailwind |
+
+- Tamanho e espaçamento ficam em `useReaderTypography` (cookies) + `app/utils/bible/readerTypography.ts` (escalas, normalização); o menu é o `FontConfigDropdown`.
+- Os cookies guardam **números puros**. Na leitura, qualquer valor fora do formato vira o default e números fora da escala são encaixados no passo mais próximo.
+- `bible-font-size` guardava classes (`text-sm` … `text-3xl`); elas ainda são lidas e convertidas para px, para não perder a preferência de quem já tinha escolhido. A conversão é preguiçosa: o cookie só é regravado como número quando o usuário muda o tamanho.
+- O tamanho vai inline como `rem` (respeita o tamanho base do navegador). O espaçamento escolhido vai pela variável CSS `--reader-line-height`, lida só pelo `Verse.vue`.
+- O bloco do texto mantém o `line-height` que as classes `text-*` do Tailwind davam (`baseLineHeightFor`, interpolado entre os tamanhos do Tailwind). Ele define os títulos e as linhas em branco entre parágrafos (`<br>`); por isso o default e os 6 tamanhos antigos ficam idênticos ao que eram.
+- O menu não mostra números: slider + botões nas pontas, e um botão de restaurar padrão (tamanho e espaçamento) que só aparece quando algo mudou.
 
 ### Troca de versão in-page
 

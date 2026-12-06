@@ -41,7 +41,7 @@ const onClick = (event: MouseEvent) => {
 <template>
   <div class="inline">
     <div
-      class="verse-content p-1 inline leading-[1.9] whitespace-pre-line wrap-break-word cursor-pointer transition-colors duration-300 ease-out"
+      class="verse-content p-1 inline leading-(--reader-line-height,1.9) whitespace-pre-line wrap-break-word cursor-pointer transition-colors duration-300 ease-out"
       :class="[
         {
           'relative bg-base-100 rounded shadow-lg z-1': isFocused,
@@ -60,7 +60,7 @@ const onClick = (event: MouseEvent) => {
         {{ verse.number }}
       </span>
       <div
-        class="inline leading-[1.9] transition-colors duration-300 ease-out"
+        class="inline leading-(--reader-line-height,1.9) transition-colors duration-300 ease-out"
         :class="contrastTextClass"
       >
         <template v-for="(part, index) in processedText" :key="index">

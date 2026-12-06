@@ -1,6 +1,6 @@
 import type { CookieRef } from '#app'
 import type { MaybeRefOrGetter } from 'vue'
-import { computeHideOnScroll } from '~/utils/bible/hideOnScroll'
+import { computeHideOnScroll, type HideOnScrollSnapshot } from '~/utils/bible/hideOnScroll'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
@@ -165,6 +165,29 @@ function isDrawerOpen() {
   return drawer instanceof HTMLInputElement && drawer.checked
 }
 
+const CHROME_POPOVER_SELECTOR = HIDE_ON_SCROLL_A11Y_SELECTOR
+  .split(',')
+  .map(selector => `${selector.trim()} [popover]`)
+  .join(', ')
+
+/**
+ * Keeps a menu open in the chrome from sliding away: changing the text settings
+ * reflows the chapter, and scroll anchoring fires a "down" scroll.
+ */
+function isChromePopoverOpen() {
+  if (!import.meta.client) return false
+
+  return Array.from(document.querySelectorAll(CHROME_POPOVER_SELECTOR)).some((popover) => {
+    try {
+      return popover.matches(':popover-open')
+    }
+    catch {
+      // Engines without :popover-open throw on the selector.
+      return false
+    }
+  })
+}
+
 function isHideOnScrollBlocked() {
   const isEnabled = Boolean(enabledCookie?.value)
 
@@ -193,7 +216,7 @@ function unbindDrawerToggle() {
 function onContainerScroll() {
   if (!boundElement || ignoreScrollEvents) return
 
-  const next = computeHideOnScroll({
+  const snapshot: HideOnScrollSnapshot = {
     scrollTop: boundElement.scrollTop,
     scrollHeight: boundElement.scrollHeight,
     clientHeight: boundElement.clientHeight,
@@ -203,7 +226,14 @@ function onContainerScroll() {
     pinnedAtBottom,
     nowMs: performance.now(),
     lastScrollTimeMs,
-  })
+  }
+
+  let next = computeHideOnScroll(snapshot)
+
+  // Queries the DOM, so only checked when about to hide — not on every scroll event.
+  if (next.changed && !next.isVisible && isChromePopoverOpen()) {
+    next = computeHideOnScroll({ ...snapshot, forceVisible: true })
+  }
 
   lastScrollTop = next.lastScrollTop
   lastScrollTimeMs = next.lastScrollTimeMs
