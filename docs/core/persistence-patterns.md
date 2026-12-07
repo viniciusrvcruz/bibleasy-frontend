@@ -46,7 +46,8 @@ Padrão obrigatório:
 1. Schema Zod em `app/types/`.
 2. Service ou composable encapsula read/write.
 3. `if (!import.meta.client) return` em escritas.
-4. JSON inválido → remover chave, retornar vazio.
+4. JSON ilegível ou com formato raiz errado → remover chave, retornar vazio.
+5. Coleção com **algumas** entradas fora do schema → descartar só essas e manter as válidas. Nunca apagar todos os dados do usuário por causa de uma entrada ruim (ex.: `useVerseHighlightService`).
 
 Exemplos no domínio Bible: [Verses and placeholders](../domains/bible/verses-and-placeholders.md), [Reading history](../domains/bible/reading-history.md).
 

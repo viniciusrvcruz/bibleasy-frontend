@@ -1,10 +1,37 @@
 import type { VerseHighlights, VerseHighlightsStorage } from '~/types/verseHighlight/VerseHighlight.type'
-import { verseHighlightsStorageSchema } from '~/types/verseHighlight/VerseHighlight.schema'
+import { verseHighlightSchema } from '~/types/verseHighlight/VerseHighlight.schema'
 
 const STORAGE_KEY = 'verse-highlights'
 
 function normalizeChapterKey(chapterKey: string): string {
   return chapterKey.toUpperCase()
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Keeps every valid highlight and drops only the malformed ones, so a single
+ * bad entry doesn't cost the user all their highlights.
+ */
+function sanitizeStorage(raw: Record<string, unknown>): VerseHighlightsStorage {
+  const data: VerseHighlightsStorage = {}
+
+  for (const [chapterKey, chapter] of Object.entries(raw)) {
+    if (!isPlainObject(chapter)) continue
+
+    const verses: VerseHighlights = {}
+
+    for (const [verseNumber, highlight] of Object.entries(chapter)) {
+      const result = verseHighlightSchema.safeParse(highlight)
+      if (result.success) verses[verseNumber] = result.data
+    }
+
+    if (Object.keys(verses).length > 0) data[chapterKey] = verses
+  }
+
+  return data
 }
 
 export function useVerseHighlightService() {
@@ -15,13 +42,22 @@ export function useVerseHighlightService() {
 
     if (!stored) return {}
 
+    let parsed: unknown
+
     try {
-      const parsed = JSON.parse(stored) as unknown
-      return verseHighlightsStorageSchema.parse(parsed)
+      parsed = JSON.parse(stored)
     } catch {
+      // Unparseable JSON has nothing left to recover.
       localStorage.removeItem(STORAGE_KEY)
       return {}
     }
+
+    if (!isPlainObject(parsed)) {
+      localStorage.removeItem(STORAGE_KEY)
+      return {}
+    }
+
+    return sanitizeStorage(parsed)
   }
 
   const saveAll = (data: VerseHighlightsStorage) => {
