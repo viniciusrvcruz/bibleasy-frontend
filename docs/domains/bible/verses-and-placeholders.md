@@ -51,7 +51,7 @@ Usado em `Verse.vue`, `Title.vue`.
 - Service: `useVerseHighlightService` (localStorage)
 - Composable: `useVerseHighlights(chapterKey, selectedVerses)`
 - Chave: `{book}.{chapter}.{version}` uppercase — ex. `JHN.3.ACF`
-- Schema: `verseHighlightsStorageSchema`
+- Schema: `verseHighlightsStorageSchema` (tipo); a leitura valida cada destaque com `verseHighlightSchema` e descarta só os inválidos
 
 Persistência: [Persistence patterns](../../core/persistence-patterns.md).
 
