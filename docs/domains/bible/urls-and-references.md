@@ -26,7 +26,7 @@ const [bookParam, chapterParam, versionNameParam] = reference.split('.')
 ```
 
 1. Livro via `getBookAbbreviation()` — inválido → fallback **`jhn`**
-2. Capítulo: `Number(chapterParam) || 1`
+2. Capítulo: inteiro positivo só com dígitos, senão fallback **`1`** (`gen.0`, `gen.-2`, `gen.abc`, `gen.1e1`, `gen.0x10`). Capítulo além do fim do livro (`gen.999`) passa adiante — a API responde 404 e a página mostra "Capítulo não encontrado"
 3. Versão: param URL ou `versionStore.currentVersion`
 4. Sem versão → `createAppError('A versão não foi encontrada')`
 
