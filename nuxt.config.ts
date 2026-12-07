@@ -7,6 +7,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // test/nuxt is added to the app tsconfig by @nuxt/test-utils; test/unit is
+  // not, so without this the editor and `nuxt typecheck` can't resolve `~/`.
+  typescript: {
+    tsConfig: {
+      include: ['../test/unit/**/*'],
+    },
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },
