@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildChapterUrl } from '~/utils/bible/chapterUrl'
+import { buildChapterUrl, isBibleRoutePath } from '~/utils/bible/chapterUrl'
 
 describe('buildChapterUrl', () => {
   it('uses an explicit version abbreviation when provided', () => {
@@ -46,5 +46,15 @@ describe('goToChapterInVersion contract', () => {
     const url = buildChapterUrl('gen', 3, { versionAbbreviation: 'acf', verse: 7 })
 
     expect(url).toBe('/bible/gen.3.acf#v7')
+  })
+})
+
+describe('isBibleRoutePath', () => {
+  it.each(['/bible', '/bible/gen.1', '/bible/jhn.3.acf'])('matches the reader path %s', (path) => {
+    expect(isBibleRoutePath(path)).toBe(true)
+  })
+
+  it.each(['/', '/help', '/bibleasy', '/biblex/gen.1'])('does not match %s', (path) => {
+    expect(isBibleRoutePath(path)).toBe(false)
   })
 })

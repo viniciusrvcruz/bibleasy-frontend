@@ -44,9 +44,9 @@ const onClick = (event: MouseEvent) => {
       class="verse-content p-1 inline leading-(--reader-line-height,1.9) whitespace-pre-line wrap-break-word cursor-pointer transition-colors duration-300 ease-out"
       :class="[
         {
-          'relative bg-base-100 rounded shadow-lg z-1': isFocused,
-          'border-b-3 border-dotted': isSelected,
-          'rounded': !!highlightColor,
+          'relative bg-base-100 rounded-md shadow-lg z-1': isFocused,
+          'border-b-3 border-dotted border-base-content/60': isSelected,
+          'rounded-md box-decoration-clone': !!highlightColor,
         },
         contrastTextClass
       ]"
@@ -54,8 +54,8 @@ const onClick = (event: MouseEvent) => {
       @click="onClick"
     >
       <span
-        class="text-[0.8em] align-super leading-0 font-bold me-2 transition-colors duration-300 ease-out"
-        :class="highlightColor ? contrastTextClass : 'text-base-content/50'"
+        class="font-sans text-[0.7em] align-super leading-0 font-extrabold me-2 transition-colors duration-300 ease-out"
+        :class="highlightColor ? contrastTextClass : 'text-base-content/60'"
       >
         {{ verse.number }}
       </span>

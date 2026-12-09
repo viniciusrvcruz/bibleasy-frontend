@@ -35,9 +35,55 @@ Config: `nuxt.config.ts`, estilos globais: `app/assets/css/main.css`.
 
 `Icon.vue` — mapa `ICON_MAP`. Nova chave semântica aqui; não espalhar strings Iconify.
 
+- Preferir **Lucide** (traço). Todo ícone de traço sai com `stroke-width` 2.25 via `thickenIconStroke` (`app/utils/icon.ts`), passado como `customize` ao `NuxtIcon` — é o que deixa os ícones "encorpados".
+- Ícone próprio, sem equivalente nos sets públicos: SVG em `app/assets/icons/` (coleção local `bibleasy`, registrada em `nuxt.config.ts`) e chave `bibleasy:<nome>` no `ICON_MAP`. Desenhe com `stroke-width="2"` no próprio `<path>` para herdar o engrossamento. Ex.: `menu` (linha de baixo mais curta).
+- Logo: `SharedLogoMark` (SVG com cores fixas da marca, não segue o tema).
+
+## Sistema visual
+
+Regra: **o tema troca só cor**. Forma, tamanho, profundidade e tipografia são da marca e valem para todos os temas — os nossos e os do DaisyUI. Os tokens ficam em `app/assets/css/main.css`, num bloco com seletores dobrados (`:root:root, [data-theme][data-theme]`) para vencer qualquer bloco de tema.
+
+### Raios (por papel, nunca por aparência)
+
+| Utility | Valor | Uso |
+|---------|-------|-----|
+| `rounded-chip` | 10px | chips, teclas, amostras de cor, toggles (`--radius-selector` do DaisyUI) |
+| `rounded-control` | 14px | botões, inputs, botões de ícone, itens de menu (`--radius-field`) |
+| `rounded-group` | 18px | grupo que segura controles (controle + 4px de padding), tiles |
+| `rounded-sheet` | 24px | folha do leitor, painéis, cards, modais, popovers (`--radius-box`) |
+
+- Cantos concêntricos: raio interno = raio externo − espaçamento (grupo 18 com `p-1` → botões 14).
+- Nada totalmente redondo em controles: `btn-square`, não `btn-circle`. `rounded-full` só para pontos e barras finas.
+- Não usar `rounded-lg`, `rounded-2xl` etc. em feature code — sempre um dos quatro tokens.
+
+### Superfícies e profundidade
+
+- `bg-ground` — fundo da página atrás das folhas. Temas da marca definem `--ground`; os do DaisyUI caem em `base-200`.
+- `base-100` folha → `base-200` elevado (botões, grupos) → `base-300` ativo. Profundidade por **camadas de tom**, sem bordas extras.
+- Sombra só no que flutua (popovers, doca do leitor no mobile, painel inferior). `--depth: 0` e `--noise: 0` globais.
+- Botões encolhem para 0,97 ao clicar (`.btn:active`, desligado com `prefers-reduced-motion`).
+
+### Tipografia
+
+Fontes self-hosted (`@fontsource-variable/*`), importadas no topo do `main.css`:
+
+| Utility | Fonte | Uso |
+|---------|-------|-----|
+| `font-sans` | Figtree | interface (padrão do body) |
+| `font-display` | Bricolage Grotesque | títulos, números, marca; `h1` e `h2` já usam (em `@layer base`, então uma utility no heading ainda vence) |
+| `font-serif` | Literata | texto bíblico — padrão do leitor (`bible-font-family`) |
+
+### Cor
+
+- O mel (`primary` no escuro, couro no claro) é reservado: ação principal da página e estados ligados. O texto bíblico não usa: número do versículo, ícone de referência e sublinhado da seleção ficam na cor do texto, atenuada (`base-content/60`). Botões do leitor ficam no tom neutro.
+- `accent` = couro escuro da logo (bloco "Pronto para ler?" da home), com `accent-content` para botões invertidos.
+
 ## Temas
 
-- `@nuxtjs/color-mode`, cookie `theme`
+- `@nuxtjs/color-mode` (cookie `nuxt-color-mode`, valor aplicado como `data-theme` no `<html>`)
+- Temas da marca em `app/assets/css/custom-themes.css`. Eles **substituem** os `light`/`dark` do DaisyUI mantendo os nomes, para a preferência já salva continuar valendo. Só cores ali.
+- `--ground` dos temas da marca fica fora dos blocos `@plugin "daisyui/theme"`: o `light` é o default e o DaisyUI também emite o bloco dele em `:where(:root)`, o que vazaria o fundo creme para os outros temas.
+- `theme-color` do navegador acompanha `--app-ground` (`plugins/theme-color.client.ts`).
 - UI: `ThemeSelectorPopover.vue` (header)
 - Utilities CSS: `h-header`, `top-header`, `h-screen-header` — usadas principalmente no leitor Bible
 

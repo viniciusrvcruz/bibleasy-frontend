@@ -39,7 +39,7 @@ watch(isFullscreen, (newValue, oldValue) => {
   <div v-if="isFullscreen" class="sticky top-0 z-2">
     <button
       v-tooltip.bottom="fullscreenLabel"
-      class="btn absolute top-2 z-3 right-2 lg:right-10 max-lg:btn-sm transition-transform duration-300 ease-in-out"
+      class="btn btn-square absolute top-2 z-3 right-2 border-0 bg-base-200 hover:bg-base-300 lg:right-4 transition-transform duration-300 ease-in-out"
       :class="{'animate-pulse-scale': shouldAnimate}"
       :aria-label="fullscreenLabel"
       @click="toggle"
@@ -49,48 +49,50 @@ watch(isFullscreen, (newValue, oldValue) => {
         {{ fullscreenLabel }}
       </span>
     </button>
-    <div class="hidden px-5 py-1 bg-base-100 shadow-sm sticky top-0 z-2 lg:block">
-      <span class="text-xs font-bold opacity-70">
+    <div class="hidden px-6 py-2 bg-base-100 sticky top-0 z-2 lg:block">
+      <span class="font-display text-sm font-bold text-base-content/70">
         {{ bookName }} {{ chapterNumber }}
       </span>
     </div>
   </div>
 
-  <div v-else class="navbar py-2.5 px-5 bg-base-100 shadow-sm sticky top-0 items-center z-2 hide-on-scroll-chapter-header transition-transform duration-300 ease-out motion-reduce:transition-none lg:px-10">
-    <span class="hidden font-bold text-xl lg:inline">
+  <div v-else class="flex items-center gap-2 p-2 bg-base-100 sticky top-0 z-2 hide-on-scroll-chapter-header transition-transform duration-300 ease-out motion-reduce:transition-none">
+    <span class="hidden px-3 font-display font-bold text-lg lg:inline">
       {{ bookName }} {{ chapterNumber }}
     </span>
 
-    <div class="ms-auto space-x-2 flex items-center">
-      <!-- History button -->
-      <button
-        v-tooltip.bottom="'Histórico de versículos'"
-        class="btn btn-sm"
-        aria-label="Abrir histórico de versículos"
-        @click="historyModalRef?.open()"
-      >
-        <Icon icon="history" :size="20" />
-        <span class="sr-only">Histórico de versículos</span>
-      </button>
+    <div class="ms-auto flex items-center gap-2">
+      <!-- Reader tools share one group; each control is the group radius minus its padding -->
+      <div class="flex gap-0.5 rounded-group bg-base-200 p-1">
+        <button
+          v-tooltip.bottom="'Histórico de versículos'"
+          type="button"
+          class="btn btn-square btn-ghost border-0 hover:bg-base-300"
+          aria-label="Abrir histórico de versículos"
+          @click="historyModalRef?.open()"
+        >
+          <Icon icon="history" :size="20" />
+          <span class="sr-only">Histórico de versículos</span>
+        </button>
 
-      <!-- Font configuration button -->
-      <BibleChapterFontConfigDropdown
-        v-model:font-size="fontSize"
-        v-model:line-height="lineHeight"
-        v-model:font-family="fontFamily"
-      />
+        <BibleChapterFontConfigDropdown
+          v-model:font-size="fontSize"
+          v-model:line-height="lineHeight"
+          v-model:font-family="fontFamily"
+        />
 
-      <BibleChapterMoreMenuDropdown />
+        <BibleChapterMoreMenuDropdown />
+      </div>
 
-      <!-- Version button -->
       <button
         v-tooltip.bottom="'Selecionar versão'"
-        class="btn btn-sm"
+        type="button"
+        class="btn h-13 gap-2 rounded-group border-0 bg-base-200 px-4 hover:bg-base-300"
         aria-label="Selecionar versão da Bíblia"
         @click="versionModalRef?.open()"
       >
-        <Icon icon="globe" :size="20" />
-        <span class="font-bold">
+        <Icon icon="globe" :size="18" />
+        <span class="font-extrabold">
           {{ versionStore.currentVersion?.abbreviation ?? '-' }}
         </span>
         <span class="sr-only">

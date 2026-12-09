@@ -16,10 +16,9 @@ Template compõe seções em ordem:
 
 | Componente | Papel |
 |------------|-------|
-| `HomeHeroSection` | Hero principal, CTA |
+| `HomeHeroSection` | Hero principal, CTA, contagem de versões |
 | `HomeVerseOfTheDaySection` | Versículo do dia |
 | `HomeQuickAccessSection` | Atalhos (incl. link Bible) |
-| `HomeStatsSection` | Números / social proof |
 | `HomeFeaturesSection` | Lista de features |
 | `HomeCtaSection` | CTA final |
 | `HomePageFooter` | Rodapé da landing |
@@ -57,7 +56,7 @@ Detalhes: [SEO](../../core/seo.md).
 
 ## Estilo
 
-Background com grid de pontos (`radial-gradient`) — variantes para temas escuros via `:global(html[data-theme=...])` no scoped CSS da page.
+A page fica sobre o fundo da marca (`bg-ground`) e as seções usam as superfícies e os raios do [sistema visual](../../core/components-and-ui.md#sistema-visual). Sem CSS por tema: nada de `:global(html[data-theme=...])`, gradientes decorativos ou grid de fundo.
 
 ## Adicionar seção na landing
 

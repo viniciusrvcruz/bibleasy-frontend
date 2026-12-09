@@ -71,7 +71,7 @@ const navigationItems = [
           v-for="item in navigationItems"
           :key="item.href"
           :href="item.href"
-          class="card bg-base-200 shadow-md hover:shadow-lg transition-shadow cursor-pointer text-left no-underline"
+          class="card bg-base-100 hover:bg-base-200 transition-colors cursor-pointer text-left no-underline"
         >
           <div class="card-body">
             <h2 class="card-title">

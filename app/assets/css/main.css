@@ -1,12 +1,88 @@
 @import "tailwindcss";
 
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "tailwindcss";
+
 @plugin "daisyui" {
   themes: all;
+}
+
+/*
+ * Design tokens that are NOT color. They belong to the brand, so every theme
+ * (ours and DaisyUI's) shares them; themes only change colors.
+ *
+ * Radius scale — pick by role, never by look:
+ *   chip    10px  badges, keys, color swatches, toggles
+ *   control 14px  buttons, inputs, icon buttons, menu items
+ *   group   18px  a group holding controls (control + 4px padding), tiles
+ *   sheet   24px  reader sheet, panels, cards, modals, popovers
+ */
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", ui-serif, Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+  --font-arial: "Arial", sans-serif;
+  --font-courier: 'Courier New', Courier, monospace;
+
+  --radius-chip: 0.625rem;
+  --radius-control: 0.875rem;
+  --radius-group: 1.125rem;
+  --radius-sheet: 1.5rem;
+}
+
+@theme inline {
+  --color-ground: var(--app-ground);
+}
+
+/* Doubled selectors outrank every theme block, including the built-in ones. */
+:root:root,
+[data-theme][data-theme] {
+  --radius-selector: var(--radius-chip);
+  --radius-field: var(--radius-control);
+  --radius-box: var(--radius-sheet);
+  --size-selector: 0.25rem;
+  --size-field: 0.275rem; /* btn = 44px, btn-sm = 35px */
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+:root,
+[data-theme] {
+  /* Brand themes set --ground; DaisyUI themes fall back to base-200. */
+  --app-ground: var(--ground, var(--color-base-200));
+  --root-bg: var(--app-ground);
 }
 
 :root {
   --h-header: 4rem;
   --h-header-offset: var(--h-header);
+}
+
+/* Layered so a utility (font-sans, tracking-*) on a heading still wins. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Tactile press feedback shared by every button. */
+.btn {
+  transition-property: color, background-color, border-color, box-shadow, scale;
+}
+
+.btn:active:not(:disabled, .btn-disabled) {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled, .btn-disabled) {
+    scale: none;
+  }
 }
 
 /*
@@ -30,10 +106,11 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   pointer-events: none;
 }
 
-/* Bottom nav only hides on small screens; desktop keeps prev/next visible. */
+/* Bottom nav only hides on small screens; desktop keeps prev/next visible.
+   The dock floats above the edge, so it also travels its bottom margin. */
 @media (max-width: 1023px) {
   html.reader-chrome-hidden .hide-on-scroll-nav {
-    transform: translateY(100%);
+    transform: translateY(calc(100% + 3rem));
     pointer-events: none;
   }
 }
@@ -91,24 +168,33 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   }
 }
 
+/* Mobile: with the app header gone the sheet meets the screen top, so it squares off. */
+.hide-on-scroll-reader-sheet {
+  transition: border-radius 300ms ease-out;
+}
+
+@media (max-width: 1023px) {
+  html.reader-chrome-hidden .hide-on-scroll-reader-sheet {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* Desktop: the columns keep a top gap matching their bottom one (lg:pb-3). */
+@media (min-width: 1024px) {
+  html.reader-layout-expanded .hide-on-scroll-reader-column {
+    padding-top: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hide-on-scroll-app-header,
   .hide-on-scroll-chapter-header,
   .hide-on-scroll-nav,
-  .hide-on-scroll-compact-footer-slot {
+  .hide-on-scroll-compact-footer-slot,
+  .hide-on-scroll-reader-sheet {
     transition: none;
   }
-}
-
-[data-theme="black"],
-[data-theme="cyberpunk"] {
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
-}
-
-[data-theme="dark"] {
-  --color-base-200: oklch(20% 0.014 253.1);
 }
 
 /* Smooth scroll behavior */
@@ -172,15 +258,9 @@ html {
   color-scheme: dark !important;
 }
 
-/* Custom fonts */
-@theme {
-  --font-arial: "Arial", sans-serif;
-  --font-courier: 'Courier New', Courier, monospace;
-}
-
 /* Primevue components */
 .p-popover {
-  border: var(--border) !important;
+  border: var(--border) solid var(--color-base-300) !important;
   border-radius: var(--radius-box) !important;
   background-color: var(--color-base-200) !important;
 }

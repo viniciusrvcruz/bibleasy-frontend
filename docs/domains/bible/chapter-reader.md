@@ -45,7 +45,7 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Prev / next
 
-`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões circulares no overlay inferior (`hide-on-scroll-nav`); somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
+`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): no mobile uma barra flutuante (anterior · livro/capítulo · próximo), no desktop dois botões ao lado do texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
 
 ### Atalhos `←` / `→` — `useChapterKeyboardNavigation`
 
@@ -79,6 +79,8 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 - `BibleChapter` chama `useHideOnScroll(chapterContainerRef)`; o menu chama `useHideOnScroll()` sem container só para ler/escrever `enabled`.
 - Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
 - Por que o popover bloqueia: mudar tamanho/espaçamento reflui o texto e o *scroll anchoring* do navegador dispara um scroll "para baixo", que esconderia o header com o menu aberto. Enquanto bloqueado, o baseline do scroll continua sendo atualizado, então fechar o menu não esconde o chrome no próximo movimento pequeno.
+- Por que o scroll é ignorado logo depois de cada troca: esconder/mostrar reflui o leitor (no desktop o header do capítulo colapsa acima do texto) e o *scroll anchoring* responde com um scroll próprio. Lido como gesto do usuário, ele desfazia a troca e o leitor tremia em loop. Por isso os eventos são ignorados até o layout assentar (dois frames) e a posição assentada vira o novo baseline.
+- Com o chrome escondido, a folha de leitura perde os cantos de cima no mobile (encosta no topo da tela) e as colunas ganham no desktop um respiro em cima igual ao de baixo (`hide-on-scroll-reader-sheet` / `hide-on-scroll-reader-column`).
 - Headers escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`).
 - Troca de capítulo chama `reset()`; testes usam `resetHideOnScrollState()`.
 - Por que duas classes no `<html>`: o transform visual e a expansão de layout são separados para evitar flicker no fim do capítulo; por isso, também, ao reaparecer no fim, o scroll é "fixado" no fundo após o reflow.
@@ -90,7 +92,7 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 |--------|---------|---------|
 | `bible-font-size` | `18` | px, de 12 a 40, passo 2 |
 | `bible-line-height` | `1.9` | sem unidade, de 1.5 a 3.1, passo 0.2 |
-| `bible-font-family` | `font-sans` | classe Tailwind |
+| `bible-font-family` | `font-serif` (Literata) | classe Tailwind |
 
 - Tamanho e espaçamento ficam em `useReaderTypography` (cookies) + `app/utils/bible/readerTypography.ts` (escalas, normalização); o menu é o `FontConfigDropdown`.
 - Os cookies guardam **números puros**. Na leitura, qualquer valor fora do formato vira o default e números fora da escala são encaixados no passo mais próximo.

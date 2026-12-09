@@ -46,7 +46,7 @@ defineExpose({
     <div class="max-h-96 overflow-y-auto">
       <div class="grid grid-cols-2 gap-3">
         <div v-for="group in themeGroups" :key="group.title">
-          <h3 class="text-sm font-semibold mb-2 text-base-content">
+          <h3 class="text-sm font-bold mb-2 text-base-content/70">
             {{ group.title }}
           </h3>
 
@@ -54,15 +54,19 @@ defineExpose({
             <button
               v-for="theme in group.themes"
               :key="theme"
+              type="button"
               :data-theme="theme"
-              class="btn btn-sm justify-between gap-2 bg-base-100 border-base-300 text-base-content capitalize hover:bg-base-200 border-r-4 border-r-primary"
+              class="btn btn-sm justify-between gap-2 border-0 bg-base-100 text-base-content hover:bg-base-200"
+              :aria-label="`Tema ${theme}`"
+              :aria-pressed="colorMode.preference === theme"
               @click="setTheme(theme)"
             >
-              <Icon
-                icon="letter_case"
-                class="text-base-content"
-                :size="20"
-              />
+              <span class="flex items-center gap-1" aria-hidden="true">
+                <Icon icon="letter_case" class="text-base-content" :size="18" />
+                <span class="size-3 rounded-full bg-primary" />
+                <span class="size-3 rounded-full bg-secondary" />
+                <span class="size-3 rounded-full bg-accent" />
+              </span>
               <Icon
                 v-if="colorMode.preference === theme"
                 icon="check"

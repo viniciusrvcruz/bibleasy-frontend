@@ -25,7 +25,7 @@ const onFullscreenClick = () => {
     <button
       v-tooltip.bottom="'Mais opções'"
       type="button"
-      class="btn btn-sm"
+      class="btn btn-square btn-ghost border-0 hover:bg-base-300"
       aria-label="Mais opções"
       aria-haspopup="menu"
       popovertarget="chapter-more-popover"
@@ -39,7 +39,7 @@ const onFullscreenClick = () => {
       id="chapter-more-popover"
       popover="auto"
       role="menu"
-      class="menu dropdown bg-base-300 rounded-box w-60 p-2 shadow-lg text-base-content m-0 top-0.75!"
+      class="menu dropdown bg-base-200 rounded-box w-64 p-2 shadow-xl text-base-content m-0 top-0.75!"
       :style="{ positionAnchor: '--chapter-more-anchor', inset: 'auto', positionArea: 'bottom' }"
     >
       <li role="none">
