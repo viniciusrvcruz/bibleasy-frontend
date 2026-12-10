@@ -57,7 +57,7 @@ const setFontFamily = (fontValue: string) => {
 <template>
   <div>
     <button
-      v-tooltip.bottom="'Configurações de texto'"
+      v-tooltip.top="'Configurações de texto'"
       type="button"
       class="btn btn-square btn-ghost border-0 hover:bg-base-300"
       aria-label="Configurações de texto"

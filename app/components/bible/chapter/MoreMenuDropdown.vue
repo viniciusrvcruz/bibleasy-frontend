@@ -23,7 +23,7 @@ const onFullscreenClick = () => {
 <template>
   <div>
     <button
-      v-tooltip.bottom="'Mais opções'"
+      v-tooltip.top="'Mais opções'"
       type="button"
       class="btn btn-square btn-ghost border-0 hover:bg-base-300"
       aria-label="Mais opções"

@@ -62,10 +62,13 @@ watch(isFullscreen, (newValue, oldValue) => {
     </span>
 
     <div class="ms-auto flex items-center gap-2">
-      <!-- Reader tools share one group; each control is the group radius minus its padding -->
+      <!--
+        Reader tools share one group; each control is the group radius minus its padding.
+        Tooltips go on top: the dropdowns open below in the top layer, above any tooltip.
+      -->
       <div class="flex gap-0.5 rounded-group bg-base-200 p-1">
         <button
-          v-tooltip.bottom="'Histórico de versículos'"
+          v-tooltip.top="'Histórico de versículos'"
           type="button"
           class="btn btn-square btn-ghost border-0 hover:bg-base-300"
           aria-label="Abrir histórico de versículos"
@@ -85,7 +88,7 @@ watch(isFullscreen, (newValue, oldValue) => {
       </div>
 
       <button
-        v-tooltip.bottom="'Selecionar versão'"
+        v-tooltip.top="'Selecionar versão'"
         type="button"
         class="btn h-13 gap-2 rounded-group border-0 bg-base-200 px-4 hover:bg-base-300"
         aria-label="Selecionar versão da Bíblia"

@@ -31,6 +31,8 @@ Regra: novo componente vai na pasta do **domínio** da feature. Só `layout/`, `
 
 Config: `nuxt.config.ts`, estilos globais: `app/assets/css/main.css`.
 
+**Tooltip × dropdown nativo**: o `v-tooltip` do PrimeVue é montado no `<body>`, e os dropdowns com `popover` nativo (menus do leitor) ficam na *top layer* do navegador, acima de qualquer `z-index`. Um tooltip nunca aparece por cima de um dropdown aberto. Por isso os botões da barra do leitor usam `v-tooltip.top` (os menus abrem para baixo), e dentro de um popover a dica é feita em CSS, não com `v-tooltip`.
+
 ## Ícones
 
 `Icon.vue` — mapa `ICON_MAP`. Nova chave semântica aqui; não espalhar strings Iconify.
