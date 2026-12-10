@@ -280,7 +280,7 @@ provideVerseFocusContext({
 
         <!-- Main content -->
         <div
-          class="flex-1 px-3 pb-[calc(var(--bottom-nav-space)+8rem)] sm:px-8 lg:px-20 lg:pb-52"
+          class="flex-1 px-3 pb-[calc(var(--bottom-nav-space)+6rem)] sm:px-8 lg:px-20 lg:pb-52"
           :class="{
             'blur-xs': isLoading,
           }"
@@ -370,7 +370,7 @@ provideVerseFocusContext({
           class="btn btn-square btn-ghost size-14 border-0 hover:bg-base-300"
           :aria-label="previousChapter ? `Ir para ${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior'"
         >
-          <Icon icon="chevron_left" :size="24" />
+          <Icon icon="chevron_left" :size="28" />
         </RouterLink>
 
         <label
@@ -387,7 +387,7 @@ provideVerseFocusContext({
           class="btn btn-square btn-ghost size-14 border-0 hover:bg-base-300"
           :aria-label="nextChapter ? `Ir para ${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo'"
         >
-          <Icon icon="chevron_right" :size="24" />
+          <Icon icon="chevron_right" :size="28" />
         </RouterLink>
       </div>
 
@@ -395,29 +395,30 @@ provideVerseFocusContext({
         Medium screens and up: prev/next as separate buttons.
         Medium: in the corners, just above the floating menu bar, hiding while scrolling
         like the rest of the chrome (the chapter button lives in the chapter header).
-        Large: beside the text, always visible.
+        Large: beside the text, always visible. The row is centered and sized from the text
+        column (max-w-xl + room for both buttons), growing with wide sheets so the buttons
+        also clear the footer divider; they follow the text instead of the sheet edge. On a
+        narrow sheet the row shrinks and the text's lg:px-20 keeps them apart.
       -->
       <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 z-2 hidden justify-between hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:flex"
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-2 hidden justify-between hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:flex lg:mx-auto lg:max-w-[max(56rem,60%)] lg:px-4"
       >
         <RouterLink
           v-if="previousChapterLink"
           :to="previousChapterLink"
-          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+0.75rem)] ms-4 size-16 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:ms-10 lg:mb-48 xl:ms-48 2xl:ms-52 nav-btn"
-          :class="{ 'lg:ms-4! xl:ms-6! 2xl:ms-8!': hasSelection }"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] ms-4 size-16 md:ms-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:ms-0 lg:mb-48 nav-btn"
           :aria-label="previousChapter ? `Ir para ${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior'"
         >
-          <Icon icon="chevron_left" :size="24" />
+          <Icon icon="chevron_left" :size="28" />
         </RouterLink>
 
         <RouterLink
           v-if="nextChapterLink"
           :to="nextChapterLink"
-          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+0.75rem)] me-4 ms-auto size-16 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:me-10 lg:mb-48 xl:me-48 2xl:me-52 nav-btn"
-          :class="{ 'lg:me-4! xl:me-6! 2xl:me-8!': hasSelection }"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] me-4 ms-auto size-16 md:me-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:me-0 lg:mb-48 nav-btn"
           :aria-label="nextChapter ? `Ir para ${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo'"
         >
-          <Icon icon="chevron_right" :size="24" />
+          <Icon icon="chevron_right" :size="28" />
         </RouterLink>
       </div>
     </div>

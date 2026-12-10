@@ -76,7 +76,7 @@
   --bottom-nav-space: calc(4rem + env(safe-area-inset-bottom));
 
   @variant tablet {
-    --bottom-nav-space: 5rem;
+    --bottom-nav-space: calc(5rem + env(safe-area-inset-bottom));
   }
 
   @variant lg {
@@ -207,6 +207,16 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
 /* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
+}
+
+/*
+ * viewport-fit=cover (nuxt.config) lets the page run under the notch on a phone in
+ * landscape: keep the page content clear of it. Fixed elements don't follow body
+ * padding, so each one pinned to a screen edge pads itself with env() as well.
+ */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /* Scroll margin to the top of the page to the element with the id */

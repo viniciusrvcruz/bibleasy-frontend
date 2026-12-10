@@ -80,6 +80,7 @@ Things that already bit someone.
 - **URL shapes ripple** into `useNavigateToBible`, `useBibleReference`, `app/utils/bible/sitemapUrls.ts` (+ its test) and `server/api/__sitemap__/urls.ts`.
 - **Every page needs the backend.** `layouts/default.vue` bootstraps versions and books and throws without them — dev and e2e need the API or mocks.
 - **Don't `mockNuxtImport('useRouter')`** in tests — the Nuxt test runtime crashes on setup. Use `vi.spyOn(useRouter(), 'push')`.
+- **The viewport is `viewport-fit=cover`.** A `fixed` element pinned to a screen edge must pad itself with `env(safe-area-inset-*)` (body padding doesn't reach it), or it ends up under the iPhone notch or home indicator ([`docs/core/app-shell.md`](./docs/core/app-shell.md)).
 - **`v-html` only for trusted backend content** (e.g. version copyright), never user input.
 
 ## Definition of done

@@ -99,7 +99,7 @@ useSchemaOrg([
     class="flex-1 flex justify-between"
     :class="{
       // Covers the bottom menu bar too, so nothing inside reserves room for it.
-      'fixed inset-0 z-50 bg-ground lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
+      'fixed inset-0 z-50 bg-ground max-lg:ps-[env(safe-area-inset-left)] max-lg:pe-[env(safe-area-inset-right)] lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
     }"
   >
     <BibleVerseSelectorResponsivePanel :current-book="book" />

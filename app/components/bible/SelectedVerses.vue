@@ -30,7 +30,7 @@ const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.
 const panelClasses = computed(() => [
   // Mobile: bottom sheet over the text. Desktop: a second sheet beside the reader,
   // stretched by the reader's flex row (its padding is the gap to the ground).
-  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
+  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
   showActionInPanel.value
     ? 'overflow-hidden'
     : 'overflow-y-auto overflow-x-hidden max-h-[50dvh] lg:max-h-none',

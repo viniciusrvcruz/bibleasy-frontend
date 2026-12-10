@@ -41,7 +41,7 @@ defineExpose({
     aria-labelledby="more-menu-title"
     :aria-modal="isOpen"
   >
-    <div class="modal-box rounded-t-sheet bg-ground p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:mb-4 tablet:max-w-md tablet:rounded-sheet tablet:pb-3">
+    <div class="modal-box rounded-t-sheet bg-ground p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:mb-[calc(1rem+env(safe-area-inset-bottom))] tablet:max-w-md tablet:rounded-sheet tablet:pb-3">
       <div class="flex items-center justify-between gap-2 p-2">
         <h2 id="more-menu-title" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
           <SharedLogoMark class="size-8" />

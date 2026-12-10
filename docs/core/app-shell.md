@@ -50,7 +50,11 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 - **Mais** abre `LayoutMoreSheet`, um modal DaisyUI que sobe de baixo (`modal-bottom`), com tema, conta e links dos repositórios. Tema e conta reaproveitam os popovers do header.
 - `--bottom-nav-space` é o espaço que a barra ocupa embaixo (0 no `lg+`). As pages ganham esse respiro pelo espaçador do layout; o leitor não, porque ocupa a tela inteira e calcula o próprio espaço. Quem flutua acima da barra usa essa variável.
 - Fora do leitor a barra fica sempre visível; no leitor ela some com o hide-on-scroll ([Chapter reader](../domains/bible/chapter-reader.md)).
-- `env(safe-area-inset-bottom)` já está nas contas, mas só vale algo no iPhone se o viewport ganhar `viewport-fit=cover` (hoje não tem).
+- O viewport tem `viewport-fit=cover` (`app.head.viewport` no `nuxt.config.ts`): a página vai até baixo do notch e da barra de gestos do iPhone. Por isso:
+  - o `body` tem `padding-left/right` com `env(safe-area-inset-left/right)`, para o conteúdo não ficar sob o notch com o celular deitado;
+  - **todo elemento `fixed` encostado numa borda da tela se afasta dela sozinho** com `env(safe-area-inset-*)`, porque `fixed` ignora o padding do `body`: barra de menu, "Mais", painel de versículos selecionados, `SharedModal` no celular, modal de seleção de versículo e tela cheia do leitor. Um novo elemento assim precisa fazer o mesmo;
+  - `--bottom-nav-space` já inclui `env(safe-area-inset-bottom)`.
+  Sem notch (desktop, a maioria dos Android) os `env()` valem 0 e nada muda.
 
 ## Atalhos de teclado
 

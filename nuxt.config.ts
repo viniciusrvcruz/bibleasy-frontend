@@ -160,6 +160,9 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // viewport-fit=cover lets the page reach under the notch and the home indicator;
+      // everything pinned to a screen edge pads itself with env(safe-area-inset-*).
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       htmlAttrs: {
         lang: 'pt-BR',
       },
