@@ -76,7 +76,7 @@
   --bottom-nav-space: calc(4rem + env(safe-area-inset-bottom));
 
   @variant tablet {
-    --bottom-nav-space: calc(5rem + env(safe-area-inset-bottom));
+    --bottom-nav-space: calc(5.5rem + env(safe-area-inset-bottom));
   }
 
   @variant lg {

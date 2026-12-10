@@ -23,7 +23,7 @@ const itemClass = (active: boolean) => [
     In the reader it slides away with hide-on-scroll (.hide-on-scroll-bottom-nav).
   -->
   <nav
-    class="hide-on-scroll-bottom-nav fixed inset-x-0 bottom-0 z-20 flex gap-1 bg-base-200 p-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none tablet:bottom-[calc(1rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:w-fit tablet:rounded-group tablet:pb-1 tablet:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] lg:hidden"
+    class="hide-on-scroll-bottom-nav fixed inset-x-0 bottom-0 z-20 flex gap-1 bg-base-200 p-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none tablet:bottom-[calc(1rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:w-fit tablet:rounded-group tablet:p-2 tablet:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] lg:hidden"
     aria-label="Navegação principal"
   >
     <RouterLink
