@@ -249,7 +249,7 @@ provideVerseFocusContext({
       >
         <!-- Desktop mini title while chrome is hidden (sticky inside scroll, like ChapterHeader) -->
         <div
-          class="hide-on-scroll-compact-header sticky top-0 z-3 px-6 py-2 bg-base-100"
+          class="hide-on-scroll-compact-header sticky top-0 z-3 items-center px-6 bg-base-100"
         >
           <span class="font-display text-sm font-bold text-base-content/70">
             {{ bookName }} {{ chapter.number }}

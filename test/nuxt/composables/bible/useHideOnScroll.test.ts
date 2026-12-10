@@ -518,8 +518,8 @@ describe('useHideOnScroll', () => {
     fireScroll(mounted.container, 200)
     expect(mounted.areHeadersVisible.value).toBe(false)
 
-    // The desktop chapter header collapses above the text and the browser pulls
-    // scrollTop back by its height: 28px in 16ms would read as a fast flick.
+    // A layout change above the text makes the browser pull scrollTop back:
+    // 28px in 16ms would read as a fast flick.
     fakeNow += 16
     fireScroll(mounted.container, 172)
 

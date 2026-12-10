@@ -107,11 +107,11 @@ function cancelLayoutSettle() {
 }
 
 /**
- * Toggling the chrome reflows the reader (the desktop chapter header collapses
- * above the text), and scroll anchoring answers with a scroll event of its own.
- * Read as the user's scroll, that event flips the chrome back and the reader
- * shakes forever — so skip scroll events until the layout settles, then take
- * the settled position as the new baseline.
+ * Safety net for layout echoes: if toggling the chrome ever changes the height
+ * above the text, scroll anchoring answers with a scroll event of its own.
+ * Read as the user's scroll, it flips the chrome back and the reader shakes —
+ * so skip scroll events until the layout settles, then take the settled
+ * position as the new baseline. (The chrome CSS itself keeps that height fixed.)
  */
 function ignoreScrollUntilLayoutSettles() {
   if (!boundElement) return

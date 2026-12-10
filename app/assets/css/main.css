@@ -144,27 +144,21 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
 
 /*
  * Desktop mini title while chrome is hidden — sticky inside the chapter
- * scroller (same idea as ChapterHeader), replacing the full chapter navbar.
+ * scroller, over the chapter header that slid away. It takes no room in the
+ * flow (negative margin = its height): if hiding the chrome changed the height
+ * above the text, scroll anchoring would move the scroll and the chrome would
+ * read it as the user's scroll (back at the top → show again).
  */
 .hide-on-scroll-compact-header {
   display: none;
+  flex-shrink: 0;
+  height: 2.5rem;
+  margin-bottom: -2.5rem;
 }
 
 @media (min-width: 1024px) {
   html.reader-chrome-hidden .hide-on-scroll-compact-header {
-    display: block;
-  }
-
-  html.reader-chrome-hidden .hide-on-scroll-chapter-header {
-    transform: none;
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    opacity: 0;
-    overflow: hidden;
-    border: none;
-    box-shadow: none;
-    pointer-events: none;
+    display: flex;
   }
 }
 
