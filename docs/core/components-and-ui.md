@@ -39,7 +39,7 @@ Config: `nuxt.config.ts`, estilos globais: `app/assets/css/main.css`.
 
 - Preferir **Lucide** (traço). Todo ícone de traço sai com `stroke-width` 2.25 via `thickenIconStroke` (`app/utils/icon.ts`), passado como `customize` ao `NuxtIcon` — é o que deixa os ícones "encorpados".
 - Ícone próprio, sem equivalente nos sets públicos: SVG em `app/assets/icons/` (coleção local `bibleasy`, registrada em `nuxt.config.ts`) e chave `bibleasy:<nome>` no `ICON_MAP`. Desenhe com `stroke-width="2"` no próprio `<path>` para herdar o engrossamento. Ex.: `menu` (linha de baixo mais curta).
-- Logo: `SharedLogoMark` (SVG com cores fixas da marca, não segue o tema).
+- Logo: `SharedLogoMark` — a logo real (`app/assets/images/logo.png`, tirada do `favicon.ico`, sem fundo). Cores fixas, não segue o tema; é decorativa (`alt=""`) porque sempre aparece ao lado do nome "Bibleasy".
 
 ## Sistema visual
 
