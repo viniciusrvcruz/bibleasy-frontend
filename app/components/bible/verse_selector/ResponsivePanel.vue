@@ -58,11 +58,8 @@ const handleSelectVerse = (verse: VerseSelection) => {
     :aria-modal="isOpen"
   >
     <div
-      class="hidden p-0 h-full sm:h-4/5 overflow-hidden bg-base-100 lg:block lg:w-full lg:h-full"
-      :class="[
-        isFullscreen ? 'lg:rounded-none' : 'lg:rounded-sheet',
-        {'block! modal-box w-full max-w-full rounded-none pb-10 sm:w-2/3 sm:rounded-sheet': isOpen},
-      ]"
+      class="hidden p-0 h-full sm:h-4/5 overflow-hidden bg-base-100 lg:block lg:w-full lg:h-full lg:rounded-sheet"
+      :class="{'block! modal-box w-full max-w-full rounded-none pb-10 sm:w-2/3 sm:rounded-sheet': isOpen}"
     >
       <div class="flex justify-between items-end ps-8 pt-2 pb-0 pe-2 lg:hidden">
         <span id="verse-selector-title" class="text-xl font-bold">

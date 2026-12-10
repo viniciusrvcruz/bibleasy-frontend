@@ -228,17 +228,18 @@ provideVerseFocusContext({
 
 <template>
   <section
-    class="flex-1 flex flex-col lg:flex-row overflow-hidden sticky bg-ground"
-    :class="{'h-screen-header top-header lg:gap-3 lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
+    class="flex-1 flex flex-col lg:flex-row lg:gap-3 overflow-hidden sticky bg-ground"
+    :class="{'h-screen-header top-header lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
   >
     <!--
-      Reading sheet: the chapter sits on a rounded surface above the page ground.
+      Reading sheet: the chapter sits on a rounded surface above the page ground,
+      in fullscreen too, so the panels stay apart by tone.
       Its mx-2 is taken back from the text padding below sm:, so the text keeps its
       distance from the screen edge.
     -->
     <div
-      class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100"
-      :class="{'mx-2 rounded-t-sheet lg:mx-0 lg:rounded-sheet hide-on-scroll-reader-sheet': !isFullscreen}"
+      class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100 lg:rounded-sheet"
+      :class="{'mx-2 rounded-t-sheet lg:mx-0 hide-on-scroll-reader-sheet': !isFullscreen}"
     >
       <!-- Only chapter text scrolls; header stays sticky inside, footer chrome sits below -->
       <div

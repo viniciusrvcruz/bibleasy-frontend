@@ -107,7 +107,12 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 
 ### Fullscreen
 
-`useBibleFullscreen` — page aplica `fixed inset-0 z-50` no `<main>`. Estado é singleton de módulo (`toggle` / `enable` / `disable`).
+`useBibleFullscreen` — estado singleton de módulo (`toggle` / `enable` / `disable`), em duas camadas:
+
+- **Tela cheia do navegador** (igual ao F11): `enable` chama `document.documentElement.requestFullscreen()` e `disable` chama `document.exitFullscreen()`. Precisa vir de um clique (gesto do usuário).
+- **Layout de tela cheia**: a page aplica `fixed inset-0 z-50 bg-ground` no `<main>`, sem header; no `lg+` os painéis mantêm o espaçamento e os cantos de folha, para continuarem separados pelo tom. É o fallback onde a API não existe (Safari do iPhone) ou o pedido é negado.
+- `useDocumentFullscreenSync()` (chamado na page) escuta `fullscreenchange`: se o navegador sair da tela cheia por conta própria (Esc, F11, gesto do sistema), o estado do leitor acompanha.
+- Sair do leitor (home, ajuda) sai da tela cheia (`onBeforeRouteLeave` na page); trocar de capítulo não, porque continua numa rota da Bíblia.
 
 ### Contextos (provide/inject)
 
