@@ -76,7 +76,7 @@ Fontes self-hosted (`@fontsource-variable/*`), importadas no topo do `main.css`:
 ### Cor
 
 - O mel (`primary` no escuro, couro no claro) é reservado: ação principal da página e estados ligados. O texto bíblico não usa: número do versículo, ícone de referência e sublinhado da seleção ficam na cor do texto, atenuada (`base-content/60`). Botões do leitor ficam no tom neutro.
-- `accent` = couro escuro da logo (bloco "Pronto para ler?" da home), com `accent-content` para botões invertidos.
+- `accent` = couro escuro da logo. Evite blocos grandes em `accent`: nos temas DaisyUI que não são da marca ele vira uma cor forte que destoa da página.
 
 ## Temas
 

@@ -75,35 +75,35 @@ const chapterLink = computed(() => {
 </script>
 
 <template>
-  <section class="mx-auto mt-20 w-full max-w-6xl px-4">
-    <div class="flex flex-col gap-6 border-t-2 border-base-100 pt-10 lg:flex-row lg:gap-10">
-      <div class="lg:w-64 lg:shrink-0">
-        <h2 class="text-3xl font-bold">
+  <section class="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-20">
+    <!-- A page of the reader, larger than every other card on the home, with the honey kept for it -->
+    <div class="relative overflow-hidden rounded-sheet bg-base-100 px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+      <span
+        class="pointer-events-none absolute -top-10 right-2 select-none font-serif text-[12rem] leading-none text-primary/15 sm:-top-14 sm:right-8 sm:text-[18rem]"
+        aria-hidden="true"
+      >“</span>
+
+      <div class="relative">
+        <!-- Neutral label: the honey stays with the page's main action (Ir para a Bíblia) -->
+        <h2 class="inline-flex items-center gap-2 rounded-chip bg-base-200 px-3 py-1.5 font-sans text-sm font-extrabold tracking-normal text-base-content/80">
+          <Icon icon="sparkles" :size="16" class="text-primary" />
           Versículo do dia
         </h2>
-        <p
-          v-if="chapter && !error"
-          class="mt-2 text-[0.9375rem] font-bold text-primary"
-        >
-          {{ verseReference }} · {{ versionStore.currentVersion?.abbreviation }}
-        </p>
-      </div>
 
-      <div class="min-w-0 flex-1">
         <!-- Skeleton -->
         <div
           v-if="status === 'pending' || status === 'idle'"
-          class="space-y-4"
+          class="mt-8 max-w-4xl space-y-4"
         >
-          <Skeleton height="1.75rem" width="100%" class="bg-base-content/10!" />
-          <Skeleton height="1.75rem" width="83.3333%" class="bg-base-content/10!" />
-          <Skeleton height="1.75rem" width="65.5557%" class="bg-base-content/10!" />
+          <Skeleton height="2rem" width="100%" class="bg-base-content/10!" />
+          <Skeleton height="2rem" width="83.3333%" class="bg-base-content/10!" />
+          <Skeleton height="2rem" width="65.5557%" class="bg-base-content/10!" />
         </div>
 
         <!-- Error State -->
         <div
           v-else-if="error || !chapter"
-          class="flex flex-col items-start gap-4 rounded-sheet bg-base-100 p-6"
+          class="mt-8 flex flex-col items-start gap-4"
         >
           <div class="flex items-start gap-3">
             <Icon icon="info" :size="22" class="mt-0.5 shrink-0 text-base-content/50" />
@@ -128,26 +128,35 @@ const chapterLink = computed(() => {
 
         <!-- Content -->
         <div v-else-if="chapter">
-          <blockquote class="max-w-3xl font-serif text-2xl leading-normal text-base-content md:text-3xl md:leading-normal">
+          <blockquote class="mt-7 max-w-3xl font-serif text-2xl leading-snug text-base-content sm:mt-9 sm:text-3xl sm:leading-snug lg:text-[2.125rem] lg:leading-[1.35]">
             {{ verseText }}
           </blockquote>
 
-          <div class="mt-7 flex flex-wrap gap-3">
-            <NuxtLink
-              :to="chapterLink"
-              class="btn gap-2 border-0 bg-base-100 hover:bg-base-200"
-            >
-              <Icon icon="book" :size="18" />
-              Ler capítulo completo
-            </NuxtLink>
-            <button
-              type="button"
-              class="btn btn-ghost gap-2 border-2 border-base-100 hover:bg-base-100"
-              @click="versionModalRef?.open()"
-            >
-              <Icon icon="swap_horiz" :size="18" />
-              Trocar versão
-            </button>
+          <div class="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-center md:justify-between">
+            <!-- Same honey bar that sits under the chapter number in the reader -->
+            <p class="flex items-center gap-3 font-display text-lg font-bold">
+              <span class="h-1.5 w-8 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              {{ verseReference }}
+              <span class="text-base-content/50">{{ versionStore.currentVersion?.abbreviation }}</span>
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <NuxtLink
+                :to="chapterLink"
+                class="btn gap-2 border-0 bg-base-200 hover:bg-base-300"
+              >
+                <Icon icon="book" :size="18" />
+                Ler capítulo completo
+              </NuxtLink>
+              <button
+                type="button"
+                class="btn btn-ghost gap-2 border-0 hover:bg-base-200"
+                @click="versionModalRef?.open()"
+              >
+                <Icon icon="swap_horiz" :size="18" />
+                Trocar versão
+              </button>
+            </div>
           </div>
         </div>
       </div>
