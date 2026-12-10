@@ -16,7 +16,10 @@ export const READER_LAYOUT_EXPANDED_CLASS = 'reader-layout-expanded'
 
 /** Headers that slide away with hide-on-scroll and must leave the a11y tree when hidden. */
 export const HIDE_ON_SCROLL_A11Y_SELECTOR =
-  '.hide-on-scroll-app-header, .hide-on-scroll-chapter-header'
+  '.hide-on-scroll-app-header, .hide-on-scroll-chapter-header, .hide-on-scroll-bottom-nav'
+
+/** Checkbox of the "Mais" bottom sheet (LayoutMoreSheet): the chrome stays visible while it is open. */
+export const MORE_MENU_TOGGLE_ID = 'more_menu_modal'
 
 const areHeadersVisible = ref(true)
 const isLayoutExpanded = ref(false)
@@ -32,7 +35,7 @@ let ignoreScrollEvents = false
 let ignoreScrollTimeout: ReturnType<typeof setTimeout> | null = null
 let resizeObserver: ResizeObserver | null = null
 let settleFrame: number | null = null
-let drawerToggle: HTMLInputElement | null = null
+let moreMenuToggle: HTMLInputElement | null = null
 
 const { isFullscreen } = useFullscreen()
 
@@ -193,11 +196,11 @@ function pinScrollToBottomAfterLayout() {
   })
 }
 
-function isDrawerOpen() {
+function isMoreMenuOpen() {
   if (!import.meta.client) return false
 
-  const drawer = document.getElementById('drawer')
-  return drawer instanceof HTMLInputElement && drawer.checked
+  const toggle = document.getElementById(MORE_MENU_TOGGLE_ID)
+  return toggle instanceof HTMLInputElement && toggle.checked
 }
 
 const CHROME_POPOVER_SELECTOR = HIDE_ON_SCROLL_A11Y_SELECTOR
@@ -226,26 +229,26 @@ function isChromePopoverOpen() {
 function isHideOnScrollBlocked() {
   const isEnabled = Boolean(enabledCookie?.value)
 
-  return isFullscreen.value || isDrawerOpen() || !isEnabled
+  return isFullscreen.value || isMoreMenuOpen() || !isEnabled
 }
 
-function onDrawerChange() {
-  if (isDrawerOpen()) setHeadersVisible(true)
+function onMoreMenuChange() {
+  if (isMoreMenuOpen()) setHeadersVisible(true)
 }
 
-function bindDrawerToggle() {
-  if (!import.meta.client || drawerToggle) return
+function bindMoreMenuToggle() {
+  if (!import.meta.client || moreMenuToggle) return
 
-  const drawer = document.getElementById('drawer')
-  if (!(drawer instanceof HTMLInputElement)) return
+  const toggle = document.getElementById(MORE_MENU_TOGGLE_ID)
+  if (!(toggle instanceof HTMLInputElement)) return
 
-  drawerToggle = drawer
-  drawerToggle.addEventListener('change', onDrawerChange)
+  moreMenuToggle = toggle
+  moreMenuToggle.addEventListener('change', onMoreMenuChange)
 }
 
-function unbindDrawerToggle() {
-  drawerToggle?.removeEventListener('change', onDrawerChange)
-  drawerToggle = null
+function unbindMoreMenuToggle() {
+  moreMenuToggle?.removeEventListener('change', onMoreMenuChange)
+  moreMenuToggle = null
 }
 
 function onContainerScroll() {
@@ -310,7 +313,7 @@ function bindScrollContainer(element: HTMLElement | null) {
   if (!element) return
 
   element.addEventListener('scroll', onContainerScroll, { passive: true })
-  bindDrawerToggle()
+  bindMoreMenuToggle()
   onContainerScroll()
 }
 
@@ -324,7 +327,7 @@ function unbindScrollContainer() {
   cancelLayoutSettle()
   clearIgnoreScrollTimeout()
   stopResizePin()
-  unbindDrawerToggle()
+  unbindMoreMenuToggle()
   areHeadersVisible.value = true
   isLayoutExpanded.value = false
 

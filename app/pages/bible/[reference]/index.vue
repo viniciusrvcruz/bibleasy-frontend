@@ -98,7 +98,8 @@ useSchemaOrg([
   <main
     class="flex-1 flex justify-between"
     :class="{
-      'fixed inset-0 z-50 bg-ground lg:gap-3 lg:p-3': isFullscreen,
+      // Covers the bottom menu bar too, so nothing inside reserves room for it.
+      'fixed inset-0 z-50 bg-ground lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
     }"
   >
     <BibleVerseSelectorResponsivePanel :current-book="book" />

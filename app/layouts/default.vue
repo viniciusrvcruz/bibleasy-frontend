@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { useVersionService } from '~/composables/services/useVersionService'
 import { useBookService } from '~/composables/services/useBookService'
+import { isBibleRoutePath } from '~/utils/bible/chapterUrl'
 
 const route = useRoute()
+// The reader sizes itself to the screen and leaves room for the bottom bar on its own.
+const isReaderRoute = computed(() => isBibleRoutePath(route.path))
 const requestURL = useRequestURL()
 const canonicalUrl = `${requestURL.origin}${route.fullPath}`
 
@@ -78,6 +81,11 @@ onBeforeUnmount(() => {
     <LayoutHeader />
 
     <slot />
+
+    <!-- Below lg: keeps the end of every page clear of the bottom menu bar -->
+    <div v-if="!isReaderRoute" class="h-(--bottom-nav-space) shrink-0 lg:hidden" aria-hidden="true" />
+
+    <LayoutBottomNav />
 
     <BibleSearchModal ref="searchModalRef" />
     <HelpSupportModal ref="supportModalRef" />

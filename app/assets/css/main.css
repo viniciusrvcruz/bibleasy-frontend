@@ -30,6 +30,13 @@
   --radius-control: 0.875rem;
   --radius-group: 1.125rem;
   --radius-sheet: 1.5rem;
+
+  /*
+   * Where the bottom menu bar stops being glued to the screen edge and floats
+   * (medium screens). Change it here only: the `tablet:` variant and the CSS
+   * below follow it. From lg up the app uses the top header instead.
+   */
+  --breakpoint-tablet: 40rem;
 }
 
 @theme inline {
@@ -56,9 +63,26 @@
   --root-bg: var(--app-ground);
 }
 
+/*
+ * Chrome sizes.
+ *   --h-header           top header (lg+ only; below lg the menu is a bottom bar)
+ *   --bottom-nav-space   room the bottom menu bar takes from the bottom of the
+ *                        screen: glued bar + safe area on phones, floating bar +
+ *                        its gap on medium screens, nothing on lg+
+ */
 :root {
-  --h-header: 4rem;
+  --h-header: 0px;
   --h-header-offset: var(--h-header);
+  --bottom-nav-space: calc(4rem + env(safe-area-inset-bottom));
+
+  @variant tablet {
+    --bottom-nav-space: 5rem;
+  }
+
+  @variant lg {
+    --h-header: 4rem;
+    --bottom-nav-space: 0px;
+  }
 }
 
 /* Layered so a utility (font-sans, tracking-*) on a heading still wins. */
@@ -90,7 +114,8 @@
  *
  * reader-layout-expanded and reader-chrome-hidden are toggled together by
  * useHideOnScroll (expanded ⇔ chrome hidden). Layout expansion collapses the
- * 4rem app-header gap so the chapter column fills the viewport.
+ * app-header gap (lg+, where the header is on top) so the chapter column fills
+ * the viewport. Below lg there is no top header, so it changes nothing there.
  */
 html.reader-layout-expanded {
   --h-header-offset: 0px;
@@ -106,39 +131,39 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   pointer-events: none;
 }
 
-/* Bottom nav only hides on small screens; desktop keeps prev/next visible.
-   The dock floats above the edge, so it also travels its bottom margin. */
+/*
+ * Below lg the reader's bottom chrome (menu bar, prev/next, chapter button)
+ * slides down out of the screen; desktop keeps prev/next visible. Each piece
+ * floats above the bottom edge, so it also travels its own offset.
+ */
 @media (max-width: 1023px) {
+  html.reader-chrome-hidden .hide-on-scroll-bottom-nav {
+    transform: translateY(calc(100% + 2rem));
+    pointer-events: none;
+  }
+
   html.reader-chrome-hidden .hide-on-scroll-nav {
-    transform: translateY(calc(100% + 3rem));
+    transform: translateY(calc(100% + var(--bottom-nav-space) + 2rem));
     pointer-events: none;
   }
 }
 
 /*
- * Compact footer sits in normal column flow below the text scroller.
- * Grid 0fr/1fr + overflow/max-height keep it fully clipped when collapsed
- * (avoids a 1px border peek at the bottom of the page).
+ * Compact footer (chapter name) shown below lg while the chrome is hidden.
+ * It floats over the bottom of the text instead of taking room below the
+ * scroller: the scroller always runs to the bottom of the screen, so showing
+ * or hiding the chrome never resizes it.
  */
 .hide-on-scroll-compact-footer-slot {
-  display: grid;
-  grid-template-rows: 0fr;
-  overflow: hidden;
-  max-height: 0;
-  transition:
-    grid-template-rows 300ms ease-out,
-    max-height 300ms ease-out;
-}
-
-.hide-on-scroll-compact-footer-slot > * {
-  min-height: 0;
-  overflow: hidden;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition: transform 300ms ease-out;
 }
 
 @media (max-width: 1023px) {
   html.reader-chrome-hidden .hide-on-scroll-compact-footer-slot {
-    grid-template-rows: 1fr;
-    max-height: 4rem;
+    transform: none;
+    pointer-events: auto;
   }
 }
 
@@ -162,18 +187,6 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   }
 }
 
-/* Mobile: with the app header gone the sheet meets the screen top, so it squares off. */
-.hide-on-scroll-reader-sheet {
-  transition: border-radius 300ms ease-out;
-}
-
-@media (max-width: 1023px) {
-  html.reader-chrome-hidden .hide-on-scroll-reader-sheet {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
-}
-
 /* Desktop: the columns keep a top gap matching their bottom one (lg:pb-3). */
 @media (min-width: 1024px) {
   html.reader-layout-expanded .hide-on-scroll-reader-column {
@@ -185,8 +198,8 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   .hide-on-scroll-app-header,
   .hide-on-scroll-chapter-header,
   .hide-on-scroll-nav,
-  .hide-on-scroll-compact-footer-slot,
-  .hide-on-scroll-reader-sheet {
+  .hide-on-scroll-bottom-nav,
+  .hide-on-scroll-compact-footer-slot {
     transition: none;
   }
 }

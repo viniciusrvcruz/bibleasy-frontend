@@ -61,6 +61,16 @@ watch(isFullscreen, (newValue, oldValue) => {
       {{ bookName }} {{ chapterNumber }}
     </span>
 
+    <!-- Medium screens: the chapter opens the verse selector from here (phones use the bottom dock) -->
+    <label
+      for="select_verse_modal"
+      class="btn hidden h-13 gap-1.5 rounded-group border-0 bg-base-200 px-4 font-display text-lg font-bold hover:bg-base-300 tablet:flex lg:hidden"
+      aria-label="Selecionar versículo"
+    >
+      {{ bookName }} {{ chapterNumber }}
+      <Icon icon="chevron_down" :size="18" class="text-base-content/60" />
+    </label>
+
     <div class="ms-auto flex items-center gap-2">
       <!--
         Reader tools share one group; each control is the group radius minus its padding.

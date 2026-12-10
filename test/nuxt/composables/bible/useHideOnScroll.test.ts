@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick, ref, type Ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import {
   HIDE_ON_SCROLL_A11Y_SELECTOR,
+  MORE_MENU_TOGGLE_ID,
   READER_CHROME_HIDDEN_CLASS,
   READER_LAYOUT_EXPANDED_CLASS,
   resetHideOnScrollState,
@@ -86,7 +87,7 @@ describe('useHideOnScroll', () => {
     useFullscreen().disable()
     document.documentElement.classList.remove(READER_CHROME_HIDDEN_CLASS)
     document.documentElement.classList.remove(READER_LAYOUT_EXPANDED_CLASS)
-    document.getElementById('drawer')?.remove()
+    document.getElementById(MORE_MENU_TOGGLE_ID)?.remove()
     document.querySelectorAll(HIDE_ON_SCROLL_A11Y_SELECTOR).forEach(node => node.remove())
   })
 
@@ -200,12 +201,12 @@ describe('useHideOnScroll', () => {
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
   })
 
-  it('does not hide while the mobile drawer is open', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
+  it('does not hide while the "Mais" menu sheet is open', async () => {
+    const moreMenu = document.createElement('input')
+    moreMenu.type = 'checkbox'
+    moreMenu.id = MORE_MENU_TOGGLE_ID
+    moreMenu.checked = true
+    document.body.appendChild(moreMenu)
 
     const mounted = await mountHideOnScroll()
 
@@ -335,12 +336,12 @@ describe('useHideOnScroll', () => {
     mounted.unmount()
   })
 
-  it('keeps headers visible after closing the drawer without a new scroll', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
+  it('keeps headers visible after closing the "Mais" menu sheet without a new scroll', async () => {
+    const moreMenu = document.createElement('input')
+    moreMenu.type = 'checkbox'
+    moreMenu.id = MORE_MENU_TOGGLE_ID
+    moreMenu.checked = true
+    document.body.appendChild(moreMenu)
 
     const mounted = await mountHideOnScroll()
 
@@ -351,9 +352,9 @@ describe('useHideOnScroll', () => {
     )
     expect(mounted.areHeadersVisible.value).toBe(true)
 
-    // Current behavior: closing the drawer does not re-evaluate scroll position.
-    drawer.checked = false
-    drawer.dispatchEvent(new Event('change'))
+    // Current behavior: closing the sheet does not re-evaluate scroll position.
+    moreMenu.checked = false
+    moreMenu.dispatchEvent(new Event('change'))
 
     expect(mounted.areHeadersVisible.value).toBe(true)
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
