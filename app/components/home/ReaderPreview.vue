@@ -108,7 +108,7 @@ const REFERENCE_AFTER_VERSE = 2
                   class="inline p-1 leading-[1.9]"
                   :class="[
                     { 'ps-2': index === 0 },
-                    index + 1 === HIGHLIGHTED_VERSE && ['rounded-md box-decoration-clone', highlightTextClass],
+                    index + 1 === HIGHLIGHTED_VERSE && ['rounded', highlightTextClass],
                   ]"
                   :style="index + 1 === HIGHLIGHTED_VERSE ? { backgroundColor: HIGHLIGHT_COLOR } : undefined"
                 >

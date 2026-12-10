@@ -45,8 +45,11 @@ const onClick = (event: MouseEvent) => {
       :class="[
         {
           'relative bg-base-100 rounded-md shadow-lg z-1': isFocused,
-          'border-b-3 border-dotted border-base-content/60': isSelected,
-          'rounded-md box-decoration-clone': !!highlightColor,
+          'border-b-3 border-dotted': isSelected,
+          // On a highlight the line keeps the text's contrast color (currentColor);
+          // a fixed muted color vanishes on light marks in dark themes.
+          'border-base-content/60': isSelected && !highlightColor,
+          'rounded': !!highlightColor,
         },
         contrastTextClass
       ]"
