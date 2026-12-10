@@ -182,7 +182,7 @@ const handleColorClick = (color: string) => {
             v-for="color in allColors"
             :key="color"
             type="button"
-            class="relative size-11 shrink-0 rounded-chip flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-105 active:scale-95"
+            class="relative size-11 shrink-0 rounded-control flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-105 active:scale-95"
             :class="[
               isColorActive(color)
                 ? 'border-base-content/40 ring-2 ring-base-content/20 ring-inset'

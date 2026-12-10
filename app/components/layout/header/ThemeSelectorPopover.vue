@@ -56,17 +56,12 @@ defineExpose({
               :key="theme"
               type="button"
               :data-theme="theme"
-              class="btn btn-sm justify-between gap-2 border-0 bg-base-100 text-base-content hover:bg-base-200"
+              class="btn btn-sm justify-between gap-2 bg-base-100 border-base-300 text-base-content capitalize hover:bg-base-200 border-r-4 border-r-primary"
               :aria-label="`Tema ${theme}`"
               :aria-pressed="colorMode.preference === theme"
               @click="setTheme(theme)"
             >
-              <span class="flex items-center gap-1" aria-hidden="true">
-                <Icon icon="letter_case" class="text-base-content" :size="18" />
-                <span class="size-3 rounded-full bg-primary" />
-                <span class="size-3 rounded-full bg-secondary" />
-                <span class="size-3 rounded-full bg-accent" />
-              </span>
+              <Icon icon="letter_case" class="text-base-content" :size="20" />
               <Icon
                 v-if="colorMode.preference === theme"
                 icon="check"

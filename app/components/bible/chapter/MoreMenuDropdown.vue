@@ -39,7 +39,7 @@ const onFullscreenClick = () => {
       id="chapter-more-popover"
       popover="auto"
       role="menu"
-      class="menu dropdown bg-base-200 rounded-box w-64 p-2 shadow-xl text-base-content m-0 top-0.75!"
+      class="menu dropdown bg-base-200 rounded-box w-64 p-2 shadow-xl text-base-content m-0 top-3!"
       :style="{ positionAnchor: '--chapter-more-anchor', inset: 'auto', positionArea: 'bottom' }"
     >
       <li role="none">

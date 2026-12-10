@@ -71,7 +71,7 @@ const setFontFamily = (fontValue: string) => {
     <div
       id="font-config-popover"
       popover="auto"
-      class="dropdown menu bg-base-200 rounded-box w-64 p-4 shadow-xl text-base-content m-0 top-0.75!"
+      class="dropdown menu bg-base-200 rounded-box w-64 p-4 shadow-xl text-base-content m-0 top-3!"
       :style="{ positionAnchor: '--font-config-anchor', inset: 'auto', positionArea: 'bottom' }"
     >
       <div class="flex items-center justify-between gap-2 mb-4">
