@@ -36,7 +36,6 @@ const { fontSize, lineHeight, textStyle } = useReaderTypography()
 // 1 year in seconds
 const cookieMaxAge = 60 * 60 * 24 * 365
 const fontFamily = useCookie<string>('bible-font-family', {
-  // Literata (font-serif) is the brand's reading face; a stored choice still wins.
   default: () => 'font-serif',
   maxAge: cookieMaxAge,
 })
@@ -227,20 +226,12 @@ provideVerseFocusContext({
 </script>
 
 <template>
-  <!--
-    Sticky only at lg+: below it the section fills the screen anyway, and sticky would
-    open a stacking context that traps the selection panel under the bottom bar.
-  -->
+  <!-- Sticky only at lg+: below it, sticky's stacking context traps the selection panel under the bottom bar -->
   <section
     class="flex-1 flex flex-col lg:flex-row lg:gap-3 overflow-hidden lg:sticky bg-ground"
     :class="{'h-screen-header top-header lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
   >
-    <!--
-      Reading sheet: the chapter sits on a rounded surface above the page ground,
-      in fullscreen too, so the panels stay apart by tone.
-      Its mx-2 is taken back from the text padding below sm:, so the text keeps its
-      distance from the screen edge.
-    -->
+    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge -->
     <div
       class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100 lg:rounded-sheet"
       :class="{'mx-2 mt-2 rounded-t-sheet lg:mx-0 lg:mt-0': !isFullscreen}"
@@ -341,11 +332,6 @@ provideVerseFocusContext({
         </div>
       </div>
 
-      <!--
-        Compact footer (below lg, while the chrome is hidden): floats over the bottom of
-        the text, so the scroller always runs to the bottom of the screen and showing or
-        hiding the chrome never resizes it.
-      -->
       <div class="hide-on-scroll-compact-footer-slot absolute inset-x-0 bottom-0 z-2 lg:hidden">
         <div class="border-t border-base-200 bg-base-100 px-5 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
           <label
@@ -360,7 +346,6 @@ provideVerseFocusContext({
         </div>
       </div>
 
-      <!-- Phones: one floating dock (prev · chapter · next) just above the menu bar -->
       <div
         class="absolute inset-x-0 bottom-[calc(var(--bottom-nav-space)+0.75rem)] z-2 mx-3 flex items-center gap-1 rounded-group bg-base-200 p-1 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:hidden"
       >
@@ -392,13 +377,8 @@ provideVerseFocusContext({
       </div>
 
       <!--
-        Medium screens and up: prev/next as separate buttons.
-        Medium: in the corners, just above the floating menu bar, hiding while scrolling
-        like the rest of the chrome (the chapter button lives in the chapter header).
-        Large: beside the text, always visible. The row is centered and sized from the text
-        column (max-w-xl + room for both buttons), growing with wide sheets so the buttons
-        also clear the footer divider; they follow the text instead of the sheet edge. On a
-        narrow sheet the row shrinks and the text's lg:px-20 keeps them apart.
+        lg+: the row is sized from the text column (max-w-xl + both buttons) and grows with wide
+        sheets to clear the footer divider, so the buttons follow the text, not the sheet edge.
       -->
       <div
         class="pointer-events-none absolute inset-x-0 bottom-0 z-2 hidden justify-between hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:flex lg:mx-auto lg:max-w-[max(56rem,60%)] lg:px-4"
@@ -406,7 +386,7 @@ provideVerseFocusContext({
         <RouterLink
           v-if="previousChapterLink"
           :to="previousChapterLink"
-          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] ms-4 size-16 md:ms-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:ms-0 lg:mb-48 nav-btn"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] ms-4 size-16 md:ms-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:ms-0 lg:mb-48"
           :aria-label="previousChapter ? `Ir para ${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior'"
         >
           <Icon icon="chevron_left" :size="28" />
@@ -415,7 +395,7 @@ provideVerseFocusContext({
         <RouterLink
           v-if="nextChapterLink"
           :to="nextChapterLink"
-          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] me-4 ms-auto size-16 md:me-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:me-0 lg:mb-48 nav-btn"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] me-4 ms-auto size-16 md:me-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:me-0 lg:mb-48"
           :aria-label="nextChapter ? `Ir para ${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo'"
         >
           <Icon icon="chevron_right" :size="28" />
@@ -472,19 +452,5 @@ provideVerseFocusContext({
   :deep(.selected-verses-leave-to) {
     transform: translateY(1rem) scale(0.98);
   }
-}
-
-/* Navigation buttons: smooth transition when the panel opens/closes + hover/active */
-.nav-btn {
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s ease,
-    margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-btn:active {
-  transform: scale(0.97);
-  transition-duration: 0.1s;
 }
 </style>

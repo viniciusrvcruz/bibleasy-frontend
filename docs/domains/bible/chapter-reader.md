@@ -45,7 +45,7 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Prev / next
 
-`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): em telas pequenas uma barra flutuante (anterior · livro/capítulo · próximo) logo acima da barra de menu; em telas médias (`tablet:`) dois botões nos cantos, logo acima da linha da barra de menu, e o capítulo (com seta para baixo, abre a seleção) vai para a esquerda do header do capítulo; no desktop dois botões ao lado do texto, numa linha centralizada com a largura da coluna do texto mais o espaço dos botões (cresce em telas largas, encolhe até a largura do sheet), para nunca cobrirem o texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
+`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): em telas pequenas uma barra flutuante (anterior · livro/capítulo · próximo) logo acima da barra de menu; em telas médias (`tablet:`) dois botões nos cantos, logo acima da linha da barra de menu, e o capítulo (com seta para baixo, abre a seleção) vai para a esquerda do header do capítulo — em tela cheia, no canto oposto ao botão de sair; no desktop dois botões ao lado do texto, numa linha centralizada com a largura da coluna do texto mais o espaço dos botões (cresce em telas largas, encolhe até a largura do sheet), para nunca cobrirem o texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
 
 ### Atalhos `←` / `→` — `useChapterKeyboardNavigation`
 

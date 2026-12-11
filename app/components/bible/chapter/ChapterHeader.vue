@@ -49,6 +49,15 @@ watch(isFullscreen, (newValue, oldValue) => {
         {{ fullscreenLabel }}
       </span>
     </button>
+    <!-- Medium screens have no chapter dock, so fullscreen needs its own way to the verse selector -->
+    <label
+      for="select_verse_modal"
+      class="btn absolute top-2 left-2 z-3 hidden gap-1.5 border-0 bg-base-200 px-3 font-display font-bold hover:bg-base-300 tablet:flex lg:hidden"
+      aria-label="Selecionar versículo"
+    >
+      {{ bookName }} {{ chapterNumber }}
+      <Icon icon="chevron_down" :size="18" class="text-base-content/60" />
+    </label>
     <div class="hidden px-6 py-2 bg-base-100 sticky top-0 z-2 lg:block">
       <span class="font-display text-sm font-bold text-base-content/70">
         {{ bookName }} {{ chapterNumber }}
@@ -61,7 +70,6 @@ watch(isFullscreen, (newValue, oldValue) => {
       {{ bookName }} {{ chapterNumber }}
     </span>
 
-    <!-- Medium screens: the chapter opens the verse selector from here (phones use the bottom dock) -->
     <label
       for="select_verse_modal"
       class="btn hidden h-13 gap-1.5 rounded-group border-0 bg-base-200 px-4 font-display text-lg font-bold hover:bg-base-300 tablet:flex lg:hidden"
@@ -72,10 +80,7 @@ watch(isFullscreen, (newValue, oldValue) => {
     </label>
 
     <div class="ms-auto flex items-center gap-2">
-      <!--
-        Reader tools share one group; each control is the group radius minus its padding.
-        Tooltips go on top: the dropdowns open below in the top layer, above any tooltip.
-      -->
+      <!-- Tooltips on top: the dropdowns open below in the top layer, above any tooltip -->
       <div class="flex gap-0.5 rounded-group bg-base-200 p-1">
         <button
           v-tooltip.top="'Histórico de versículos'"
