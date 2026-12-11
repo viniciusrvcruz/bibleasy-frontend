@@ -205,7 +205,8 @@ describe('SharedModal', () => {
       const box = dialog.find('.modal-box')
 
       expect(box.classes()).toContain('max-w-2xl')
-      expect(box.classes()).toContain('sm:rounded-lg')
+      // No radius class: the box takes the shared --radius-box token.
+      expect(box.classes().some((c) => c.includes('rounded-') && !c.includes('rounded-b-none'))).toBe(false)
       expect(box.classes()).toContain('max-sm:flex')
       expect(box.classes()).toContain('max-sm:flex-col')
     })

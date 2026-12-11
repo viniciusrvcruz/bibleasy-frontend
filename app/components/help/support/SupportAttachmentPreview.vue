@@ -74,7 +74,7 @@ const previewTitleId = useId()
 
 <template>
   <div
-    class="flex items-center gap-3 p-2 px-3 rounded-lg bg-base-200 border border-base-300/70 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ring-offset-base-100"
+    class="flex items-center gap-3 p-2 px-3 rounded-group bg-base-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ring-offset-base-100"
     role="button"
     tabindex="0"
     :aria-label="`Abrir ${file.name}`"
@@ -82,7 +82,7 @@ const previewTitleId = useId()
     @keydown.enter.prevent="openAttachment"
     @keydown.space.prevent="openAttachment"
   >
-    <div class="shrink-0 w-14 h-14 rounded-md overflow-hidden bg-base-100/70 border border-base-300/70 flex items-center justify-center">
+    <div class="shrink-0 w-14 h-14 rounded-control overflow-hidden bg-base-100 flex items-center justify-center">
       <img
         v-if="isImage && objectUrl"
         :src="objectUrl"
@@ -115,7 +115,7 @@ const previewTitleId = useId()
     <div class="shrink-0 flex items-center gap-1.5">
       <button
         type="button"
-        class="btn btn-ghost btn-sm btn-circle"
+        class="btn btn-ghost btn-sm btn-square"
         aria-label="Remover arquivo"
         @click.stop="emit('remove')"
       >
@@ -144,14 +144,14 @@ const previewTitleId = useId()
           </p>
           <button
             type="button"
-            class="btn btn-sm btn-circle btn-ghost shrink-0"
+            class="btn btn-sm btn-square btn-ghost shrink-0"
             aria-label="Fechar visualização"
             @click="closeLightbox"
           >
             <Icon icon="close" :size="20" />
           </button>
         </div>
-        <div class="min-h-0 flex-1 flex items-center justify-center overflow-auto rounded-lg bg-base-200/80">
+        <div class="min-h-0 flex-1 flex items-center justify-center overflow-auto rounded-group bg-base-200">
           <img
             v-if="isImage && objectUrl"
             :src="objectUrl"

@@ -23,3 +23,8 @@ export function buildChapterUrl(
 
   return `${path}${hash}`
 }
+
+/** True on any reader page (`/bible` or `/bible/<book>.<chapter>…`), to mark the Bible nav item active. */
+export function isBibleRoutePath(path: string): boolean {
+  return path === '/bible' || path.startsWith('/bible/')
+}

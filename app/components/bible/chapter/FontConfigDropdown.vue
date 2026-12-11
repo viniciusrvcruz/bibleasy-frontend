@@ -57,9 +57,9 @@ const setFontFamily = (fontValue: string) => {
 <template>
   <div>
     <button
-      v-tooltip.bottom="'Configurações de texto'"
+      v-tooltip.top="'Configurações de texto'"
       type="button"
-      class="btn btn-sm"
+      class="btn btn-square btn-ghost border-0 hover:bg-base-300"
       aria-label="Configurações de texto"
       popovertarget="font-config-popover"
       :style="{ anchorName: '--font-config-anchor' }"
@@ -71,7 +71,7 @@ const setFontFamily = (fontValue: string) => {
     <div
       id="font-config-popover"
       popover="auto"
-      class="dropdown menu bg-base-300 rounded-box w-56 p-4 shadow-lg text-base-content m-0 top-0.75!"
+      class="dropdown menu bg-base-200 rounded-box w-64 p-4 shadow-xl text-base-content m-0 top-3!"
       :style="{ positionAnchor: '--font-config-anchor', inset: 'auto', positionArea: 'bottom' }"
     >
       <div class="flex items-center justify-between gap-2 mb-4">
@@ -187,9 +187,9 @@ const setFontFamily = (fontValue: string) => {
           <button
             v-for="font in fontFamilies"
             :key="font.value"
-            class="btn btn-sm justify-start hover:bg-base-200"
+            class="btn btn-sm justify-start border-0 bg-base-100 hover:bg-base-300"
             :class="{
-              'bg-base-300 border-2 border-primary': selectedFontFamily === font.value
+              'bg-base-300 ring-2 ring-inset ring-primary': selectedFontFamily === font.value
             }"
             @click="setFontFamily(font.value)"
           >

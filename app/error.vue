@@ -11,7 +11,7 @@ const { lastChapterUrl } = useNavigateToBible()
   <NuxtLayout>
     <main class="flex-1 container flex flex-col items-center mx-auto px-4 mt-16 text-center">
       <!-- Error icon -->
-      <div class="rounded-full bg-error/10 w-32 h-32 flex items-center justify-center mx-auto mb-8">
+      <div class="rounded-sheet bg-error/10 w-32 h-32 flex items-center justify-center mx-auto mb-8">
         <Icon icon="circle_question" :size="80" class="text-error" />
       </div>
 

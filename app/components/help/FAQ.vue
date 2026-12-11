@@ -1,12 +1,12 @@
 <template>
-  <section id="faq" class="card bg-base-200 shadow-lg scroll-mt-8">
+  <section id="faq" class="card bg-base-100 scroll-mt-8">
     <div class="card-body">
       <h2 class="card-title text-2xl mb-4">
         <Icon icon="help" :size="28" />
         Perguntas Frequentes
       </h2>
       <div class="space-y-6">
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como uso a busca rápida de referências bíblicas?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">
@@ -21,7 +21,7 @@
             </ul>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como navego entre livros, capítulos e versículos?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">
@@ -35,7 +35,7 @@
             </ul>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como altero a versão da Bíblia?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">
@@ -51,7 +51,7 @@
             </p>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como personalizo o tamanho e estilo da fonte?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">
@@ -65,7 +65,7 @@
             </ul>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como acesso um versículo específico diretamente?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">
@@ -78,7 +78,7 @@
             </ul>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">A aplicação salva meu histórico de leitura?</summary>
           <div class="collapse-content text-sm">
             <p>
@@ -88,7 +88,7 @@
             </p>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">A aplicação funciona offline?</summary>
           <div class="collapse-content text-sm">
             <p>
@@ -97,7 +97,7 @@
             </p>
           </div>
         </details>
-        <details class="collapse bg-base-100 border border-base-300" name="faq-accordion-det">
+        <details class="collapse bg-base-200 rounded-group" name="faq-accordion-det">
           <summary class="collapse-title text-lg font-semibold">Como altero o tema da aplicação?</summary>
           <div class="collapse-content text-sm">
             <p class="mb-2">

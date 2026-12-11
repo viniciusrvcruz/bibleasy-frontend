@@ -22,7 +22,7 @@ const generatedTitleId = useId()
 const resolvedTitleId = computed(() => props.titleId ?? generatedTitleId)
 
 const boxClasses = computed(() => [
-  'modal-box max-w-2xl sm:rounded-lg max-sm:max-w-full max-sm:w-full max-sm:h-[calc(100dvh-4rem)] max-sm:mb-0 max-sm:mt-16 max-sm:rounded-b-none max-sm:flex max-sm:flex-col',
+  'modal-box max-w-2xl max-sm:max-w-full max-sm:w-full max-sm:h-[calc(100dvh-4rem)] max-sm:mb-0 max-sm:mt-16 max-sm:rounded-b-none max-sm:flex max-sm:flex-col',
   {
     'p-0': !props.padded,
   },
@@ -69,7 +69,7 @@ defineExpose({
         </h3>
         <button
           type="button"
-          class="btn btn-sm btn-ghost btn-circle"
+          class="btn btn-sm btn-ghost btn-square"
           :aria-label="closeAriaLabel"
           @click="close"
         >

@@ -3,7 +3,7 @@ const supportModal = useSupportModal()
 </script>
 
 <template>
-  <section id="future-features" class="card bg-base-200 shadow-lg scroll-mt-8">
+  <section id="future-features" class="card bg-base-100 scroll-mt-8">
     <div class="card-body">
       <h2 class="card-title text-2xl mb-4">
         <Icon icon="rocket" :size="28" />
@@ -15,7 +15,7 @@ const supportModal = useSupportModal()
           As seguintes funcionalidades estão planejadas para futuras atualizações:
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="card bg-base-100 shadow-sm">
+          <div class="card bg-base-200 rounded-group">
             <div class="card-body">
               <h3 class="card-title text-lg">
                 <Icon icon="edit" :size="20" />
@@ -26,7 +26,7 @@ const supportModal = useSupportModal()
               </p>
             </div>
           </div>
-          <div class="card bg-base-100 shadow-sm">
+          <div class="card bg-base-200 rounded-group">
             <div class="card-body">
               <h3 class="card-title text-lg">
                 <Icon icon="share" :size="20" />
@@ -37,7 +37,7 @@ const supportModal = useSupportModal()
               </p>
             </div>
           </div>
-          <div class="card bg-base-100 shadow-sm">
+          <div class="card bg-base-200 rounded-group">
             <div class="card-body">
               <h3 class="card-title text-lg">
                 <Icon icon="book_marked" :size="20" />
@@ -48,7 +48,7 @@ const supportModal = useSupportModal()
               </p>
             </div>
           </div>
-          <div class="card bg-base-100 shadow-sm">
+          <div class="card bg-base-200 rounded-group">
             <div class="card-body">
               <h3 class="card-title text-lg">
                 <Icon icon="user" :size="20" />

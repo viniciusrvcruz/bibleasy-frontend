@@ -16,8 +16,8 @@ defineExpose({
   <Popover ref="popover">
     <div class="w-72 sm:w-80 p-5">
       <!-- User header -->
-      <div class="flex flex-col items-center gap-3 mb-5 pb-5 border-b border-base-300">
-        <div class="rounded-full p-4 bg-gradient-to-br from-primary/20 to-secondary/20 border-2 border-primary/30 flex items-center justify-center aspect-square">
+      <div class="flex flex-col items-center gap-3 mb-5">
+        <div class="rounded-group p-4 bg-base-300 flex items-center justify-center aspect-square">
           <Icon icon="user" :size="32" class="text-primary" />
         </div>
         <div class="text-center">
@@ -32,8 +32,8 @@ defineExpose({
 
       <!-- Login information -->
       <div class="space-y-3">
-        <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-base-200/80 to-base-200/40 border border-base-300/50 shadow-sm">
-          <div class="rounded-full p-2 bg-primary/10 flex-shrink-0 mt-0.5 flex items-center justify-center aspect-square">
+        <div class="flex items-start gap-3 p-4 rounded-group bg-base-100">
+          <div class="rounded-control p-2 bg-base-300 flex-shrink-0 mt-0.5 flex items-center justify-center aspect-square">
             <Icon icon="info" :size="18" class="text-primary" />
           </div>
           <div class="flex-1 min-w-0">

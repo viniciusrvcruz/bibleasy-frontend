@@ -35,7 +35,7 @@ const openVersionModal = () => {
     <div class="max-w-md w-full text-center space-y-6">
       <div class="flex justify-center">
         <div
-          class="w-20 h-20 flex items-center justify-center rounded-full bg-base-200 shrink-0"
+          class="w-20 h-20 flex items-center justify-center rounded-group bg-base-200 shrink-0"
           aria-hidden="true"
         >
           <Icon icon="book_open" :size="48" class="text-base-content/50" />

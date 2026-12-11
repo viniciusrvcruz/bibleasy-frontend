@@ -116,14 +116,14 @@ defineExpose({
         v-for="group in groupedHistory"
         :key="group.dayKey"
       >
-        <h4 class="text-lg font-semibold text-base-content/70 mb-1">
+        <h4 class="text-sm font-bold text-base-content/60 mb-2">
           {{ group.label }}
         </h4>
         <div class="space-y-2">
           <button
             v-for="item in group.items"
             :key="historyItemKey(item)"
-            class="w-full text-left p-3 rounded-lg transition-colors flex items-center gap-3 border border-base-300 cursor-pointer hover:bg-base-200"
+            class="w-full text-left p-4 rounded-group transition-colors flex items-center gap-3 bg-base-200 cursor-pointer hover:bg-base-300"
             @click="navigateToChapter(item)"
           >
             <div class="flex-1">
@@ -143,9 +143,9 @@ defineExpose({
     </div>
 
     <template #footer>
-      <div v-if="chapterHistory.length > 0" class="mt-4 pt-4 border-t border-base-300">
+      <div v-if="chapterHistory.length > 0" class="mt-4">
         <button
-          class="btn btn-ghost btn-sm w-full"
+          class="btn btn-ghost w-full"
           @click="clearHistory"
         >
           Limpar Histórico

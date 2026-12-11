@@ -16,10 +16,9 @@ Template compõe seções em ordem:
 
 | Componente | Papel |
 |------------|-------|
-| `HomeHeroSection` | Hero principal, CTA |
-| `HomeVerseOfTheDaySection` | Versículo do dia |
+| `HomeHeroSection` | Hero principal, CTA, contagem de versões; no `lg+` mostra o `HomeReaderPreview` |
+| `HomeVerseOfTheDaySection` | Versículo do dia — o destaque da página (folha maior, aspas e barra em `primary`; o selo fica neutro para não competir com o "Ir para a Bíblia") |
 | `HomeQuickAccessSection` | Atalhos (incl. link Bible) |
-| `HomeStatsSection` | Números / social proof |
 | `HomeFeaturesSection` | Lista de features |
 | `HomeCtaSection` | CTA final |
 | `HomePageFooter` | Rodapé da landing |
@@ -57,7 +56,9 @@ Detalhes: [SEO](../../core/seo.md).
 
 ## Estilo
 
-Background com grid de pontos (`radial-gradient`) — variantes para temas escuros via `:global(html[data-theme=...])` no scoped CSS da page.
+A page fica sobre o fundo da marca (`bg-ground`) e as seções usam as superfícies e os raios do [sistema visual](../../core/components-and-ui.md#sistema-visual). Sem CSS por tema: nada de `:global(html[data-theme=...])`, gradientes decorativos ou grid de fundo.
+
+`HomeReaderPreview` é uma "foto" do leitor: o markup e as classes do leitor num canvas de 1024×768 reduzido com `zoom: 0.5`, então tamanhos e espaçamentos ficam proporcionais ao real. Texto fixo, `aria-hidden` e `inert`, sem interação. Só aparece no `lg+`; em telas pequenas empurraria o conteúdo para baixo. Se o visual do leitor mudar, atualize a prévia junto.
 
 ## Adicionar seção na landing
 

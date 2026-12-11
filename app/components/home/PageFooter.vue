@@ -18,16 +18,19 @@ const contributors: Contributor[] = [
 </script>
 
 <template>
-  <footer class="border-t border-base-300 bg-base-200/80">
-    <div class="mx-auto max-w-6xl px-4 py-10">
+  <footer class="mt-20">
+    <div class="mx-auto max-w-6xl border-t-2 border-base-100 px-4 py-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
         <div>
-          <span class="text-lg font-semibold tracking-tight text-base-content">Bibleasy</span>
-          <p class="mt-4 max-w-xs text-sm leading-relaxed text-base-content/55">
+          <span class="flex items-center gap-2.5">
+            <SharedLogoMark class="size-8" />
+            <span class="font-display text-lg font-extrabold tracking-tight text-base-content">Bibleasy</span>
+          </span>
+          <p class="mt-4 max-w-xs text-sm leading-relaxed text-base-content/65">
             Projeto open source dedicado a tornar a leitura da Bíblia na web mais acessível e fácil para todos.
           </p>
         </div>
-        <nav class="flex flex-col gap-3 text-sm text-base-content/70 sm:flex-row sm:gap-5" aria-label="Rodapé">
+        <nav class="flex flex-col gap-3 text-sm font-semibold text-base-content/70 sm:flex-row sm:gap-5" aria-label="Rodapé">
           <BibleLastChapterLink class="transition-colors hover:text-base-content">
             Bíblia
           </BibleLastChapterLink>
@@ -46,8 +49,8 @@ const contributors: Contributor[] = [
       </div>
 
       <!-- Contributors: GitHub avatar + profile + LinkedIn -->
-      <div class="mt-10 border-t border-base-300/80 pt-8">
-        <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-base-content/50">
+      <div class="mt-10 border-t-2 border-base-100 pt-8">
+        <h2 class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-base-content/60">
           Contribuidores
         </h2>
         <ul class="mt-4 flex flex-wrap gap-6">
@@ -60,14 +63,14 @@ const contributors: Contributor[] = [
               :href="person.githubUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="shrink-0 rounded-full ring-2 ring-base-300/80 transition-shadow hover:ring-primary/40"
+              class="shrink-0 rounded-control ring-2 ring-base-100 transition-shadow hover:ring-primary/50"
             >
               <img
                 :src="person.avatarUrl"
                 :alt="`Foto de perfil do GitHub — ${person.name}`"
                 width="48"
                 height="48"
-                class="size-12 rounded-full object-cover"
+                class="size-12 rounded-control object-cover"
                 loading="lazy"
               />
             </a>
@@ -98,7 +101,7 @@ const contributors: Contributor[] = [
         </ul>
       </div>
 
-      <p class="mt-10 border-t border-base-300/80 pt-6 text-xs leading-relaxed text-base-content/45">
+      <p class="mt-10 border-t-2 border-base-100 pt-6 text-xs leading-relaxed text-base-content/60">
         Bibleasy é um projeto independente. Algumas versões da Bíblia estão protegidas por direitos autorais; cada versão segue as regras de uso e os créditos definidos pelos seus editores e licenciadores.
       </p>
     </div>

@@ -60,8 +60,9 @@ Logic that deserves a test lives in a composable or util; the SFC only wires it.
 - **HTTP**: only through the shared `$api` instance. `useApiFetch<T>(url)` for SSR GETs; `useApi()` for mutations and client-only calls. No second client, no hardcoded URLs.
 - **Types**: Zod schema first, types inferred. Never a hand-written interface that duplicates a schema.
 - **Errors**: `createAppError(message, statusCode?)` from `app/utils/errors.ts` for user-facing failures.
-- **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code.
+- **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code. Prefer Lucide; brand-only glyphs go in `app/assets/icons/` (`bibleasy:` collection).
 - **Styling**: DaisyUI semantic classes and Tailwind utilities used nearby. PrimeVue only where DaisyUI falls short; don't override Aura tokens.
+- **Themes change color only.** Radius, size, depth and fonts are brand tokens shared by every theme ([`docs/core/components-and-ui.md`](./docs/core/components-and-ui.md#sistema-visual)). Radius by role: `rounded-chip` / `rounded-control` / `rounded-group` / `rounded-sheet` — no `rounded-lg`/`2xl`, no `btn-circle`. Depth by tone (`bg-ground` → `base-100` → `200` → `300`), not borders or shadows.
 - **Provide/inject**: `provideXContext` / `useXContext` pairs with a typed `InjectionKey`; the consumer throws without a provider (see `useSelectedVersesContext.ts`).
 - **Git**: branches `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`); PRs target `develop`, which is merged into `main` for release. Conventional Commits in English. Don't commit, push or open PRs unless asked.
 

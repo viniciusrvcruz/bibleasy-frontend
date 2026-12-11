@@ -138,7 +138,7 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
       <div class="relative shrink-0">
         <button
           type="button"
-          class="btn btn-ghost btn-circle btn-sm"
+          class="btn btn-ghost btn-square btn-sm"
           aria-label="Filtrar versões"
           @click="toggleVersionsPopover"
         >
@@ -150,12 +150,12 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
           :append-to="inModal ? '#selected-verses-action-modal' : undefined"
           :pt="{
             content: {
-              class: 'p-0! rounded-lg! bg-base-100! border border-base-300! shadow-lg! overflow-hidden!',
+              class: 'p-0! bg-base-200! shadow-xl! overflow-hidden!',
             },
           }"
         >
           <div class="w-72 max-h-80 flex flex-col">
-            <p class="px-3 pt-3 pb-2 text-xs font-semibold text-base-content/70 shrink-0 border-b border-base-300">
+            <p class="px-4 pt-4 pb-2 text-xs font-bold text-base-content/70 shrink-0">
               Versões exibidas
             </p>
             <div class="overflow-y-auto flex-1 min-h-0 p-2 space-y-1.5 max-h-64">
@@ -163,10 +163,10 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
                 v-for="version in versionStore.versions"
                 :key="version.id"
                 type="button"
-                class="w-full text-left p-3 rounded-lg transition-colors flex items-center gap-3 border border-base-300 text-base-content"
+                class="w-full text-left p-3 rounded-control transition-colors flex items-center gap-3 bg-base-100 text-base-content"
                 :class="{
-                  'bg-primary/10 border-primary': isVersionSelected(version.id),
-                  'hover:bg-base-200 cursor-pointer': !isCurrentVersion(version.id),
+                  'ring-2 ring-inset ring-primary': isVersionSelected(version.id),
+                  'hover:bg-base-300 cursor-pointer': !isCurrentVersion(version.id),
                   'opacity-60 cursor-not-allowed': isCurrentVersion(version.id),
                 }"
                 :disabled="isCurrentVersion(version.id)"
@@ -196,7 +196,7 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
     <!-- Verse limit notice -->
     <div
       v-if="exceedsVerseLimit"
-      class="shrink-0 mt-3 px-3 py-2 rounded-lg bg-warning/15 border border-warning/30 text-sm text-base-content"
+      class="shrink-0 mt-3 px-4 py-3 rounded-group bg-warning/15 text-sm text-base-content"
       role="status"
     >
       O máximo de versículos para comparar é {{ MAX_COMPARE_VERSES }}. Apenas os {{ MAX_COMPARE_VERSES }} primeiros serão exibidos.
@@ -223,7 +223,7 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
 
         <div
           v-if="getVersionState(version.id)?.status === 'loading'"
-          class="border-s-2 border-base-content/15 ps-4 flex flex-col gap-3"
+          class="border-s-3 border-primary/40 ps-4 flex flex-col gap-3"
           role="status"
           aria-live="polite"
         >
@@ -234,19 +234,19 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
           <div
             v-for="number in displayedVerseNumbers.length || 2"
             :key="number"
-            class="h-4 w-full rounded bg-base-content/10 animate-pulse"
+            class="h-4 w-full rounded-full bg-base-content/10 animate-pulse"
           />
         </div>
 
         <div
           v-else-if="getVersionState(version.id)?.status === 'error'"
-          class="border-s-2 border-base-content/15 ps-4 text-sm text-base-content/70"
+          class="border-s-3 border-primary/40 ps-4 text-sm text-base-content/70"
         >
           Este capítulo não está disponível nesta versão.
         </div>
 
         <template v-else-if="getVersionState(version.id)?.status === 'loaded'">
-          <div class="border-s-2 border-base-content/15 ps-4 block leading-[1.9] indent-0 whitespace-pre-line wrap-break-word">
+          <div class="border-s-3 border-primary/40 ps-4 block leading-[1.9] indent-0 whitespace-pre-line wrap-break-word">
             <template
               v-for="verseNumber in displayedVerseNumbers"
               :key="verseNumber"

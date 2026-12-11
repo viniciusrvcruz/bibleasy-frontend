@@ -31,6 +31,7 @@ let pinnedAtBottom = false
 let ignoreScrollEvents = false
 let ignoreScrollTimeout: ReturnType<typeof setTimeout> | null = null
 let resizeObserver: ResizeObserver | null = null
+let settleFrame: number | null = null
 let drawerToggle: HTMLInputElement | null = null
 
 const { isFullscreen } = useFullscreen()
@@ -98,6 +99,39 @@ function clearIgnoreScrollTimeout() {
   }
 }
 
+function cancelLayoutSettle() {
+  if (settleFrame !== null) {
+    cancelAnimationFrame(settleFrame)
+    settleFrame = null
+  }
+}
+
+/**
+ * Safety net for layout echoes: if toggling the chrome ever changes the height
+ * above the text, scroll anchoring answers with a scroll event of its own.
+ * Read as the user's scroll, it flips the chrome back and the reader shakes —
+ * so skip scroll events until the layout settles, then take the settled
+ * position as the new baseline. (The chrome CSS itself keeps that height fixed.)
+ */
+function ignoreScrollUntilLayoutSettles() {
+  if (!boundElement) return
+
+  const el = boundElement
+  ignoreScrollEvents = true
+  cancelLayoutSettle()
+
+  settleFrame = requestAnimationFrame(() => {
+    settleFrame = requestAnimationFrame(() => {
+      settleFrame = null
+      if (boundElement !== el) return
+
+      lastScrollTop = el.scrollTop
+      lastScrollTimeMs = performance.now()
+      ignoreScrollEvents = false
+    })
+  })
+}
+
 function stopResizePin() {
   resizeObserver?.disconnect()
   resizeObserver = null
@@ -121,6 +155,7 @@ function pinScrollToBottomAfterLayout() {
 
   const el = boundElement
   ignoreScrollEvents = true
+  cancelLayoutSettle()
   clearIgnoreScrollTimeout()
   stopResizePin()
 
@@ -245,6 +280,9 @@ function onContainerScroll() {
     if (next.isVisible && next.pinnedAtBottom) {
       pinScrollToBottomAfterLayout()
     }
+    else {
+      ignoreScrollUntilLayoutSettles()
+    }
   }
   else if (next.pinnedAtBottom && !wasPinned) {
     pinScrollToBottomAfterLayout()
@@ -265,6 +303,7 @@ function bindScrollContainer(element: HTMLElement | null) {
   lastScrollTimeMs = performance.now()
   pinnedAtBottom = false
   ignoreScrollEvents = false
+  cancelLayoutSettle()
   clearIgnoreScrollTimeout()
   stopResizePin()
 
@@ -282,6 +321,7 @@ function unbindScrollContainer() {
   lastScrollTimeMs = 0
   pinnedAtBottom = false
   ignoreScrollEvents = false
+  cancelLayoutSettle()
   clearIgnoreScrollTimeout()
   stopResizePin()
   unbindDrawerToggle()

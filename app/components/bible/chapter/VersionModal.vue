@@ -61,9 +61,9 @@ defineExpose({
       <button
         v-for="version in filteredVersions"
         :key="version.id"
-        class="w-full text-left p-3 rounded-lg transition-colors flex items-center gap-3 border border-base-300 cursor-pointer hover:bg-base-200"
+        class="w-full text-left p-4 rounded-group transition-colors flex items-center gap-3 bg-base-200 cursor-pointer hover:bg-base-300"
         :class="{
-          'bg-primary/10 border-primary': versionStore.currentVersion?.id === version.id
+          'ring-2 ring-inset ring-primary': versionStore.currentVersion?.id === version.id
         }"
         @click="selectVersion(version)"
       >

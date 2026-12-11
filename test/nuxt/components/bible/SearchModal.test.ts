@@ -92,7 +92,7 @@ describe('BibleSearchModal book suggestions keyboard', () => {
 
     expect(options.length).toBeGreaterThan(1)
     expect(options[0]!.attributes('aria-selected')).toBe('true')
-    expect(options[0]!.classes()).toContain('bg-base-200')
+    expect(options[0]!.classes()).toContain('bg-base-300')
 
     await bookInput.trigger('keydown', { key: 'Enter' })
     await nextTick()
@@ -118,7 +118,7 @@ describe('BibleSearchModal book suggestions keyboard', () => {
     const options = wrapper.findAll('[role="option"]')
 
     expect(options[1]!.attributes('aria-selected')).toBe('true')
-    expect(options[1]!.classes()).toContain('bg-base-200')
+    expect(options[1]!.classes()).toContain('bg-base-300')
     expect(options[0]!.attributes('aria-selected')).toBe('false')
 
     await bookInput.trigger('keydown', { key: 'Enter' })

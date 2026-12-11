@@ -44,8 +44,11 @@ const onClick = (event: MouseEvent) => {
       class="verse-content p-1 inline leading-(--reader-line-height,1.9) whitespace-pre-line wrap-break-word cursor-pointer transition-colors duration-300 ease-out"
       :class="[
         {
-          'relative bg-base-100 rounded shadow-lg z-1': isFocused,
+          'relative bg-base-100 rounded-md shadow-lg z-1': isFocused,
           'border-b-3 border-dotted': isSelected,
+          // On a highlight the line keeps the text's contrast color (currentColor);
+          // a fixed muted color vanishes on light marks in dark themes.
+          'border-base-content/60': isSelected && !highlightColor,
           'rounded': !!highlightColor,
         },
         contrastTextClass
@@ -54,8 +57,8 @@ const onClick = (event: MouseEvent) => {
       @click="onClick"
     >
       <span
-        class="text-[0.8em] align-super leading-0 font-bold me-2 transition-colors duration-300 ease-out"
-        :class="highlightColor ? contrastTextClass : 'text-base-content/50'"
+        class="font-sans text-[0.7em] align-super leading-0 font-extrabold me-2 transition-colors duration-300 ease-out"
+        :class="highlightColor ? contrastTextClass : 'text-base-content/60'"
       >
         {{ verse.number }}
       </span>

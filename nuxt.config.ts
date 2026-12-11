@@ -95,6 +95,10 @@ export default defineNuxtConfig({
   icon: {
     componentName: 'NuxtIcon',
     serverBundle: 'remote',
+    // Brand-specific glyphs with no equivalent in the public sets (see ICON_MAP).
+    customCollections: [
+      { prefix: 'bibleasy', dir: './app/assets/icons' },
+    ],
   },
 
   primevue: {

@@ -139,7 +139,7 @@ defineExpose({ reset, requestSubmit, loading })
         <label
           v-for="opt in typeOptions"
           :key="opt.value"
-          class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors"
+          class="flex items-center gap-3 p-3 rounded-group border-2 cursor-pointer transition-colors"
           :class="form.type === opt.value
             ? 'border-primary bg-primary/5'
             : 'border-base-300 hover:bg-base-200'"
@@ -244,7 +244,7 @@ defineExpose({ reset, requestSubmit, loading })
     </fieldset>
 
     <!-- Tips -->
-    <div class="p-3 rounded-lg bg-base-200/60 border border-base-300/50 text-xs text-base-content/70 space-y-1.5">
+    <div class="p-4 rounded-group bg-base-200 text-xs text-base-content/70 space-y-1.5">
       <p class="font-semibold text-base-content/80 flex items-center gap-1.5">
         <Icon icon="lightbulb" :size="14" />
         Dicas para acelerar o atendimento

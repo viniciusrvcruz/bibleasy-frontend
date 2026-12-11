@@ -1,5 +1,5 @@
 <template>
-  <section id="customization" class="card bg-base-200 shadow-lg scroll-mt-8">
+  <section id="customization" class="card bg-base-100 scroll-mt-8">
     <div class="card-body">
       <h2 class="card-title text-2xl mb-4">
         <Icon icon="palette" :size="28" />

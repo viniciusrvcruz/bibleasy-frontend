@@ -28,11 +28,13 @@ const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScre
 const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.value)
 
 const panelClasses = computed(() => [
-  'selected-verses-panel flex flex-col bg-base-100 border-t-2 border-base-300 shrink-0 fixed bottom-0 left-0 right-0 z-10 lg:border-t-0 lg:border-s-2 lg:w-4/12 lg:sticky lg:bottom-auto p-4 lg:p-5',
+  // Mobile: bottom sheet over the text. Desktop: a second sheet beside the reader,
+  // stretched by the reader's flex row (its padding is the gap to the ground).
+  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-10 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
   showActionInPanel.value
     ? 'overflow-hidden'
     : 'overflow-y-auto overflow-x-hidden max-h-[50dvh] lg:max-h-none',
-  !isFullscreen.value && 'lg:top-header lg:h-screen-header',
+  isFullscreen.value && 'lg:top-0',
 ])
 
 const handleCopy = async () => {
@@ -156,13 +158,13 @@ const handleColorClick = (color: string) => {
 
     <template v-if="showSelectionContent">
       <!-- Header -->
-      <div class="stagger-item stagger-1 flex justify-between items-center mb-2 shrink-0">
-        <span class="font-bold text-xl text-base-content flex-1 me-2 min-w-0 wrap-break-word">
+      <div class="stagger-item stagger-1 flex justify-between items-center gap-3 mb-5 shrink-0">
+        <span class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word">
           {{ referenceLabel }}
         </span>
         <button
           type="button"
-          class="btn btn-circle btn-xl transition-transform duration-200 hover:scale-110 active:scale-95"
+          class="btn btn-square border-0 bg-base-200 hover:bg-base-300"
           aria-label="Fechar seleção"
           @click="emit('clear')"
         >
@@ -171,16 +173,16 @@ const handleColorClick = (color: string) => {
       </div>
 
       <!-- Marking -->
-      <div class="stagger-item stagger-2 mb-4">
-        <h3 class="text-sm font-semibold text-base-content/70 mb-2">
+      <div class="stagger-item stagger-2 mb-3 rounded-group bg-base-200 p-4">
+        <h3 class="text-sm font-bold text-base-content/70 mb-3">
           Marcação
         </h3>
-        <div class="flex gap-2 overflow-x-auto overflow-y-hidden py-2 px-0.5 lg:flex-wrap lg:overflow-visible">
+        <div class="flex gap-2.5 overflow-x-auto overflow-y-hidden p-0.5 lg:flex-wrap lg:overflow-visible">
           <button
             v-for="color in allColors"
             :key="color"
             type="button"
-            class="relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-110 active:scale-95"
+            class="relative size-11 shrink-0 rounded-control flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-105 active:scale-95"
             :class="[
               isColorActive(color)
                 ? 'border-base-content/40 ring-2 ring-base-content/20 ring-inset'
@@ -213,7 +215,7 @@ const handleColorClick = (color: string) => {
       </div>
 
       <!-- Action buttons -->
-      <div class="stagger-item stagger-3 mb-5">
+      <div class="stagger-item stagger-3 mb-2">
         <BibleSelectedVersesActionButtons
           :actions="actionButtons"
           :copy-success="copySuccess"

@@ -35,45 +35,12 @@ useSchemaOrg([
 </script>
 
 <template>
-  <main
-    class="home-main relative flex flex-1 flex-col bg-base-100"
-  >
+  <main class="flex flex-1 flex-col bg-ground">
     <HomeHeroSection />
     <HomeVerseOfTheDaySection />
     <HomeQuickAccessSection />
-    <HomeStatsSection />
     <HomeFeaturesSection />
     <HomeCtaSection />
     <HomePageFooter />
   </main>
 </template>
-
-<style scoped>
-.home-main {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    oklch(0.5 0.02 250 / 0.12) 1px,
-    transparent 0
-  );
-  background-size: 24px 24px;
-}
-
-:global(html[data-theme="dark"]) .home-main,
-:global(html[data-theme="synthwave"]) .home-main,
-:global(html[data-theme="halloween"]) .home-main,
-:global(html[data-theme="forest"]) .home-main,
-:global(html[data-theme="black"]) .home-main,
-:global(html[data-theme="luxury"]) .home-main,
-:global(html[data-theme="dracula"]) .home-main,
-:global(html[data-theme="business"]) .home-main,
-:global(html[data-theme="night"]) .home-main,
-:global(html[data-theme="coffee"]) .home-main,
-:global(html[data-theme="dim"]) .home-main,
-:global(html[data-theme="sunset"]) .home-main {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    oklch(0.75 0.02 250 / 0.07) 1px,
-    transparent 0
-  );
-}
-</style>
