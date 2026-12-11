@@ -1,34 +1,68 @@
+/* Brand themes keep the built-in names `light`/`dark`, so the stored color-mode cookie still matches. */
+
+/*
+ * Outside the theme blocks on purpose: DaisyUI also emits the default theme's block
+ * for `:where(:root)`, which would leak --ground into every other theme.
+ */
+:root:not([data-theme]),
+[data-theme="light"] {
+  --ground: #efe6d6;
+}
+
+[data-theme="dark"] {
+  --ground: #1a1512;
+}
+
 @plugin "daisyui/theme" {
   name: "dark";
   default: false;
   prefersdark: false;
   color-scheme: "dark";
-  --color-base-100: oklch(14% 0 0);
-  --color-base-200: oklch(20% 0 0);
-  --color-base-300: oklch(26% 0 0);
-  --color-base-content: oklch(97% 0 0);
-  --color-primary: oklch(60% 0.25 292.717);
-  --color-primary-content: oklch(96% 0.016 293.756);
-  --color-secondary: oklch(70% 0.14 182.503);
-  --color-secondary-content: oklch(98% 0.014 180.72);
-  --color-accent: oklch(58% 0.233 277.117);
-  --color-accent-content: oklch(96% 0.018 272.314);
-  --color-neutral: oklch(26% 0 0);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(68% 0.169 237.323);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(70% 0.14 182.503);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(70% 0.213 47.604);
-  --color-warning-content: oklch(98% 0.016 73.684);
-  --color-error: oklch(63% 0.237 25.331);
-  --color-error-content: oklch(97% 0.013 17.38);
-  --radius-selector: 1rem;
-  --radius-field: 1rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 1;
+  --color-base-100: #221b17;
+  --color-base-200: #2d241f;
+  --color-base-300: #3a2f28;
+  --color-base-content: #ede3d3;
+  --color-primary: #e8b44c;
+  --color-primary-content: #2a1d10;
+  --color-secondary: #8a552f;
+  --color-secondary-content: #fbf1de;
+  --color-accent: #5a3a26;
+  --color-accent-content: #f3e6c4;
+  --color-neutral: #f3e6c4;
+  --color-neutral-content: #2a1d10;
+  --color-info: oklch(76% 0.08 230);
+  --color-info-content: #1a1512;
+  --color-success: oklch(76% 0.11 150);
+  --color-success-content: #1a1512;
+  --color-warning: oklch(80% 0.13 75);
+  --color-warning-content: #1a1512;
+  --color-error: oklch(70% 0.15 28);
+  --color-error-content: #1a1512;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: #fbf6ec;
+  --color-base-200: #f1e8d8;
+  --color-base-300: #e4d7c2;
+  --color-base-content: #2b1e16;
+  --color-primary: #7a4a2c;
+  --color-primary-content: #fbf6ec;
+  --color-secondary: #d9a033;
+  --color-secondary-content: #2b1e16;
+  --color-accent: #5a3a26;
+  --color-accent-content: #f3e6c4;
+  --color-neutral: #2b1e16;
+  --color-neutral-content: #fbf6ec;
+  --color-info: oklch(50% 0.1 235);
+  --color-info-content: #fbf6ec;
+  --color-success: oklch(50% 0.11 150);
+  --color-success-content: #fbf6ec;
+  --color-warning: oklch(72% 0.15 70);
+  --color-warning-content: #2b1e16;
+  --color-error: oklch(53% 0.19 28);
+  --color-error-content: #fbf6ec;
 }

@@ -4,7 +4,8 @@ export default defineNuxtPlugin(() => {
 
   function syncFromCss() {
     const colorBase = getComputedStyle(document.documentElement)
-      .getPropertyValue('--color-base-300')
+      // The app header sits on the page ground, so the browser chrome matches it.
+      .getPropertyValue('--app-ground')
       .trim()
 
     themeColor.value = colorBase || '#ffffff'

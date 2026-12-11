@@ -45,7 +45,7 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Prev / next
 
-`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões circulares no overlay inferior (`hide-on-scroll-nav`); somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
+`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): em telas pequenas uma barra flutuante (anterior · livro/capítulo · próximo) logo acima da barra de menu; em telas médias (`tablet:`) dois botões nos cantos, logo acima da linha da barra de menu, e o capítulo (com seta para baixo, abre a seleção) vai para a esquerda do header do capítulo — em tela cheia, no canto oposto ao botão de sair; no desktop dois botões ao lado do texto, numa linha centralizada com a largura da coluna do texto mais o espaço dos botões (cresce em telas largas, encolhe até a largura do sheet), para nunca cobrirem o texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
 
 ### Atalhos `←` / `→` — `useChapterKeyboardNavigation`
 
@@ -77,11 +77,14 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 | Preferência do usuário | cookie `bible-hide-on-scroll` (default `true`), toggle em `MoreMenuDropdown` |
 
 - `BibleChapter` chama `useHideOnScroll(chapterContainerRef)`; o menu chama `useHideOnScroll()` sem container só para ler/escrever `enabled`.
-- Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
+- Bloqueado (chrome sempre visível) em fullscreen, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
 - Por que o popover bloqueia: mudar tamanho/espaçamento reflui o texto e o *scroll anchoring* do navegador dispara um scroll "para baixo", que esconderia o header com o menu aberto. Enquanto bloqueado, o baseline do scroll continua sendo atualizado, então fechar o menu não esconde o chrome no próximo movimento pequeno.
-- Headers escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`).
+- Esconder/mostrar não pode mudar a altura acima do texto. Se mudasse, o *scroll anchoring* do navegador mexeria no scroll para compensar, o hide-on-scroll leria isso como gesto do usuário e desfaria a troca (perto do topo, o scroll voltava para a zona "no topo" e o chrome reaparecia). Por isso, no desktop, o header do capítulo desliza para fora (como no mobile) em vez de colapsar, e o título compacto (`hide-on-scroll-compact-header`) flutua sobre ele com margem negativa igual à própria altura. Como rede de segurança, depois de cada troca os eventos de scroll são ignorados até o layout assentar (dois frames) e a posição assentada vira o novo baseline.
+- Com o chrome escondido, as colunas ganham no desktop um respiro em cima igual ao de baixo (`hide-on-scroll-reader-column`).
+- Abaixo do `lg` o chrome de baixo (barra de menu `hide-on-scroll-bottom-nav`, prev/next e, nas telas pequenas, a barra do capítulo — `hide-on-scroll-nav`) desliza para fora pela borda de baixo. Tudo isso **flutua sobre o texto**: o scroller vai sempre até o fim da tela, e o texto tem `padding-bottom` suficiente para passar por cima do chrome. Assim, mostrar/esconder nunca redimensiona o scroller. O rodapé compacto (nome do capítulo, `hide-on-scroll-compact-footer-slot`) também flutua e só aparece com o chrome escondido.
+- Header, barra do capítulo e barra de menu inferior escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`). Os botões de anterior/próximo (`hide-on-scroll-nav`) só se escondem abaixo do `lg`, então saem do Tab e da árvore de acessibilidade pelo CSS (`visibility: hidden` no fim do slide, dentro da media query) e não pelo `inert`, que também os desativaria no desktop.
 - Troca de capítulo chama `reset()`; testes usam `resetHideOnScrollState()`.
-- Por que duas classes no `<html>`: o transform visual e a expansão de layout são separados para evitar flicker no fim do capítulo; por isso, também, ao reaparecer no fim, o scroll é "fixado" no fundo após o reflow.
+- Por que duas classes no `<html>`: elas sempre mudam juntas (um único estado, `areHeadersVisible`); são separadas só para o CSS ficar legível — `reader-chrome-hidden` para o que desliza, `reader-layout-expanded` para o que muda de layout (no `lg+`, o leitor ganha os 4rem do header). Como o layout muda, ao reaparecer no fim do capítulo o scroll é "fixado" no fundo após o reflow.
 - Por que singleton: o capítulo (que rola) e o menu (que liga/desliga) precisam do mesmo estado sem prop drilling.
 
 ### Preferências (cookies)
@@ -90,7 +93,7 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 |--------|---------|---------|
 | `bible-font-size` | `18` | px, de 12 a 40, passo 2 |
 | `bible-line-height` | `1.9` | sem unidade, de 1.5 a 3.1, passo 0.2 |
-| `bible-font-family` | `font-sans` | classe Tailwind |
+| `bible-font-family` | `font-serif` (Literata) | classe Tailwind |
 
 - Tamanho e espaçamento ficam em `useReaderTypography` (cookies) + `app/utils/bible/readerTypography.ts` (escalas, normalização); o menu é o `FontConfigDropdown`.
 - Os cookies guardam **números puros**. Na leitura, qualquer valor fora do formato vira o default e números fora da escala são encaixados no passo mais próximo.
@@ -105,7 +108,12 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 
 ### Fullscreen
 
-`useBibleFullscreen` — page aplica `fixed inset-0 z-50` no `<main>`. Estado é singleton de módulo (`toggle` / `enable` / `disable`).
+`useBibleFullscreen` — estado singleton de módulo (`toggle` / `enable` / `disable`), em duas camadas:
+
+- **Tela cheia do navegador** (igual ao F11): `enable` chama `document.documentElement.requestFullscreen()` e `disable` chama `document.exitFullscreen()`. Precisa vir de um clique (gesto do usuário).
+- **Layout de tela cheia**: a page aplica `fixed inset-0 z-50 bg-ground` no `<main>`, sem header; no `lg+` os painéis mantêm o espaçamento e os cantos de folha, para continuarem separados pelo tom. É o fallback onde a API não existe (Safari do iPhone) ou o pedido é negado.
+- `useDocumentFullscreenSync()` (chamado na page) escuta `fullscreenchange`: se o navegador sair da tela cheia por conta própria (Esc, F11, gesto do sistema), o estado do leitor acompanha.
+- Sair do leitor (home, ajuda) sai da tela cheia (`onBeforeRouteLeave` na page); trocar de capítulo não, porque continua numa rota da Bíblia.
 
 ### Contextos (provide/inject)
 

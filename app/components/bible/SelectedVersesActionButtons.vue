@@ -31,11 +31,11 @@ const isCopyAction = (action: SelectedVerseAction) => action.icon === 'copy'
       v-for="(action, index) in actions"
       :key="`${action.icon}-${index}`"
       type="button"
-      class="btn btn-outline btn-sm gap-2 transition-all duration-200"
-      :class="{ 'btn-success': copySuccess && isCopyAction(action) }"
+      class="btn h-10 gap-2 rounded-control border-0 px-3.5 text-sm font-semibold"
+      :class="copySuccess && isCopyAction(action) ? 'bg-success text-success-content' : 'bg-base-200 hover:bg-base-300'"
       @click="handleClick(action)"
     >
-      <Icon :icon="action.icon" :size="18" />
+      <Icon :icon="copySuccess && isCopyAction(action) ? 'check' : action.icon" :size="18" />
       {{ copySuccess && isCopyAction(action) ? 'Copiado' : action.label }}
     </button>
   </div>

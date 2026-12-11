@@ -32,7 +32,7 @@ defineExpose({ open })
   >
     <!-- Success state -->
     <div v-if="success" class="flex flex-col items-center gap-4 py-12 text-center flex-1">
-      <div class="rounded-full p-4 bg-success/10 flex items-center justify-center">
+      <div class="rounded-group p-4 bg-success/10 flex items-center justify-center">
         <Icon icon="check" :size="40" class="text-success" />
       </div>
       <div>

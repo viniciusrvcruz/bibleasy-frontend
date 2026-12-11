@@ -135,8 +135,8 @@ defineExpose({
     <!-- Book selection view -->
     <template v-if="!selectedBook">
       <div class="pt-5 bg-base-100 sticky top-0 z-10">
-        <label class="input mb-2 w-full">
-          <Icon icon="search" :size="25" />
+        <label class="input mb-2 h-12 w-full border-0 bg-base-200">
+          <Icon icon="search" :size="20" class="text-base-content/60" />
           <input
             type="search"
             class="search-input text-base-content"
@@ -145,11 +145,11 @@ defineExpose({
           />
         </label>
       </div>
-      <div class="flex flex-col gap-3 md:gap-2 text-start">
+      <div class="flex flex-col gap-1 text-start">
         <button
           v-for="book in filteredBooks"
           :key="book.abbreviation"
-          class="btn btn-ghost justify-start text-base w-full lg:text-sm xl:text-base"
+          class="btn btn-ghost justify-start w-full text-[1.0625rem] font-medium"
           :class="{ 'btn-active': currentBook === book.abbreviation }"
           @click="selectBook(book.abbreviation)"
         >
@@ -169,11 +169,11 @@ defineExpose({
           {{ selectedBookData.name }}
         </button>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-1.5">
         <button
           v-for="chapter in selectedBookData.chapters"
           :key="chapter.number"
-          class="btn btn-ghost bg-base-200 aspect-square w-14"
+          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300 aspect-square w-14"
           @click="selectChapter(chapter.number)"
         >
           {{ chapter.number }}
@@ -192,11 +192,11 @@ defineExpose({
           {{ selectedBookData.name }} {{ selectedChapter }}
         </button>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-1.5">
         <button
           v-for="verse in selectedChapterVerses"
           :key="verse"
-          class="btn btn-ghost bg-base-200 aspect-square w-14"
+          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300 aspect-square w-14"
           @click="selectVerseNumber(verse)"
         >
           {{ verse }}

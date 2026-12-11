@@ -2,13 +2,21 @@
 import { useChapterService } from '~/composables/services/useChapterService'
 import { useBookService } from '~/composables/services/useBookService'
 import { useBibleReference } from '~/composables/bible/useBibleReference'
-import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
+import { useDocumentFullscreenSync, useFullscreen } from '~/composables/bible/useBibleFullscreen'
+import { isBibleRoutePath } from '~/utils/bible/chapterUrl'
 
 const route = useRoute()
 const router = useRouter()
 const versionStore = useVersionStore()
 const lastChapterStore = useLastChapterStore()
-const { isFullscreen } = useFullscreen()
+const { isFullscreen, disable: disableFullscreen } = useFullscreen()
+
+useDocumentFullscreenSync()
+
+// Leaving the reader leaves browser fullscreen; changing chapters keeps it.
+onBeforeRouteLeave((to) => {
+  if (isFullscreen.value && !isBibleRoutePath(to.path)) disableFullscreen()
+})
 
 const isLoading = ref(true)
 
@@ -89,7 +97,8 @@ useSchemaOrg([
   <main
     class="flex-1 flex justify-between"
     :class="{
-      'fixed inset-0 z-50 bg-base-100': isFullscreen,
+      // Covers the bottom menu bar, so nothing inside reserves room for it.
+      'fixed inset-0 z-50 bg-ground max-lg:ps-[env(safe-area-inset-left)] max-lg:pe-[env(safe-area-inset-right)] lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
     }"
   >
     <BibleVerseSelectorResponsivePanel :current-book="book" />

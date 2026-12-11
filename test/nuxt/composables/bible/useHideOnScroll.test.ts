@@ -28,9 +28,21 @@ function createScrollContainer() {
   return container
 }
 
-function dispatchScroll(container: HTMLElement, scrollTop: number) {
+function nextFrame() {
+  return new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+}
+
+/** Raw scroll event: what the browser fires, user-driven or from scroll anchoring. */
+function fireScroll(container: HTMLElement, scrollTop: number) {
   container.scrollTop = scrollTop
   container.dispatchEvent(new Event('scroll'))
+}
+
+/** A user scroll, then the frames a real browser takes to settle the layout. */
+async function dispatchScroll(container: HTMLElement, scrollTop: number) {
+  fireScroll(container, scrollTop)
+  await nextFrame()
+  await nextFrame()
 }
 
 async function mountHideOnScroll(container = createScrollContainer()) {
@@ -74,7 +86,6 @@ describe('useHideOnScroll', () => {
     useFullscreen().disable()
     document.documentElement.classList.remove(READER_CHROME_HIDDEN_CLASS)
     document.documentElement.classList.remove(READER_LAYOUT_EXPANDED_CLASS)
-    document.getElementById('drawer')?.remove()
     document.querySelectorAll(HIDE_ON_SCROLL_A11Y_SELECTOR).forEach(node => node.remove())
   })
 
@@ -91,7 +102,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -108,7 +119,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -119,7 +130,7 @@ describe('useHideOnScroll', () => {
     expect(chapterHeader.inert).toBe(true)
 
     fakeNow += 16
-    dispatchScroll(mounted.container, 0)
+    await dispatchScroll(mounted.container, 0)
 
     expect(appHeader.hasAttribute('aria-hidden')).toBe(false)
     expect(chapterHeader.hasAttribute('aria-hidden')).toBe(false)
@@ -133,14 +144,14 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
     expect(mounted.areHeadersVisible.value).toBe(false)
 
     fakeNow += 16
-    dispatchScroll(mounted.container, 0)
+    await dispatchScroll(mounted.container, 0)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
@@ -152,7 +163,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -163,7 +174,7 @@ describe('useHideOnScroll', () => {
     expect(mounted.areHeadersVisible.value).toBe(true)
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA + 40,
     )
@@ -176,7 +187,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -186,26 +197,6 @@ describe('useHideOnScroll', () => {
     await nextTick()
 
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
-  })
-
-  it('does not hide while the mobile drawer is open', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
-
-    const mounted = await mountHideOnScroll()
-
-    fakeNow += 16
-    dispatchScroll(
-      mounted.container,
-      HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
-    )
-
-    expect(mounted.areHeadersVisible.value).toBe(true)
-
-    mounted.unmount()
   })
 
   // happy-dom has no Popover API, so the open state is simulated through `matches`.
@@ -221,9 +212,9 @@ describe('useHideOnScroll', () => {
     return popover
   }
 
-  const scrollDownPastTolerance = (container: HTMLElement, from = 0) => {
+  const scrollDownPastTolerance = async (container: HTMLElement, from = 0) => {
     fakeNow += 16
-    dispatchScroll(container, from + HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA)
+    await dispatchScroll(container, from + HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA)
   }
 
   it('does not hide while a popover in the chrome is open', async () => {
@@ -231,7 +222,7 @@ describe('useHideOnScroll', () => {
     mountPopover(chapterHeader, 'open')
     const mounted = await mountHideOnScroll()
 
-    scrollDownPastTolerance(mounted.container)
+    await scrollDownPastTolerance(mounted.container)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
     expect(chapterHeader.inert).toBe(false)
@@ -245,14 +236,14 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     // Reflow from a font change: scroll anchoring jumps the container down.
-    scrollDownPastTolerance(mounted.container, 200)
+    await scrollDownPastTolerance(mounted.container, 200)
     const anchoredTop = mounted.container.scrollTop
 
     popover.remove()
     mountPopover(chapterHeader, 'closed')
 
     fakeNow += 16
-    dispatchScroll(mounted.container, anchoredTop + HIDE_ON_SCROLL_DOWN_DELTA - 1)
+    await dispatchScroll(mounted.container, anchoredTop + HIDE_ON_SCROLL_DOWN_DELTA - 1)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
 
@@ -269,15 +260,15 @@ describe('useHideOnScroll', () => {
 
     // Near the top, then a small move past it: neither is a hide decision.
     fakeNow += 16
-    dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD - 6)
+    await dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD - 6)
     fakeNow += 16
-    dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD + 4)
+    await dispatchScroll(mounted.container, HIDE_ON_SCROLL_TOP_THRESHOLD + 4)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
 
     expect(popoverQueries()).toBe(0)
 
-    scrollDownPastTolerance(mounted.container)
+    await scrollDownPastTolerance(mounted.container)
 
     expect(popoverQueries()).toBe(1)
 
@@ -289,7 +280,7 @@ describe('useHideOnScroll', () => {
     mountPopover(chapterHeader, 'closed')
     const mounted = await mountHideOnScroll()
 
-    scrollDownPastTolerance(mounted.container)
+    await scrollDownPastTolerance(mounted.container)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
 
@@ -303,7 +294,7 @@ describe('useHideOnScroll', () => {
     mountPopover(outside, 'open')
     const mounted = await mountHideOnScroll()
 
-    scrollDownPastTolerance(mounted.container)
+    await scrollDownPastTolerance(mounted.container)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
 
@@ -316,35 +307,9 @@ describe('useHideOnScroll', () => {
     mountPopover(chapterHeader, 'unsupported')
     const mounted = await mountHideOnScroll()
 
-    scrollDownPastTolerance(mounted.container)
+    await scrollDownPastTolerance(mounted.container)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
-
-    mounted.unmount()
-  })
-
-  it('keeps headers visible after closing the drawer without a new scroll', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
-
-    const mounted = await mountHideOnScroll()
-
-    fakeNow += 16
-    dispatchScroll(
-      mounted.container,
-      HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
-    )
-    expect(mounted.areHeadersVisible.value).toBe(true)
-
-    // Current behavior: closing the drawer does not re-evaluate scroll position.
-    drawer.checked = false
-    drawer.dispatchEvent(new Event('change'))
-
-    expect(mounted.areHeadersVisible.value).toBe(true)
-    expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
 
     mounted.unmount()
   })
@@ -354,7 +319,7 @@ describe('useHideOnScroll', () => {
     useFullscreen().enable()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -370,7 +335,7 @@ describe('useHideOnScroll', () => {
     await nextTick()
 
     fakeNow += 16
-    dispatchScroll(mounted.container, 400)
+    await dispatchScroll(mounted.container, 400)
     expect(mounted.areHeadersVisible.value).toBe(true)
 
     useFullscreen().disable()
@@ -379,7 +344,7 @@ describe('useHideOnScroll', () => {
     // Simulate the scroll event layout reflow often fires when exiting fullscreen
     // (clientHeight shrinks). Baseline was reset, so a small down delta must not hide.
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       400 + HIDE_ON_SCROLL_DOWN_DELTA - 1,
     )
@@ -395,7 +360,7 @@ describe('useHideOnScroll', () => {
     const { enabled } = useHideOnScroll()
     enabled.value = false
 
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -409,7 +374,7 @@ describe('useHideOnScroll', () => {
   it('forces headers visible when hide-on-scroll is turned off after they were hidden', async () => {
     const mounted = await mountHideOnScroll()
 
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -430,7 +395,7 @@ describe('useHideOnScroll', () => {
     const { enabled } = useHideOnScroll()
     enabled.value = false
 
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -439,7 +404,7 @@ describe('useHideOnScroll', () => {
     enabled.value = true
     await nextTick()
 
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA + 40,
     )
@@ -462,7 +427,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -471,7 +436,7 @@ describe('useHideOnScroll', () => {
 
     // scrollHeight 2000, clientHeight 400 → maxScroll 1600
     fakeNow += 16
-    dispatchScroll(mounted.container, 1600)
+    await dispatchScroll(mounted.container, 1600)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
@@ -485,16 +450,52 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(mounted.container, 200)
+    await dispatchScroll(mounted.container, 200)
     expect(mounted.areHeadersVisible.value).toBe(false)
     expect(document.documentElement.classList.contains(READER_LAYOUT_EXPANDED_CLASS)).toBe(true)
 
     // 40px / 16ms = 2.5 px/ms → above velocity threshold
     fakeNow += 16
-    dispatchScroll(mounted.container, 160)
+    await dispatchScroll(mounted.container, 160)
 
     expect(mounted.areHeadersVisible.value).toBe(true)
     expect(document.documentElement.classList.contains(READER_LAYOUT_EXPANDED_CLASS)).toBe(false)
+
+    mounted.unmount()
+  })
+
+  it('ignores the scroll anchoring echo of its own toggle, so the chrome does not shake', async () => {
+    const mounted = await mountHideOnScroll()
+
+    fakeNow += 16
+    fireScroll(mounted.container, 200)
+    expect(mounted.areHeadersVisible.value).toBe(false)
+
+    // A layout change above the text makes the browser pull scrollTop back:
+    // 28px in 16ms would read as a fast flick.
+    fakeNow += 16
+    fireScroll(mounted.container, 172)
+
+    expect(mounted.areHeadersVisible.value).toBe(false)
+
+    mounted.unmount()
+  })
+
+  it('measures the next scroll from where the layout settled, not from before the echo', async () => {
+    const mounted = await mountHideOnScroll()
+
+    fakeNow += 16
+    fireScroll(mounted.container, 200)
+    fireScroll(mounted.container, 172)
+    await nextFrame()
+    await nextFrame()
+
+    // From the settled 172 this is an 8px nudge down; measured from the stale
+    // 200 it would be a 20px flick up and bring the chrome back.
+    fakeNow += 16
+    await dispatchScroll(mounted.container, 180)
+
+    expect(mounted.areHeadersVisible.value).toBe(false)
 
     mounted.unmount()
   })
@@ -503,12 +504,12 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(mounted.container, 300)
+    await dispatchScroll(mounted.container, 300)
     expect(mounted.areHeadersVisible.value).toBe(false)
 
     // 100px / 200ms = 0.5 px/ms → below velocity threshold
     fakeNow += 200
-    dispatchScroll(mounted.container, 200)
+    await dispatchScroll(mounted.container, 200)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
     expect(document.documentElement.classList.contains(READER_LAYOUT_EXPANDED_CLASS)).toBe(true)
@@ -520,7 +521,7 @@ describe('useHideOnScroll', () => {
     const mounted = await mountHideOnScroll()
 
     fakeNow += 16
-    dispatchScroll(
+    await dispatchScroll(
       mounted.container,
       HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
     )
@@ -528,7 +529,7 @@ describe('useHideOnScroll', () => {
 
     // maxScroll 1600 — 48px away is "near" but not at the end
     fakeNow += 16
-    dispatchScroll(mounted.container, 1552)
+    await dispatchScroll(mounted.container, 1552)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
 

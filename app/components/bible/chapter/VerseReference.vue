@@ -41,10 +41,10 @@ const handleHide = () => {
   <div class="inline-flex relative -top-1">
     <button
       type="button"
-      class="group inline-flex items-center justify-center align-middle mx-1.5 p-1.5 rounded-md cursor-pointer transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 active:scale-95"
+      class="group inline-flex items-center justify-center align-middle mx-1.5 p-1.5 rounded-chip cursor-pointer transition-all duration-200 focus-visible:ring-2 focus-visible:ring-base-content/40 focus-visible:ring-offset-2 active:scale-95"
       :class="isPopoverOpen
-        ? 'bg-base-200 text-base-content ring-2 ring-base-300 shadow-sm'
-        : 'bg-base-100 text-base-content/60 hover:text-base-content/90 hover:bg-base-300'"
+        ? 'bg-base-200 text-base-content ring-2 ring-base-300'
+        : 'bg-base-100 text-base-content/60 hover:text-base-content hover:bg-base-200'"
       :aria-label="`Ver referência bíblica: ${reference.text}`"
       :aria-expanded="isPopoverOpen"
       @click="toggle"
@@ -55,7 +55,7 @@ const handleHide = () => {
     <Popover
       ref="popoverRef"
       class="verse-reference-popover"
-      :pt="{ content: { class: 'p-0! rounded-lg!' } }"
+      :pt="{ content: { class: 'p-0!' } }"
       @show="handleShow"
       @hide="handleHide"
     >
@@ -64,7 +64,7 @@ const handleHide = () => {
           <h3 class="font-semibold text-base-content">Notas e referências</h3>
           <button
             type="button"
-            class="btn btn-ghost btn-sm btn-circle text-base-content hover:bg-base-200"
+            class="btn btn-ghost btn-sm btn-square text-base-content hover:bg-base-200"
             aria-label="Fechar"
             @click="close"
           >

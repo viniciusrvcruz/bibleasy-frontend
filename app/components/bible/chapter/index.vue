@@ -36,7 +36,7 @@ const { fontSize, lineHeight, textStyle } = useReaderTypography()
 // 1 year in seconds
 const cookieMaxAge = 60 * 60 * 24 * 365
 const fontFamily = useCookie<string>('bible-font-family', {
-  default: () => 'font-sans',
+  default: () => 'font-serif',
   maxAge: cookieMaxAge,
 })
 
@@ -226,11 +226,16 @@ provideVerseFocusContext({
 </script>
 
 <template>
+  <!-- Sticky only at lg+: below it, sticky's stacking context traps the selection panel under the bottom bar -->
   <section
-    class="flex-1 flex flex-col lg:flex-row overflow-hidden sticky"
-    :class="{'h-screen-header top-header': !isFullscreen}"
+    class="flex-1 flex flex-col lg:flex-row lg:gap-3 overflow-hidden lg:sticky bg-ground"
+    :class="{'h-screen-header top-header lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
   >
-    <div class="flex-1 flex flex-col overflow-hidden relative min-h-0">
+    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge -->
+    <div
+      class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100 lg:rounded-sheet"
+      :class="{'mx-2 mt-2 rounded-t-sheet lg:mx-0 lg:mt-0': !isFullscreen}"
+    >
       <!-- Only chapter text scrolls; header stays sticky inside, footer chrome sits below -->
       <div
         ref="chapterContainerRef"
@@ -240,9 +245,9 @@ provideVerseFocusContext({
       >
         <!-- Desktop mini title while chrome is hidden (sticky inside scroll, like ChapterHeader) -->
         <div
-          class="hide-on-scroll-compact-header sticky top-0 z-3 px-5 py-1 bg-base-100 border-b border-base-300 shadow-sm"
+          class="hide-on-scroll-compact-header sticky top-0 z-3 items-center px-6 bg-base-100"
         >
-          <span class="text-xs font-bold opacity-70">
+          <span class="font-display text-sm font-bold text-base-content/70">
             {{ bookName }} {{ chapter.number }}
           </span>
         </div>
@@ -266,21 +271,22 @@ provideVerseFocusContext({
 
         <!-- Main content -->
         <div
-          class="flex-1 px-5 pb-28 sm:px-10 lg:px-20 lg:pb-52"
+          class="flex-1 px-3 pb-[calc(var(--bottom-nav-space)+6rem)] sm:px-8 lg:px-20 lg:pb-52"
           :class="{
             'blur-xs': isLoading,
           }"
         >
-          <h1 class="text-xl font-bold text-center text-base-content/60 mt-6 mb-2">
+          <h1 class="mt-6 font-sans text-lg font-bold tracking-normal text-center text-base-content/60">
             {{ bookName }}
           </h1>
-          <h2 class="text-6xl font-bold text-center mb-8 sm:text-7xl">
+          <h2 class="text-7xl font-extrabold leading-none tracking-tighter text-center sm:text-8xl">
             {{ chapter.number }}
           </h2>
+          <div class="mx-auto mt-4 mb-10 h-1.5 w-10 rounded-full bg-primary" aria-hidden="true" />
 
           <div 
             :class="[
-              'max-w-lg mx-auto px-2',
+              'max-w-xl mx-auto px-2',
               fontFamily
             ]"
             :style="textStyle"
@@ -317,7 +323,7 @@ provideVerseFocusContext({
           <div 
             v-if="versionStore.currentVersion?.copyright"
             v-html="versionStore.currentVersion.copyright"
-            class="mt-8 mb-6 text-center text-sm text-base-content/60 max-w-lg mx-auto"
+            class="mt-12 mb-6 text-center text-sm text-base-content/60 max-w-xl mx-auto"
           />
 
           <div class="divider w-1/2 mx-auto" />
@@ -326,39 +332,35 @@ provideVerseFocusContext({
         </div>
       </div>
 
-      <!-- Compact footer: in-flow below the scroller (scrollbar covers text only) -->
-      <div class="hide-on-scroll-compact-footer-slot shrink-0 lg:hidden">
-        <div class="border-t border-base-300 px-5 py-1 bg-base-100 shadow-sm">
+      <div class="hide-on-scroll-compact-footer-slot absolute inset-x-0 bottom-0 z-2 lg:hidden">
+        <div class="border-t border-base-200 bg-base-100 px-5 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
           <label
             for="select_verse_modal"
             class="flex justify-center cursor-pointer py-1"
             aria-label="Selecionar versículo"
           >
-            <span class="text-lg font-bold opacity-70">
+            <span class="font-display text-lg font-bold text-base-content/70">
               {{ bookName }} {{ chapter.number }}
             </span>
           </label>
         </div>
       </div>
 
-      <!-- Nav overlay (does not own the scrollbar; hides on mobile while scrolling) -->
-      <div class="absolute bottom-0 inset-x-0 z-2 flex justify-between pointer-events-none hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none">
+      <div
+        class="absolute inset-x-0 bottom-[calc(var(--bottom-nav-space)+0.75rem)] z-2 mx-3 flex items-center gap-1 rounded-group bg-base-200 p-1 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:hidden"
+      >
         <RouterLink
           v-if="previousChapterLink"
           :to="previousChapterLink"
-          class="btn btn-xl btn-circle mb-15 ms-5 border-2 border-base-300 shadow-sm pointer-events-auto lg:ms-10 lg:mb-48 xl:ms-48 2xl:ms-52 nav-btn"
-          :class="{ 'lg:ms-4! xl:ms-6! 2xl:ms-8!': hasSelection }"
+          class="btn btn-square btn-ghost size-14 border-0 hover:bg-base-300"
           :aria-label="previousChapter ? `Ir para ${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior'"
         >
-          <Icon icon="chevron_left" />
-          <span class="sr-only">
-            {{ previousChapter ? `${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior' }}
-          </span>
+          <Icon icon="chevron_left" :size="28" />
         </RouterLink>
 
         <label
           for="select_verse_modal"
-          class="btn text-sm flex-1 mx-2 mb-15 px-0 py-7 border-2 border-base-300 pointer-events-auto sm:mx-5 sm:text-lg lg:hidden"
+          class="btn btn-ghost h-14 flex-1 border-0 px-2 font-display text-lg font-bold hover:bg-base-300/60"
           aria-label="Selecionar versículo"
         >
           {{ bookName }} {{ chapter.number }}
@@ -367,14 +369,36 @@ provideVerseFocusContext({
         <RouterLink
           v-if="nextChapterLink"
           :to="nextChapterLink"
-          class="btn btn-xl btn-circle mb-15 me-5 border-2 border-base-300 shadow-sm pointer-events-auto lg:me-10 lg:ms-auto lg:mb-48 xl:me-48 2xl:me-52 nav-btn"
-          :class="{ 'lg:me-4! xl:me-6! 2xl:me-8!': hasSelection }"
+          class="btn btn-square btn-ghost size-14 border-0 hover:bg-base-300"
           :aria-label="nextChapter ? `Ir para ${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo'"
         >
-          <Icon icon="chevron_right" />
-          <span class="sr-only">
-            {{ nextChapter ? `${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo' }}
-          </span>
+          <Icon icon="chevron_right" :size="28" />
+        </RouterLink>
+      </div>
+
+      <!--
+        lg+: the row is sized from the text column (max-w-xl + both buttons) and grows with wide
+        sheets to clear the footer divider, so the buttons follow the text, not the sheet edge.
+      -->
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-2 hidden justify-between hide-on-scroll-nav transition-transform duration-300 ease-out motion-reduce:transition-none tablet:flex lg:mx-auto lg:max-w-[max(56rem,60%)] lg:px-4"
+      >
+        <RouterLink
+          v-if="previousChapterLink"
+          :to="previousChapterLink"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] ms-4 size-16 md:ms-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:ms-0 lg:mb-48"
+          :aria-label="previousChapter ? `Ir para ${previousChapter.book.name} ${previousChapter.number}` : 'Capítulo anterior'"
+        >
+          <Icon icon="chevron_left" :size="28" />
+        </RouterLink>
+
+        <RouterLink
+          v-if="nextChapterLink"
+          :to="nextChapterLink"
+          class="btn btn-square pointer-events-auto mb-[calc(var(--bottom-nav-space)+2rem)] me-4 ms-auto size-16 md:me-10 rounded-group border-0 bg-base-200 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)] hover:bg-base-300 lg:size-15 lg:shadow-none lg:me-0 lg:mb-48"
+          :aria-label="nextChapter ? `Ir para ${nextChapter.book.name} ${nextChapter.number}` : 'Próximo capítulo'"
+        >
+          <Icon icon="chevron_right" :size="28" />
         </RouterLink>
       </div>
     </div>
@@ -428,19 +452,5 @@ provideVerseFocusContext({
   :deep(.selected-verses-leave-to) {
     transform: translateY(1rem) scale(0.98);
   }
-}
-
-/* Navigation buttons: smooth transition when the panel opens/closes + hover/active */
-.nav-btn {
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s ease,
-    margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-btn:active {
-  transform: scale(0.97);
-  transition-duration: 0.1s;
 }
 </style>

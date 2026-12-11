@@ -28,63 +28,45 @@ const popularBooks = computed(() =>
 </script>
 
 <template>
-  <section class="relative mx-auto w-full max-w-6xl px-4 py-6 md:py-10">
+  <section class="mx-auto mt-20 w-full max-w-6xl px-4">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+        <p class="text-sm font-bold text-primary">
           Atalhos
-        </h2>
-        <p class="mt-2 text-2xl font-semibold tracking-tight text-base-content md:text-3xl">
-          Por onde começar a leitura
         </p>
-        <p class="mt-2 max-w-md text-sm text-base-content/70">
+        <h2 class="mt-2 text-3xl font-bold md:text-4xl">
+          Por onde começar a leitura
+        </h2>
+        <p class="mt-2 max-w-md text-base-content/70">
           Selecione um livro para começar a ler.
         </p>
       </div>
-      <BibleLastChapterLink
-        class="btn btn-outline btn-sm gap-1 rounded-full border-base-300 transition-[transform,border-color,background-color] duration-200 hover:border-primary/40 hover:bg-primary/5 active:scale-[0.98]"
-      >
+      <BibleLastChapterLink class="btn gap-1 border-0 bg-base-100 pe-3 hover:bg-base-200">
         Abrir a Bíblia
-        <Icon icon="chevron_right" :size="16" />
+        <Icon icon="chevron_right" :size="18" />
       </BibleLastChapterLink>
     </div>
 
-    <!-- Uniform grid: same footprint for every book -->
-    <div
-      class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4"
-    >
+    <div class="grid grid-cols-2 gap-2 rounded-sheet bg-base-100 p-2 sm:grid-cols-3 lg:grid-cols-4">
       <RouterLink
         v-for="book in popularBooks"
         :key="book.abbr"
         :to="getChapterUrl(book.abbr, 1)"
-        class="group relative flex min-h-[6.5rem] flex-col justify-between overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-4 transition-[transform,box-shadow,border-color] duration-300 hover:z-[1] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md hover:shadow-base-300/40"
+        class="group flex min-h-28 flex-col justify-between gap-4 rounded-group bg-base-200 p-4 transition-[background-color,scale] duration-150 hover:bg-base-300 active:scale-[0.98] motion-reduce:active:scale-100 sm:p-5"
       >
-        <div
-          class="pointer-events-none absolute -end-6 -top-6 size-24 rounded-full bg-primary/[0.07] transition-transform duration-500 group-hover:scale-105 group-hover:bg-primary/[0.1]"
-          aria-hidden="true"
-        />
-        <div class="relative flex items-start justify-between gap-2">
-          <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary transition-colors duration-200 group-hover:bg-primary/15 group-hover:text-primary"
-          >
-            <Icon icon="book_marked" :size="18" />
-          </div>
+        <span class="flex items-start justify-between gap-2">
+          <span class="font-display text-xl font-bold tracking-tight">
+            {{ book.name }}
+          </span>
           <Icon
             icon="arrow_right"
-            :size="16"
-            class="text-base-content/50 transition-colors duration-200 group-hover:text-primary"
+            :size="18"
+            class="mt-1 shrink-0 text-base-content/50 transition-colors group-hover:text-primary"
           />
-        </div>
-        <div class="relative mt-3">
-          <p
-            class="text-base font-semibold text-base-content transition-colors duration-200 group-hover:text-base-content"
-          >
-            {{ book.name }}
-          </p>
-          <p class="mt-1 text-xs text-base-content/70">
-            {{ book.chapters }} capítulos
-          </p>
-        </div>
+        </span>
+        <span class="text-sm font-semibold text-base-content/60">
+          {{ book.chapters }} capítulos
+        </span>
       </RouterLink>
     </div>
   </section>

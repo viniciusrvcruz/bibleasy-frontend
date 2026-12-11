@@ -2,130 +2,84 @@
 import ThemeSelectorPopover from './ThemeSelectorPopover.vue'
 import UserDropdown from './UserDropdown.vue'
 import HelpDropdown from './HelpDropdown.vue'
+import { useMainNavigation } from '~/composables/useMainNavigation'
 
 const themeSelectorPopoverRef = useTemplateRef('themeSelectorPopoverRef')
 const userDropdownRef = useTemplateRef('userDropdownRef')
 const helpDropdownRef = useTemplateRef('helpDropdownRef')
-const { lastChapterUrl } = useNavigateToBible()
-
-const closeDrawer = () => {
-  document.getElementById('drawer')?.click()
-}
-
+const { lastChapterUrl, isHomeActive, isBibleActive } = useMainNavigation()
 </script>
 
 <template>
-  <div class="drawer sticky top-0 z-20 hide-on-scroll-app-header transition-transform duration-300 ease-out motion-reduce:transition-none">
-    <input
-      id="drawer"
-      type="checkbox"
-      class="drawer-toggle"
-      aria-label="Abrir ou fechar menu de navegação"
-    />
+  <!-- Below lg the menu is LayoutBottomNav -->
+  <div class="hidden sticky top-0 z-20 hide-on-scroll-app-header transition-transform duration-300 ease-out motion-reduce:transition-none lg:block">
+    <div class="h-header w-full flex items-center gap-3 bg-ground px-6">
+      <RouterLink
+        to="/"
+        class="flex items-center gap-2.5 me-2 rounded-control"
+        aria-label="Bibleasy, página inicial"
+      >
+        <SharedLogoMark class="size-8" />
+        <span class="font-display text-[1.375rem] font-extrabold tracking-tight">Bibleasy</span>
+      </RouterLink>
 
-    <div class="drawer-content flex flex-col">
-      <div class="navbar h-header bg-base-300 w-full justify-between items-center py-0 lg:px-10">
-        <div class="flex-none lg:hidden">
-          <label for="drawer" aria-label="open sidebar" class="btn btn-ghost">
-            <Icon icon="menu" :size="25" />
-          </label>
-        </div>
+      <nav class="flex gap-1 rounded-group bg-base-100 p-1" aria-label="Navegação principal">
+        <RouterLink
+          to="/"
+          class="flex h-10 items-center rounded-control px-4 text-[0.9375rem] font-semibold transition-colors"
+          :class="isHomeActive ? 'bg-base-300 text-base-content' : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'"
+          :aria-current="isHomeActive ? 'page' : undefined"
+        >
+          Início
+        </RouterLink>
+        <RouterLink
+          :to="lastChapterUrl"
+          class="flex h-10 items-center gap-2 rounded-control px-4 text-[0.9375rem] font-semibold transition-colors"
+          :class="isBibleActive ? 'bg-base-300 text-base-content' : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'"
+          :aria-current="isBibleActive ? 'page' : undefined"
+        >
+          <Icon icon="book_open" :size="18" />
+          Bíblia
+        </RouterLink>
+      </nav>
 
-        <div class="hidden flex-none justify-between items-center lg:flex">
-          <RouterLink to="/" class="flex items-center text-xl font-bold pb-1">
-            Bibleasy
-          </RouterLink>
+      <div class="flex-1" />
 
-          <ul class="menu menu-horizontal gap-2 ms-5">
-            <li>
-              <RouterLink :to="lastChapterUrl">
-                <Icon icon="book_open" :size="20" />
-                Bíblia
-              </RouterLink>
-            </li>
-          </ul>
-        </div>
+      <p class="flex items-center gap-2.5 text-sm font-medium text-base-content/70">
+        <kbd class="kbd kbd-sm border-0 bg-base-100 font-sans font-bold text-base-content" aria-hidden="true">A</kbd>
+        Pressione qualquer letra para pesquisar
+      </p>
 
-        <div class="hidden sm:flex items-center text-xs text-base-content/70 ms-4">
-          <Icon icon="keyboard" :size="16" class="me-1" />
-          <span>Pressione qualquer letra para pesquisar</span>
-        </div>
+      <div class="flex-1" />
 
-        <ul class="menu menu-horizontal gap-2 items-center">
-          <li>
-            <button
-              v-tooltip.bottom="'Ajuda'"
-              class="p-2"
-              aria-label="Ajuda"
-              @click="helpDropdownRef?.toggle"
-            >
-              <Icon icon="circle_question" :size="22" />
-              <span class="sr-only">Ajuda</span>
-            </button>
-          </li>
-          <li>
-            <button
-              v-tooltip.bottom="'Temas'"
-              class="p-2"
-              aria-label="Selecionar tema"
-              @click="themeSelectorPopoverRef?.toggle"
-            >
-              <Icon icon="palette" :size="22" />
-              <span class="sr-only">Selecionar tema</span>
-            </button>
-          </li>
-          <li class="ms-2">
-            <button class="rounded-full p-3 bg-base-100" aria-label="Menu do usuário" @click="userDropdownRef?.toggle">
-              <Icon icon="user" :size="22" />
-              <span class="sr-only">Menu do usuário</span>
-            </button>
-          </li>
-        </ul>
+      <div class="flex items-center gap-2">
+        <button
+          v-tooltip.bottom="'Ajuda'"
+          type="button"
+          class="btn btn-square border-0 bg-base-100 hover:bg-base-200"
+          aria-label="Ajuda"
+          @click="helpDropdownRef?.toggle"
+        >
+          <Icon icon="circle_question" :size="20" />
+        </button>
+        <button
+          v-tooltip.bottom="'Temas'"
+          type="button"
+          class="btn btn-square border-0 bg-base-100 hover:bg-base-200"
+          aria-label="Selecionar tema"
+          @click="themeSelectorPopoverRef?.toggle"
+        >
+          <Icon icon="palette" :size="20" />
+        </button>
+        <button
+          type="button"
+          class="btn btn-square btn-neutral border-0"
+          aria-label="Menu do usuário"
+          @click="userDropdownRef?.toggle"
+        >
+          <Icon icon="user" :size="20" />
+        </button>
       </div>
-    </div>
-
-    <div class="drawer-side">
-      <label for="drawer" aria-label="close sidebar" class="drawer-overlay" />
-      <aside class="menu bg-base-200 min-h-full w-60 md:w-80 flex flex-col">
-        <div class="flex justify-between items-center p-4 pb-2">
-          <RouterLink to="/" class="text-xl font-bold" @click="closeDrawer">
-            Bibleasy
-          </RouterLink>
-          <label 
-            for="drawer" 
-            aria-label="close sidebar" 
-            class="btn btn-ghost btn-sm btn-circle"
-          >
-            <Icon icon="close" :size="20" />
-          </label>
-        </div>
-        <div class="flex-1 flex flex-col gap-2 overflow-y-auto px-4 py-4 border-t border-base-300">
-          <RouterLink 
-            to="/" 
-            @click="closeDrawer" 
-            class="btn btn-ghost justify-start w-full text-base"
-          >
-            <Icon icon="home" :size="20" />
-            Início
-          </RouterLink>
-          <RouterLink 
-            :to="lastChapterUrl" 
-            @click="closeDrawer" 
-            class="btn btn-ghost justify-start w-full text-base"
-          >
-            <Icon icon="book_open" :size="20" />
-            Bíblia
-          </RouterLink>
-        </div>
-
-        <div class="p-4 pt-6 border-t border-base-300 text-start text-sm text-base-content/70 md:text-center">
-          <SharedSocialLinks
-            class="flex-col items-start md:items-center gap-2 justify-start md:justify-center"
-            remove-separators
-            :icon-size="18"
-          />
-        </div>
-      </aside>
     </div>
 
     <ThemeSelectorPopover ref="themeSelectorPopoverRef" />

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import BibleChapterVerse from '~/components/bible/chapter/Verse.vue'
+import type { Verse } from '~/types/verse/Verse.type'
+
+const verse: Verse = {
+  id: 1,
+  number: 4,
+  text: 'Nele estava a vida, e a vida era a luz dos homens.',
+}
+
+async function mountVerse(props: { isSelected?: boolean, highlightColor?: string | null }) {
+  const wrapper = await mountSuspended(BibleChapterVerse, {
+    props: { verse, isFocused: false, ...props },
+  })
+
+  return wrapper.find('.verse-content')
+}
+
+describe('BibleChapterVerse selection underline', () => {
+  it('uses the muted text color on an unmarked verse', async () => {
+    const content = await mountVerse({ isSelected: true })
+
+    expect(content.classes()).toContain('border-dotted')
+    expect(content.classes()).toContain('border-base-content/60')
+  })
+
+  it('follows the highlight contrast color on a marked verse, so it shows on light marks', async () => {
+    const content = await mountVerse({ isSelected: true, highlightColor: '#FFFF00' })
+
+    expect(content.classes()).toContain('border-dotted')
+    expect(content.classes()).toContain('text-black')
+    // No fixed border color: the dotted line takes currentColor (the contrast text color).
+    expect(content.classes()).not.toContain('border-base-content/60')
+  })
+
+  it('has no underline when the verse is not selected', async () => {
+    const content = await mountVerse({ isSelected: false, highlightColor: '#FFFF00' })
+
+    expect(content.classes()).not.toContain('border-dotted')
+  })
+})

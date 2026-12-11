@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { thickenIconStroke } from '~/utils/icon'
 
 defineProps<{
   icon: keyof typeof ICON_MAP
@@ -11,21 +12,22 @@ const ICON_MAP = {
   book: 'lucide:book',
   swap_horiz: 'lucide:repeat',
 
-  document: 'mdi:file-document-outline',
-  clock: 'mdi:clock-outline',
-  edit: 'mdi:pencil',
-  help: 'mdi:help-circle-outline',
-  palette: 'mdi:palette-outline',
+  document: 'lucide:file-text',
+  clock: 'lucide:clock',
+  edit: 'lucide:pencil',
+  help: 'lucide:circle-question-mark',
+  palette: 'lucide:palette',
   broom: 'mdi:broom',
-  share: 'mdi:share',
+  share: 'lucide:share-2',
 
-  menu: 'lucide:menu',
+  menu: 'bibleasy:menu',
   home: 'lucide:home',
   user: 'lucide:user',
   book_marked: 'lucide:book-marked',
   check: 'lucide:check',
   chevron_left: 'lucide:chevron-left',
   chevron_right: 'lucide:chevron-right',
+  chevron_down: 'lucide:chevron-down',
   globe: 'lucide:globe',
   search: 'lucide:search',
   close: 'lucide:x',
@@ -65,5 +67,5 @@ const ICON_MAP = {
 </script>
 
 <template>
-  <NuxtIcon :name="ICON_MAP[icon]" :size="size" />
+  <NuxtIcon :name="ICON_MAP[icon]" :size="size" :customize="thickenIconStroke" />
 </template>

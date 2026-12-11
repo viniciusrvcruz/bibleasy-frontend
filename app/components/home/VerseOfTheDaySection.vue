@@ -75,86 +75,86 @@ const chapterLink = computed(() => {
 </script>
 
 <template>
-  <section class="relative mx-auto w-full max-w-3xl px-4 pb-10 pt-5 md:py-8">
-    <h2 class="font-serif text-2xl italic text-base-content md:text-3xl">
-      Versículo do dia
-    </h2>
-
-    <div class="relative mt-1">
-      <div
-        class="absolute -start-3 top-6 bottom-6 w-1 rounded-full bg-linear-to-b from-primary via-secondary to-primary/40 md:-start-4"
+  <section class="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-20">
+    <div class="relative overflow-hidden rounded-sheet bg-base-100 px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+      <span
+        class="pointer-events-none absolute -top-10 right-2 select-none font-serif text-[12rem] leading-none text-primary/15 sm:-top-14 sm:right-8 sm:text-[18rem]"
         aria-hidden="true"
-      />
+      >“</span>
 
-      <!-- Skeleton -->
-      <div
-        v-if="status === 'pending' || status === 'idle'"
-        class="relative overflow-hidden space-y-4 rounded-2xl border border-base-300/80 bg-linear-to-br from-base-200/90 to-base-100 px-6 py-8 shadow-inner md:px-10 md:py-11"
-      >
-        <Skeleton height="1.5rem" width="100%" class="bg-base-content/12!" />
-        <Skeleton height="1.5rem" width="83.3333%" class="bg-base-content/12!" />
-        <Skeleton height="1.5rem" width="65.5557%" class="bg-base-content/12!" />
-        <Skeleton height="1rem" width="8rem" class="bg-base-content/12!" />
-      </div>
+      <div class="relative">
+        <h2 class="inline-flex items-center gap-2 rounded-chip bg-base-200 px-3 py-1.5 font-sans text-sm font-extrabold tracking-normal text-base-content/80">
+          <Icon icon="sparkles" :size="16" class="text-primary" />
+          Versículo do dia
+        </h2>
 
-      <!-- Error State -->
-      <div
-        v-else-if="error || !chapter"
-        class="relative overflow-hidden rounded-2xl border border-base-300/80 bg-linear-to-br from-base-200/90 to-base-100 p-5 shadow-inner"
-      >
-        <div class="flex flex-col items-center text-center gap-4">
-          <Icon icon="info" :size="48" class="text-base-content/30" />
-          <div>
-            <p class="text-base-content/70 mb-2">
-              O versículo do dia pode não estar disponível na versão atual.
-            </p>
-            <p class="text-sm text-base-content/50">
-              Tente selecionar outra versão da Bíblia.
-            </p>
+        <!-- Skeleton -->
+        <div
+          v-if="status === 'pending' || status === 'idle'"
+          class="mt-8 max-w-4xl space-y-4"
+        >
+          <Skeleton height="2rem" width="100%" class="bg-base-content/10!" />
+          <Skeleton height="2rem" width="83.3333%" class="bg-base-content/10!" />
+          <Skeleton height="2rem" width="65.5557%" class="bg-base-content/10!" />
+        </div>
+
+        <!-- Error State -->
+        <div
+          v-else-if="error || !chapter"
+          class="mt-8 flex flex-col items-start gap-4"
+        >
+          <div class="flex items-start gap-3">
+            <Icon icon="info" :size="22" class="mt-0.5 shrink-0 text-base-content/50" />
+            <div>
+              <p class="text-base-content/80">
+                O versículo do dia pode não estar disponível na versão atual.
+              </p>
+              <p class="mt-1 text-sm text-base-content/60">
+                Tente selecionar outra versão da Bíblia.
+              </p>
+            </div>
           </div>
           <button
-            class="btn btn-sm btn-outline mt-2"
+            type="button"
+            class="btn gap-2 border-0 bg-base-200 hover:bg-base-300"
             @click="versionModalRef?.open()"
           >
             <Icon icon="swap_horiz" :size="18" />
             Trocar versão
           </button>
         </div>
-      </div>
 
-      <!-- Content -->
-      <div
-        v-else-if="chapter"
-        class="relative overflow-hidden rounded-2xl border border-base-300/80 bg-linear-to-br from-base-200/90 to-base-100 px-6 py-8 shadow-inner md:px-10 md:py-11"
-      >
-        <p
-          class="pointer-events-none absolute end-4 top-4 font-serif text-7xl leading-none text-primary/[0.07] md:text-8xl"
-          aria-hidden="true"
-        >
-          "
-        </p>
-        <blockquote class="relative max-w-prose font-serif text-lg leading-relaxed text-base-content pe-5 md:text-xl">
-          {{ verseText }}
-        </blockquote>
-        <p class="relative mt-5 text-sm tracking-widest text-base-content/70">
-          {{ verseReference }} · {{ versionStore.currentVersion?.abbreviation }}
-        </p>
+        <!-- Content -->
+        <div v-else-if="chapter">
+          <blockquote class="mt-7 max-w-3xl font-serif text-2xl leading-snug text-base-content sm:mt-9 sm:text-3xl sm:leading-snug lg:text-[2.125rem] lg:leading-[1.35]">
+            {{ verseText }}
+          </blockquote>
 
-        <div class="flex flex-wrap gap-3 mt-3">
-          <NuxtLink
-            :to="chapterLink"
-            class="btn btn-sm btn-outline btn-primary"
-          >
-            <Icon icon="book" :size="18" />
-            Ler capítulo completo
-          </NuxtLink>
-          <button
-            class="btn btn-sm"
-            @click="versionModalRef?.open()"
-          >
-            <Icon icon="swap_horiz" :size="18" />
-            Trocar versão
-          </button>
+          <div class="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-center md:justify-between">
+            <p class="flex items-center gap-3 font-display text-lg font-bold">
+              <span class="h-1.5 w-8 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              {{ verseReference }}
+              <span class="text-base-content/50">{{ versionStore.currentVersion?.abbreviation }}</span>
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <NuxtLink
+                :to="chapterLink"
+                class="btn gap-2 border-0 bg-base-200 hover:bg-base-300"
+              >
+                <Icon icon="book" :size="18" />
+                Ler capítulo completo
+              </NuxtLink>
+              <button
+                type="button"
+                class="btn btn-ghost gap-2 border-0 hover:bg-base-200"
+                @click="versionModalRef?.open()"
+              >
+                <Icon icon="swap_horiz" :size="18" />
+                Trocar versão
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

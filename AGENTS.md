@@ -60,8 +60,9 @@ Logic that deserves a test lives in a composable or util; the SFC only wires it.
 - **HTTP**: only through the shared `$api` instance. `useApiFetch<T>(url)` for SSR GETs; `useApi()` for mutations and client-only calls. No second client, no hardcoded URLs.
 - **Types**: Zod schema first, types inferred. Never a hand-written interface that duplicates a schema.
 - **Errors**: `createAppError(message, statusCode?)` from `app/utils/errors.ts` for user-facing failures.
-- **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code.
+- **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code. Prefer Lucide; brand-only glyphs go in `app/assets/icons/` (`bibleasy:` collection).
 - **Styling**: DaisyUI semantic classes and Tailwind utilities used nearby. PrimeVue only where DaisyUI falls short; don't override Aura tokens.
+- **Themes change color only.** Radius, size, depth and fonts are brand tokens shared by every theme ([`docs/core/components-and-ui.md`](./docs/core/components-and-ui.md#sistema-visual)). Radius by role: `rounded-chip` / `rounded-control` / `rounded-group` / `rounded-sheet` — no `rounded-lg`/`2xl`, no `btn-circle`. Depth by tone (`bg-ground` → `base-100` → `200` → `300`), not borders or shadows.
 - **Provide/inject**: `provideXContext` / `useXContext` pairs with a typed `InjectionKey`; the consumer throws without a provider (see `useSelectedVersesContext.ts`).
 - **Git**: branches `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`); PRs target `develop`, which is merged into `main` for release. Conventional Commits in English. Don't commit, push or open PRs unless asked.
 
@@ -72,13 +73,14 @@ Things that already bit someone.
 - **Setup code also runs on the server.** `window`, `document`, `localStorage`, `matchMedia` and DOM listeners go in `onMounted` or behind `import.meta.client` — module-level code in composables included.
 - **Every listener needs a cleanup** in `onBeforeUnmount`, with the same function reference. Global listeners otherwise leak across route changes.
 - **Keyboard shortcuts are global and coexist**: letters/`1-3` open the search (`layouts/default.vue`), `←`/`→` switch chapters (`useChapterKeyboardNavigation`). A new shortcut skips when `isInputFocused()`, when a modal is open, and with Ctrl/Alt/Shift/Meta, and goes in the shortcut table in [`docs/core/app-shell.md`](./docs/core/app-shell.md#atalhos-de-teclado).
-- **DaisyUI modals are checkboxes**, not `<dialog>` (`select_verse_modal`, the header `drawer`). "Is a modal open?" → `isModalOpen()` (`app/utils/helpers.ts`), which checks both.
+- **DaisyUI modals are checkboxes**, not `<dialog>` (`select_verse_modal`, the bottom bar's `more_menu_modal`). "Is a modal open?" → `isModalOpen()` (`app/utils/helpers.ts`), which checks both.
 - **Module-level state is a singleton** shared by every caller (`useHideOnScroll`, `useBibleFullscreen`). Intentional — but tests must reset it.
 - **`useCookie` and `inject` only work during setup**, not in event handlers or timers.
 - **Persisted keys are user data.** Renaming a cookie or localStorage key silently wipes every user's preferences, highlights or history. Migrate the old key or don't rename it.
 - **URL shapes ripple** into `useNavigateToBible`, `useBibleReference`, `app/utils/bible/sitemapUrls.ts` (+ its test) and `server/api/__sitemap__/urls.ts`.
 - **Every page needs the backend.** `layouts/default.vue` bootstraps versions and books and throws without them — dev and e2e need the API or mocks.
 - **Don't `mockNuxtImport('useRouter')`** in tests — the Nuxt test runtime crashes on setup. Use `vi.spyOn(useRouter(), 'push')`.
+- **The viewport is `viewport-fit=cover`.** A `fixed` element pinned to a screen edge must pad itself with `env(safe-area-inset-*)` (body padding doesn't reach it), or it ends up under the iPhone notch or home indicator ([`docs/core/app-shell.md`](./docs/core/app-shell.md)).
 - **`v-html` only for trusted backend content** (e.g. version copyright), never user input.
 
 ## Definition of done

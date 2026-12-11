@@ -450,7 +450,7 @@ defineExpose({
             id="search-book-suggestions"
             ref="bookSuggestionsListRef"
             role="listbox"
-            class="absolute z-10 w-full mt-1 bg-base-100 border border-base-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+            class="absolute z-10 w-full mt-1 p-1 bg-base-200 rounded-group shadow-xl max-h-60 overflow-y-auto"
           >
             <button
               v-for="(book, index) in filteredBooks"
@@ -460,8 +460,8 @@ defineExpose({
               role="option"
               :data-book-option-index="index"
               :aria-selected="index === highlightedBookIndex"
-              class="w-full text-left px-4 py-2 transition-colors"
-              :class="index === highlightedBookIndex ? 'bg-base-200' : 'hover:bg-base-200'"
+              class="w-full text-left px-4 py-2.5 rounded-control transition-colors"
+              :class="index === highlightedBookIndex ? 'bg-base-300' : 'hover:bg-base-300'"
               @mouseenter="highlightedBookIndex = index"
               @click="selectBook(book)"
             >

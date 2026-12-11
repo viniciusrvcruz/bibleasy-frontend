@@ -23,3 +23,7 @@ export function buildChapterUrl(
 
   return `${path}${hash}`
 }
+
+export function isBibleRoutePath(path: string): boolean {
+  return path === '/bible' || path.startsWith('/bible/')
+}

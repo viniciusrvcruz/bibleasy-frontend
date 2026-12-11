@@ -20,7 +20,8 @@ const { processedText } = useProcessedVerseParts(
     :class="[
       `${title.position !== VerseTitlePositionEnum.CUSTOM ? 'mb-[1em] mt-[1.3em]' : 'mb-0'}`,
       {'text-[1.15em] font-bold': title.type === VerseTitleTypeEnum.SECTION},
-      {'text-[0.850em] font-bold italic': title.type === VerseTitleTypeEnum.REFERENCE},
+      // Reference lines read as part of the text, so they keep the reader's font.
+      {'font-[inherit] tracking-normal text-[0.850em] font-bold italic': title.type === VerseTitleTypeEnum.REFERENCE},
     ]"
   >
     <template v-for="(part, index) in processedText" :key="index">

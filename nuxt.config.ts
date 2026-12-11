@@ -95,6 +95,9 @@ export default defineNuxtConfig({
   icon: {
     componentName: 'NuxtIcon',
     serverBundle: 'remote',
+    customCollections: [
+      { prefix: 'bibleasy', dir: './app/assets/icons' },
+    ],
   },
 
   primevue: {
@@ -156,6 +159,8 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // viewport-fit=cover: anything pinned to a screen edge must pad itself with env(safe-area-inset-*).
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       htmlAttrs: {
         lang: 'pt-BR',
       },

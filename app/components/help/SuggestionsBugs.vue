@@ -3,7 +3,7 @@ const supportModal = useSupportModal()
 </script>
 
 <template>
-  <section id="suggestions-bugs" class="card bg-base-200 shadow-lg mb-8 scroll-mt-8">
+  <section id="suggestions-bugs" class="card bg-base-100 mb-8 scroll-mt-8">
     <div class="card-body">
       <h2 class="card-title text-2xl mb-4">
         <Icon icon="edit" :size="28" />
