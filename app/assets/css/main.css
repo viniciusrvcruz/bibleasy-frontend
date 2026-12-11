@@ -3,22 +3,11 @@
 @import "@fontsource-variable/figtree";
 @import "@fontsource-variable/literata";
 @import "@fontsource-variable/bricolage-grotesque";
-@import "tailwindcss";
 
 @plugin "daisyui" {
   themes: all;
 }
 
-/*
- * Design tokens that are NOT color. They belong to the brand, so every theme
- * (ours and DaisyUI's) shares them; themes only change colors.
- *
- * Radius scale — pick by role, never by look:
- *   chip    10px  badges, keys, color swatches, toggles
- *   control 14px  buttons, inputs, icon buttons, menu items
- *   group   18px  a group holding controls (control + 4px padding), tiles
- *   sheet   24px  reader sheet, panels, cards, modals, popovers
- */
 @theme {
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Literata Variable", ui-serif, Georgia, serif;
@@ -30,6 +19,9 @@
   --radius-control: 0.875rem;
   --radius-group: 1.125rem;
   --radius-sheet: 1.5rem;
+
+  /* From here to lg the bottom menu bar floats. The `tablet:` variant follows this value. */
+  --breakpoint-tablet: 40rem;
 }
 
 @theme inline {
@@ -56,9 +48,20 @@
   --root-bg: var(--app-ground);
 }
 
+/* --bottom-nav-space: room the bottom menu bar takes at the screen bottom (bar + gap + safe area). */
 :root {
-  --h-header: 4rem;
+  --h-header: 0px;
   --h-header-offset: var(--h-header);
+  --bottom-nav-space: calc(4rem + env(safe-area-inset-bottom));
+
+  @variant tablet {
+    --bottom-nav-space: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  @variant lg {
+    --h-header: 4rem;
+    --bottom-nav-space: 0px;
+  }
 }
 
 /* Layered so a utility (font-sans, tracking-*) on a heading still wins. */
@@ -70,7 +73,6 @@
   }
 }
 
-/* Tactile press feedback shared by every button. */
 .btn {
   transition-property: color, background-color, border-color, box-shadow, scale;
 }
@@ -85,13 +87,7 @@
   }
 }
 
-/*
- * Reader hide-on-scroll.
- *
- * reader-layout-expanded and reader-chrome-hidden are toggled together by
- * useHideOnScroll (expanded ⇔ chrome hidden). Layout expansion collapses the
- * 4rem app-header gap so the chapter column fills the viewport.
- */
+/* Reader hide-on-scroll: classes toggled by useHideOnScroll. */
 html.reader-layout-expanded {
   --h-header-offset: 0px;
 }
@@ -106,48 +102,39 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   pointer-events: none;
 }
 
-/* Bottom nav only hides on small screens; desktop keeps prev/next visible.
-   The dock floats above the edge, so it also travels its bottom margin. */
+/* Each piece floats above the bottom edge, so it also travels its own offset. */
 @media (max-width: 1023px) {
-  html.reader-chrome-hidden .hide-on-scroll-nav {
-    transform: translateY(calc(100% + 3rem));
+  html.reader-chrome-hidden .hide-on-scroll-bottom-nav {
+    transform: translateY(calc(100% + 2rem));
     pointer-events: none;
+  }
+
+  html.reader-chrome-hidden .hide-on-scroll-nav {
+    transform: translateY(calc(100% + var(--bottom-nav-space) + 2rem));
+    pointer-events: none;
+    /* Leaves the tab order here, not via inert, so desktop (where it never hides) stays usable. */
+    visibility: hidden;
+    transition: transform 300ms ease-out, visibility 0s linear 300ms;
   }
 }
 
-/*
- * Compact footer sits in normal column flow below the text scroller.
- * Grid 0fr/1fr + overflow/max-height keep it fully clipped when collapsed
- * (avoids a 1px border peek at the bottom of the page).
- */
+/* Floats over the text instead of taking room, so showing/hiding the chrome never resizes the scroller. */
 .hide-on-scroll-compact-footer-slot {
-  display: grid;
-  grid-template-rows: 0fr;
-  overflow: hidden;
-  max-height: 0;
-  transition:
-    grid-template-rows 300ms ease-out,
-    max-height 300ms ease-out;
-}
-
-.hide-on-scroll-compact-footer-slot > * {
-  min-height: 0;
-  overflow: hidden;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition: transform 300ms ease-out;
 }
 
 @media (max-width: 1023px) {
   html.reader-chrome-hidden .hide-on-scroll-compact-footer-slot {
-    grid-template-rows: 1fr;
-    max-height: 4rem;
+    transform: none;
+    pointer-events: auto;
   }
 }
 
 /*
- * Desktop mini title while chrome is hidden — sticky inside the chapter
- * scroller, over the chapter header that slid away. It takes no room in the
- * flow (negative margin = its height): if hiding the chrome changed the height
- * above the text, scroll anchoring would move the scroll and the chrome would
- * read it as the user's scroll (back at the top → show again).
+ * Takes no room (negative margin = its height): a height change above the text would make
+ * scroll anchoring scroll, and hide-on-scroll would read that as the user's scroll.
  */
 .hide-on-scroll-compact-header {
   display: none;
@@ -162,19 +149,7 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   }
 }
 
-/* Mobile: with the app header gone the sheet meets the screen top, so it squares off. */
-.hide-on-scroll-reader-sheet {
-  transition: border-radius 300ms ease-out;
-}
-
-@media (max-width: 1023px) {
-  html.reader-chrome-hidden .hide-on-scroll-reader-sheet {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
-}
-
-/* Desktop: the columns keep a top gap matching their bottom one (lg:pb-3). */
+/* Matches the columns' lg:pb-3. */
 @media (min-width: 1024px) {
   html.reader-layout-expanded .hide-on-scroll-reader-column {
     padding-top: 0.75rem;
@@ -185,8 +160,9 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   .hide-on-scroll-app-header,
   .hide-on-scroll-chapter-header,
   .hide-on-scroll-nav,
+  .hide-on-scroll-bottom-nav,
   .hide-on-scroll-compact-footer-slot,
-  .hide-on-scroll-reader-sheet {
+  html.reader-chrome-hidden .hide-on-scroll-nav {
     transition: none;
   }
 }
@@ -194,6 +170,12 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
 /* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
+}
+
+/* viewport-fit=cover: keeps content clear of the notch. Fixed elements pad themselves. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /* Scroll margin to the top of the page to the element with the id */

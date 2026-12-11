@@ -73,13 +73,14 @@ Things that already bit someone.
 - **Setup code also runs on the server.** `window`, `document`, `localStorage`, `matchMedia` and DOM listeners go in `onMounted` or behind `import.meta.client` — module-level code in composables included.
 - **Every listener needs a cleanup** in `onBeforeUnmount`, with the same function reference. Global listeners otherwise leak across route changes.
 - **Keyboard shortcuts are global and coexist**: letters/`1-3` open the search (`layouts/default.vue`), `←`/`→` switch chapters (`useChapterKeyboardNavigation`). A new shortcut skips when `isInputFocused()`, when a modal is open, and with Ctrl/Alt/Shift/Meta, and goes in the shortcut table in [`docs/core/app-shell.md`](./docs/core/app-shell.md#atalhos-de-teclado).
-- **DaisyUI modals are checkboxes**, not `<dialog>` (`select_verse_modal`, the header `drawer`). "Is a modal open?" → `isModalOpen()` (`app/utils/helpers.ts`), which checks both.
+- **DaisyUI modals are checkboxes**, not `<dialog>` (`select_verse_modal`, the bottom bar's `more_menu_modal`). "Is a modal open?" → `isModalOpen()` (`app/utils/helpers.ts`), which checks both.
 - **Module-level state is a singleton** shared by every caller (`useHideOnScroll`, `useBibleFullscreen`). Intentional — but tests must reset it.
 - **`useCookie` and `inject` only work during setup**, not in event handlers or timers.
 - **Persisted keys are user data.** Renaming a cookie or localStorage key silently wipes every user's preferences, highlights or history. Migrate the old key or don't rename it.
 - **URL shapes ripple** into `useNavigateToBible`, `useBibleReference`, `app/utils/bible/sitemapUrls.ts` (+ its test) and `server/api/__sitemap__/urls.ts`.
 - **Every page needs the backend.** `layouts/default.vue` bootstraps versions and books and throws without them — dev and e2e need the API or mocks.
 - **Don't `mockNuxtImport('useRouter')`** in tests — the Nuxt test runtime crashes on setup. Use `vi.spyOn(useRouter(), 'push')`.
+- **The viewport is `viewport-fit=cover`.** A `fixed` element pinned to a screen edge must pad itself with `env(safe-area-inset-*)` (body padding doesn't reach it), or it ends up under the iPhone notch or home indicator ([`docs/core/app-shell.md`](./docs/core/app-shell.md)).
 - **`v-html` only for trusted backend content** (e.g. version copyright), never user input.
 
 ## Definition of done

@@ -1,9 +1,8 @@
 const isFullscreen = ref(false)
 
 /**
- * Puts the whole page in browser fullscreen (like F11). Must run inside a user
- * gesture. Where the API is missing (iPhone Safari) or the request is denied,
- * the in-app fullscreen layout still applies — that is the fallback.
+ * Must run inside a user gesture. Where the API is missing (iPhone Safari) or the
+ * request is denied, the in-app fullscreen layout is the fallback.
  */
 function enterDocumentFullscreen() {
   if (!import.meta.client || document.fullscreenElement) return
@@ -20,7 +19,7 @@ function exitDocumentFullscreen() {
   document.exitFullscreen().catch(() => {})
 }
 
-/** The browser left fullscreen on its own (Esc, F11, system gesture): follow it. */
+/** The browser can leave fullscreen on its own (Esc, F11): follow it. */
 function onDocumentFullscreenChange() {
   if (!document.fullscreenElement) {
     isFullscreen.value = false
@@ -51,10 +50,7 @@ export const useFullscreen = () => {
   }
 }
 
-/**
- * Keeps the reader's fullscreen state in step with the browser's while the
- * reader is mounted. Call from the Bible page setup.
- */
+/** Keeps the reader's fullscreen state in step with the browser's while the reader is mounted. */
 export const useDocumentFullscreenSync = () => {
   onMounted(() => {
     document.addEventListener('fullscreenchange', onDocumentFullscreenChange)

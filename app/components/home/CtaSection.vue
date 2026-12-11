@@ -1,6 +1,5 @@
 <template>
   <section class="mx-auto mt-20 w-full max-w-6xl px-4">
-    <!-- Same sheet as the rest of the home: a strong block clashed in some DaisyUI themes -->
     <div class="flex flex-col gap-8 rounded-sheet bg-base-100 px-6 py-10 md:flex-row md:items-center md:justify-between md:px-12 md:py-12">
       <div class="max-w-md">
         <h2 class="text-3xl font-bold md:text-4xl">

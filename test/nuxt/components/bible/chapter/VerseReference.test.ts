@@ -81,6 +81,12 @@ describe('BibleChapterVerseReference', () => {
     expect(clearFocus).not.toHaveBeenCalled()
   })
 
+  it('gives the closed trigger its own surface so a verse highlight does not show through', async () => {
+    const { wrapper } = await mountVerseReference(8)
+
+    expect(wrapper.find(triggerSelector).classes()).toContain('bg-base-100')
+  })
+
   it('marks the trigger button as expanded while the popover is open', async () => {
     const { wrapper } = await mountVerseReference(8)
     const button = wrapper.find(triggerSelector)

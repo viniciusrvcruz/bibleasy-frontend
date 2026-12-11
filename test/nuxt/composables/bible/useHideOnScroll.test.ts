@@ -86,7 +86,6 @@ describe('useHideOnScroll', () => {
     useFullscreen().disable()
     document.documentElement.classList.remove(READER_CHROME_HIDDEN_CLASS)
     document.documentElement.classList.remove(READER_LAYOUT_EXPANDED_CLASS)
-    document.getElementById('drawer')?.remove()
     document.querySelectorAll(HIDE_ON_SCROLL_A11Y_SELECTOR).forEach(node => node.remove())
   })
 
@@ -200,26 +199,6 @@ describe('useHideOnScroll', () => {
     expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
   })
 
-  it('does not hide while the mobile drawer is open', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
-
-    const mounted = await mountHideOnScroll()
-
-    fakeNow += 16
-    await dispatchScroll(
-      mounted.container,
-      HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
-    )
-
-    expect(mounted.areHeadersVisible.value).toBe(true)
-
-    mounted.unmount()
-  })
-
   // happy-dom has no Popover API, so the open state is simulated through `matches`.
   function mountPopover(parent: HTMLElement, state: 'open' | 'closed' | 'unsupported') {
     const popover = document.createElement('div')
@@ -331,32 +310,6 @@ describe('useHideOnScroll', () => {
     await scrollDownPastTolerance(mounted.container)
 
     expect(mounted.areHeadersVisible.value).toBe(false)
-
-    mounted.unmount()
-  })
-
-  it('keeps headers visible after closing the drawer without a new scroll', async () => {
-    const drawer = document.createElement('input')
-    drawer.type = 'checkbox'
-    drawer.id = 'drawer'
-    drawer.checked = true
-    document.body.appendChild(drawer)
-
-    const mounted = await mountHideOnScroll()
-
-    fakeNow += 16
-    await dispatchScroll(
-      mounted.container,
-      HIDE_ON_SCROLL_TOP_THRESHOLD + 1 + HIDE_ON_SCROLL_DOWN_DELTA,
-    )
-    expect(mounted.areHeadersVisible.value).toBe(true)
-
-    // Current behavior: closing the drawer does not re-evaluate scroll position.
-    drawer.checked = false
-    drawer.dispatchEvent(new Event('change'))
-
-    expect(mounted.areHeadersVisible.value).toBe(true)
-    expect(document.documentElement.classList.contains(READER_CHROME_HIDDEN_CLASS)).toBe(false)
 
     mounted.unmount()
   })

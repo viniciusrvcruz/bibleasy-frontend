@@ -44,7 +44,7 @@ const onClick = (event: MouseEvent) => {
       class="verse-content p-1 inline leading-(--reader-line-height,1.9) whitespace-pre-line wrap-break-word cursor-pointer transition-colors duration-300 ease-out"
       :class="[
         {
-          'relative bg-base-100 rounded-md shadow-lg z-1': isFocused,
+          'relative bg-base-100 rounded-chip shadow-lg z-1': isFocused,
           'border-b-3 border-dotted': isSelected,
           // On a highlight the line keeps the text's contrast color (currentColor);
           // a fixed muted color vanishes on light marks in dark themes.
@@ -94,5 +94,13 @@ h2 + .inline > .verse-content, /* 2. previous element is a h2 */
 .inline:has(> br:last-child) + .inline > .verse-content /* 3. previous element is a wrapper with a <br> as the last child */
 {
   padding-inline-start: .5rem;
+}
+
+/*
+ * An inline background covers the font's content area, and Literata's is tall (1.5em):
+ * with the full p-1 a highlight bled into the next line at the default line height.
+ */
+.font-serif .verse-content {
+  padding-block: 0.125rem;
 }
 </style>

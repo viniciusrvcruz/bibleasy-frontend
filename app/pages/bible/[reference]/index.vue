@@ -13,8 +13,7 @@ const { isFullscreen, disable: disableFullscreen } = useFullscreen()
 
 useDocumentFullscreenSync()
 
-// Fullscreen belongs to the reader: leaving it (home, help) leaves browser fullscreen too.
-// Chapter changes stay on a Bible route, so reading on keeps fullscreen.
+// Leaving the reader leaves browser fullscreen; changing chapters keeps it.
 onBeforeRouteLeave((to) => {
   if (isFullscreen.value && !isBibleRoutePath(to.path)) disableFullscreen()
 })
@@ -98,7 +97,8 @@ useSchemaOrg([
   <main
     class="flex-1 flex justify-between"
     :class="{
-      'fixed inset-0 z-50 bg-ground lg:gap-3 lg:p-3': isFullscreen,
+      // Covers the bottom menu bar, so nothing inside reserves room for it.
+      'fixed inset-0 z-50 bg-ground max-lg:ps-[env(safe-area-inset-left)] max-lg:pe-[env(safe-area-inset-right)] lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
     }"
   >
     <BibleVerseSelectorResponsivePanel :current-book="book" />

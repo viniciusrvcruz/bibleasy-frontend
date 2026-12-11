@@ -76,7 +76,6 @@ const chapterLink = computed(() => {
 
 <template>
   <section class="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-20">
-    <!-- A page of the reader, larger than every other card on the home, with the honey kept for it -->
     <div class="relative overflow-hidden rounded-sheet bg-base-100 px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
       <span
         class="pointer-events-none absolute -top-10 right-2 select-none font-serif text-[12rem] leading-none text-primary/15 sm:-top-14 sm:right-8 sm:text-[18rem]"
@@ -84,7 +83,6 @@ const chapterLink = computed(() => {
       >“</span>
 
       <div class="relative">
-        <!-- Neutral label: the honey stays with the page's main action (Ir para a Bíblia) -->
         <h2 class="inline-flex items-center gap-2 rounded-chip bg-base-200 px-3 py-1.5 font-sans text-sm font-extrabold tracking-normal text-base-content/80">
           <Icon icon="sparkles" :size="16" class="text-primary" />
           Versículo do dia
@@ -133,7 +131,6 @@ const chapterLink = computed(() => {
           </blockquote>
 
           <div class="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-center md:justify-between">
-            <!-- Same honey bar that sits under the chapter number in the reader -->
             <p class="flex items-center gap-3 font-display text-lg font-bold">
               <span class="h-1.5 w-8 shrink-0 rounded-full bg-primary" aria-hidden="true" />
               {{ verseReference }}

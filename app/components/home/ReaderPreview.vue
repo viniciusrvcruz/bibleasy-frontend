@@ -15,27 +15,20 @@ const verses = [
   'Ali estava a luz verdadeira, que alumia a todo o homem que vem ao mundo.',
 ]
 
-// A verse highlighted with one of the reader's own marking colors.
 const HIGHLIGHTED_VERSE = 4
 const HIGHLIGHT_COLOR = '#FFC37A'
 const highlightTextClass = getContrastTextColor(HIGHLIGHT_COLOR)
-// Verse after which the reader shows a reference (note) button.
 const REFERENCE_AFTER_VERSE = 2
 </script>
 
 <template>
-  <!--
-    A picture of the reader, not a screenshot: the reader's markup and classes at a
-    real desktop size (1024×768), scaled down with zoom so every size and gap keeps
-    its proportion. Decorative only: hidden from assistive tech and never interactive.
-  -->
+  <!-- The reader's markup at a real desktop size (1024×768), scaled with zoom so proportions hold -->
   <div
     class="pointer-events-none aspect-[4/3] w-full select-none overflow-hidden rounded-sheet ring-1 ring-base-content/10"
     aria-hidden="true"
     inert
   >
     <div class="reader-preview-canvas flex h-[768px] w-[1024px] flex-col bg-ground text-base-content">
-      <!-- App header -->
       <div class="flex h-16 shrink-0 items-center gap-3 px-6">
         <span class="me-2 flex items-center gap-2.5">
           <SharedLogoMark class="size-8" />
@@ -62,7 +55,6 @@ const REFERENCE_AFTER_VERSE = 2
       </div>
 
       <div class="flex min-h-0 flex-1 gap-3 px-3 pb-3">
-        <!-- Verse selector -->
         <div class="w-3/12 shrink-0 overflow-hidden rounded-sheet bg-base-100 p-5">
           <span class="input mb-2 h-12 w-full border-0 bg-base-200">
             <Icon icon="search" :size="20" class="text-base-content/60" />
@@ -80,7 +72,6 @@ const REFERENCE_AFTER_VERSE = 2
           </div>
         </div>
 
-        <!-- Reading sheet -->
         <div class="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-sheet bg-base-100">
           <div class="flex items-center gap-2 p-2">
             <span class="px-3 font-display text-lg font-bold">João 1</span>
@@ -102,10 +93,10 @@ const REFERENCE_AFTER_VERSE = 2
             <p class="text-center font-display text-8xl font-extrabold leading-none tracking-tighter">1</p>
             <div class="mx-auto mt-4 mb-10 h-1.5 w-10 rounded-full bg-primary" />
 
-            <div class="mx-auto max-w-xl px-2 font-serif text-[18px]">
+            <div class="mx-auto max-w-xl px-10 font-serif text-[18px]">
               <template v-for="(text, index) in verses" :key="index">
                 <span
-                  class="inline p-1 leading-[1.9]"
+                  class="inline px-1 py-0.5 leading-[1.9]"
                   :class="[
                     { 'ps-2': index === 0 },
                     index + 1 === HIGHLIGHTED_VERSE && ['rounded', highlightTextClass],
@@ -127,11 +118,11 @@ const REFERENCE_AFTER_VERSE = 2
             </div>
           </div>
 
-          <span class="btn btn-square absolute bottom-48 left-10 size-15 rounded-group border-0 bg-base-200">
-            <Icon icon="chevron_left" :size="24" />
+          <span class="btn btn-square absolute bottom-48 left-4 size-15 rounded-group border-0 bg-base-200">
+            <Icon icon="chevron_left" :size="28" />
           </span>
-          <span class="btn btn-square absolute right-10 bottom-48 size-15 rounded-group border-0 bg-base-200">
-            <Icon icon="chevron_right" :size="24" />
+          <span class="btn btn-square absolute right-4 bottom-48 size-15 rounded-group border-0 bg-base-200">
+            <Icon icon="chevron_right" :size="28" />
           </span>
         </div>
       </div>
@@ -145,7 +136,6 @@ const REFERENCE_AFTER_VERSE = 2
   zoom: 0.5;
 }
 
-/* The chapter keeps going below the sheet instead of ending on a hard cut. */
 .reader-preview-fade {
   mask-image: linear-gradient(to bottom, black 75%, transparent);
 }

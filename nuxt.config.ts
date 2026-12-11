@@ -95,7 +95,6 @@ export default defineNuxtConfig({
   icon: {
     componentName: 'NuxtIcon',
     serverBundle: 'remote',
-    // Brand-specific glyphs with no equivalent in the public sets (see ICON_MAP).
     customCollections: [
       { prefix: 'bibleasy', dir: './app/assets/icons' },
     ],
@@ -160,6 +159,8 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // viewport-fit=cover: anything pinned to a screen edge must pad itself with env(safe-area-inset-*).
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       htmlAttrs: {
         lang: 'pt-BR',
       },

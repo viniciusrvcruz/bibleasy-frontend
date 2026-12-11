@@ -1,15 +1,8 @@
-/*
- * Bibleasy brand themes. They keep the built-in names `light` and `dark` so
- * the value already stored in the color-mode cookie carries users over.
- *
- * Only colors live here: shape, size and depth are shared by every theme
- * (see main.css).
- */
+/* Brand themes keep the built-in names `light`/`dark`, so the stored color-mode cookie still matches. */
 
 /*
- * Page background behind the sheets. Kept out of the theme blocks on purpose:
- * `light` is the default theme, so DaisyUI also emits its block for
- * `:where(:root)`, which would leak this color into every other theme.
+ * Outside the theme blocks on purpose: DaisyUI also emits the default theme's block
+ * for `:where(:root)`, which would leak --ground into every other theme.
  */
 :root:not([data-theme]),
 [data-theme="light"] {

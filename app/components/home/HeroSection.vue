@@ -24,7 +24,6 @@ const versionsLabel = computed(() => {
           O código é aberto: você pode usar, estudar e contribuir.
         </p>
 
-        <!-- Side by side even on phones: the repository collapses to its icon there -->
         <div class="mt-6 flex gap-3 sm:mt-8">
           <BibleLastChapterLink class="btn btn-primary h-13 flex-1 gap-2.5 border-0 px-6 text-[0.9375rem] font-extrabold sm:flex-none">
             <Icon icon="book_open" :size="18" />
@@ -46,7 +45,6 @@ const versionsLabel = computed(() => {
         </p>
       </div>
 
-      <!-- Large screens only: on phones it would just push the content down -->
       <div class="hidden lg:block lg:w-[32rem] lg:shrink-0">
         <HomeReaderPreview />
       </div>

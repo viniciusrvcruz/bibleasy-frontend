@@ -23,6 +23,8 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 <div class="min-h-screen flex flex-col justify-between">
   <LayoutHeader />
   <slot />
+  <div v-if="!isReaderRoute" class="h-(--bottom-nav-space) lg:hidden" />
+  <LayoutBottomNav />
   <BibleSearchModal ref="searchModalRef" />
   <HelpSupportModal ref="supportModalRef" />
 </div>
@@ -30,9 +32,29 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 
 | Elemento | Domínio | Por que está no shell |
 |----------|---------|------------------------|
-| `LayoutHeader` | Core (`layout/header/`) | Chrome em todas as rotas |
+| `LayoutHeader` | Core (`layout/header/`) | Menu no topo, só no `lg+` |
+| `LayoutBottomNav` | Core (`layout/`) | Menu embaixo, abaixo do `lg` (estilo app) |
 | `BibleSearchModal` | Bible | Atalho de teclado global — ver [Search and selector](../domains/bible/search-and-selector.md) |
 | `HelpSupportModal` | Help | Aberto do header via `useSupportModal` |
+
+## Menu: header no desktop, barra embaixo no mobile
+
+| Largura | Menu |
+|---------|------|
+| `< tablet` (640px) | `LayoutBottomNav` colada na borda de baixo e nos cantos |
+| `tablet` até `lg` (640–1023px) | `LayoutBottomNav` flutuando, do tamanho dos botões, com respiro da borda |
+| `lg+` | `LayoutHeader` no topo |
+
+- O breakpoint `tablet` é `--breakpoint-tablet` no `@theme` de `main.css`. Mudar a largura é mudar só esse valor: a variante `tablet:` e as regras de CSS acompanham.
+- Barra: **Início**, **Bíblia**, **Ajuda** (mesmo menu do botão de ajuda do header: feedback + central de ajuda) e **Mais**. O ativo de cada item vem de `useMainNavigation()`, o mesmo que o header usa.
+- **Mais** abre `LayoutMoreSheet`, um modal DaisyUI que sobe de baixo (`modal-bottom`), com tema, conta e links dos repositórios. Tema e conta reaproveitam os popovers do header.
+- `--bottom-nav-space` é o espaço que a barra ocupa embaixo (0 no `lg+`). As pages ganham esse respiro pelo espaçador do layout; o leitor não, porque ocupa a tela inteira e calcula o próprio espaço. Quem flutua acima da barra usa essa variável.
+- Fora do leitor a barra fica sempre visível; no leitor ela some com o hide-on-scroll ([Chapter reader](../domains/bible/chapter-reader.md)).
+- O viewport tem `viewport-fit=cover` (`app.head.viewport` no `nuxt.config.ts`): a página vai até baixo do notch e da barra de gestos do iPhone. Por isso:
+  - o `body` tem `padding-left/right` com `env(safe-area-inset-left/right)`, para o conteúdo não ficar sob o notch com o celular deitado;
+  - **todo elemento `fixed` encostado numa borda da tela se afasta dela sozinho** com `env(safe-area-inset-*)`, porque `fixed` ignora o padding do `body`: barra de menu, "Mais", painel de versículos selecionados, `SharedModal` no celular, modal de seleção de versículo e tela cheia do leitor. Um novo elemento assim precisa fazer o mesmo;
+  - `--bottom-nav-space` já inclui `env(safe-area-inset-bottom)`.
+  Sem notch (desktop, a maioria dos Android) os `env()` valem 0 e nada muda.
 
 ## Atalhos de teclado
 

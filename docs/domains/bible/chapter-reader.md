@@ -45,7 +45,7 @@ Fluxo da rota `/bible/[reference]` e componente `BibleChapter`.
 
 ### Prev / next
 
-`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): no mobile uma barra flutuante (anterior · livro/capítulo · próximo), no desktop dois botões ao lado do texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
+`versionStore.allChapters` → índice → `getChapterUrl()` sem versão. Botões no overlay inferior (`hide-on-scroll-nav`): em telas pequenas uma barra flutuante (anterior · livro/capítulo · próximo) logo acima da barra de menu; em telas médias (`tablet:`) dois botões nos cantos, logo acima da linha da barra de menu, e o capítulo (com seta para baixo, abre a seleção) vai para a esquerda do header do capítulo — em tela cheia, no canto oposto ao botão de sair; no desktop dois botões ao lado do texto, numa linha centralizada com a largura da coluna do texto mais o espaço dos botões (cresce em telas largas, encolhe até a largura do sheet), para nunca cobrirem o texto; somem quando não há capítulo anterior/próximo (Gênesis 1, Apocalipse 22).
 
 ### Atalhos `←` / `→` — `useChapterKeyboardNavigation`
 
@@ -77,13 +77,14 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 | Preferência do usuário | cookie `bible-hide-on-scroll` (default `true`), toggle em `MoreMenuDropdown` |
 
 - `BibleChapter` chama `useHideOnScroll(chapterContainerRef)`; o menu chama `useHideOnScroll()` sem container só para ler/escrever `enabled`.
-- Bloqueado (chrome sempre visível) em fullscreen, com o drawer do header aberto, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
+- Bloqueado (chrome sempre visível) em fullscreen, com um popover do chrome aberto (ex.: configurações de texto) ou com a preferência desligada.
 - Por que o popover bloqueia: mudar tamanho/espaçamento reflui o texto e o *scroll anchoring* do navegador dispara um scroll "para baixo", que esconderia o header com o menu aberto. Enquanto bloqueado, o baseline do scroll continua sendo atualizado, então fechar o menu não esconde o chrome no próximo movimento pequeno.
 - Esconder/mostrar não pode mudar a altura acima do texto. Se mudasse, o *scroll anchoring* do navegador mexeria no scroll para compensar, o hide-on-scroll leria isso como gesto do usuário e desfaria a troca (perto do topo, o scroll voltava para a zona "no topo" e o chrome reaparecia). Por isso, no desktop, o header do capítulo desliza para fora (como no mobile) em vez de colapsar, e o título compacto (`hide-on-scroll-compact-header`) flutua sobre ele com margem negativa igual à própria altura. Como rede de segurança, depois de cada troca os eventos de scroll são ignorados até o layout assentar (dois frames) e a posição assentada vira o novo baseline.
-- Com o chrome escondido, a folha de leitura perde os cantos de cima no mobile (encosta no topo da tela) e as colunas ganham no desktop um respiro em cima igual ao de baixo (`hide-on-scroll-reader-sheet` / `hide-on-scroll-reader-column`).
-- Headers escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`).
+- Com o chrome escondido, as colunas ganham no desktop um respiro em cima igual ao de baixo (`hide-on-scroll-reader-column`).
+- Abaixo do `lg` o chrome de baixo (barra de menu `hide-on-scroll-bottom-nav`, prev/next e, nas telas pequenas, a barra do capítulo — `hide-on-scroll-nav`) desliza para fora pela borda de baixo. Tudo isso **flutua sobre o texto**: o scroller vai sempre até o fim da tela, e o texto tem `padding-bottom` suficiente para passar por cima do chrome. Assim, mostrar/esconder nunca redimensiona o scroller. O rodapé compacto (nome do capítulo, `hide-on-scroll-compact-footer-slot`) também flutua e só aparece com o chrome escondido.
+- Header, barra do capítulo e barra de menu inferior escondidos recebem `aria-hidden` + `inert` (`HIDE_ON_SCROLL_A11Y_SELECTOR`). Os botões de anterior/próximo (`hide-on-scroll-nav`) só se escondem abaixo do `lg`, então saem do Tab e da árvore de acessibilidade pelo CSS (`visibility: hidden` no fim do slide, dentro da media query) e não pelo `inert`, que também os desativaria no desktop.
 - Troca de capítulo chama `reset()`; testes usam `resetHideOnScrollState()`.
-- Por que duas classes no `<html>`: o transform visual e a expansão de layout são separados para evitar flicker no fim do capítulo; por isso, também, ao reaparecer no fim, o scroll é "fixado" no fundo após o reflow.
+- Por que duas classes no `<html>`: elas sempre mudam juntas (um único estado, `areHeadersVisible`); são separadas só para o CSS ficar legível — `reader-chrome-hidden` para o que desliza, `reader-layout-expanded` para o que muda de layout (no `lg+`, o leitor ganha os 4rem do header). Como o layout muda, ao reaparecer no fim do capítulo o scroll é "fixado" no fundo após o reflow.
 - Por que singleton: o capítulo (que rola) e o menu (que liga/desliga) precisam do mesmo estado sem prop drilling.
 
 ### Preferências (cookies)
