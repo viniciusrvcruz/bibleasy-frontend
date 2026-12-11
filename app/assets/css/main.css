@@ -145,6 +145,14 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   html.reader-chrome-hidden .hide-on-scroll-nav {
     transform: translateY(calc(100% + var(--bottom-nav-space) + 2rem));
     pointer-events: none;
+    /*
+     * Off screen it must also leave the tab order and the a11y tree. Done here, not
+     * via the inert sync in useHideOnScroll, because prev/next only hide below lg:
+     * the media query keeps them usable on desktop. visibility flips at the end of
+     * the slide, and straight back (the element's own transition skips it) on show.
+     */
+    visibility: hidden;
+    transition: transform 300ms ease-out, visibility 0s linear 300ms;
   }
 }
 
@@ -199,7 +207,8 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   .hide-on-scroll-chapter-header,
   .hide-on-scroll-nav,
   .hide-on-scroll-bottom-nav,
-  .hide-on-scroll-compact-footer-slot {
+  .hide-on-scroll-compact-footer-slot,
+  html.reader-chrome-hidden .hide-on-scroll-nav {
     transition: none;
   }
 }
