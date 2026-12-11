@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import ThemeSelectorPopover from './header/ThemeSelectorPopover.vue'
 import UserDropdown from './header/UserDropdown.vue'
-import { MORE_MENU_TOGGLE_ID } from '~/composables/bible/useHideOnScroll'
 
+// DaisyUI checkbox modal: isModalOpen() (keyboard shortcuts) finds it by .modal-toggle.
+const MORE_MENU_TOGGLE_ID = 'more_menu_modal'
 const isOpen = ref(false)
 const closeButtonRef = useTemplateRef<HTMLButtonElement>('closeButtonRef')
 const themeSelectorPopoverRef = useTemplateRef('themeSelectorPopoverRef')

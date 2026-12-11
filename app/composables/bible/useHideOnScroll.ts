@@ -5,12 +5,13 @@ import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
-/** Visual hide (transform). Independent from layout expansion to avoid bottom flicker. */
+/** Visual hide: the chrome slides away (transform). */
 export const READER_CHROME_HIDDEN_CLASS = 'reader-chrome-hidden'
 
 /**
- * Collapse the 4rem app-header gap while chrome is tucked away.
- * Toggled in lockstep with reader-chrome-hidden (expanded ⇔ chrome hidden).
+ * Layout side of the same state: on lg+ the reader takes the app header's 4rem.
+ * Always toggled together with reader-chrome-hidden; kept apart so the CSS reads
+ * as "what moves" vs "what reflows".
  */
 export const READER_LAYOUT_EXPANDED_CLASS = 'reader-layout-expanded'
 
@@ -18,13 +19,9 @@ export const READER_LAYOUT_EXPANDED_CLASS = 'reader-layout-expanded'
 export const HIDE_ON_SCROLL_A11Y_SELECTOR =
   '.hide-on-scroll-app-header, .hide-on-scroll-chapter-header, .hide-on-scroll-bottom-nav'
 
-/** Checkbox of the "Mais" bottom sheet (LayoutMoreSheet): the chrome stays visible while it is open. */
-export const MORE_MENU_TOGGLE_ID = 'more_menu_modal'
-
 const areHeadersVisible = ref(true)
-const isLayoutExpanded = ref(false)
 
-/** User preference: hide chrome while scrolling (chapter more-menu toggle). */
+/** User preference: hide chrome while scrolling (toggle in the reader's ⋯ menu, MoreMenuDropdown). */
 let enabledCookie: CookieRef<boolean> | null = null
 
 let boundElement: HTMLElement | null = null
@@ -35,11 +32,10 @@ let ignoreScrollEvents = false
 let ignoreScrollTimeout: ReturnType<typeof setTimeout> | null = null
 let resizeObserver: ResizeObserver | null = null
 let settleFrame: number | null = null
-let moreMenuToggle: HTMLInputElement | null = null
 
 const { isFullscreen } = useFullscreen()
 
-/** Must run in Nuxt setup (useCookie). Shared across chapter bind + more-menu. */
+/** Must run in Nuxt setup (useCookie). Shared by the reader and its ⋯ menu. */
 function ensureEnabledCookie() {
   if (!enabledCookie) {
     enabledCookie = useCookie<boolean>('bible-hide-on-scroll', {
@@ -74,23 +70,12 @@ function syncDomClasses() {
   const chromeHidden = !areHeadersVisible.value
 
   document.documentElement.classList.toggle(READER_CHROME_HIDDEN_CLASS, chromeHidden)
-  document.documentElement.classList.toggle(READER_LAYOUT_EXPANDED_CLASS, isLayoutExpanded.value)
+  document.documentElement.classList.toggle(READER_LAYOUT_EXPANDED_CLASS, chromeHidden)
   syncChromeA11y(chromeHidden)
 }
 
-/**
- * Chrome hidden → expand reader (gain the 4rem).
- * Chrome visible → restore header offset immediately (scroll = text only).
- * At the bottom we then re-pin scrollTop to the new maxScroll to avoid flicker.
- */
+/** Always re-syncs the DOM: chrome mounted since the last toggle needs its a11y state too. */
 function setHeadersVisible(visible: boolean) {
-  isLayoutExpanded.value = !visible
-
-  if (areHeadersVisible.value === visible) {
-    syncDomClasses()
-    return
-  }
-
   areHeadersVisible.value = visible
   syncDomClasses()
 }
@@ -151,7 +136,7 @@ function snapToBottom(el: HTMLElement) {
 
 /**
  * After chrome / compact-footer layout changes, keep the user glued to the
- * bottom until sizes settle (transforms, grid rows, header offset).
+ * bottom until sizes settle (transforms, header offset).
  */
 function pinScrollToBottomAfterLayout() {
   if (!boundElement || !pinnedAtBottom) return
@@ -196,13 +181,6 @@ function pinScrollToBottomAfterLayout() {
   })
 }
 
-function isMoreMenuOpen() {
-  if (!import.meta.client) return false
-
-  const toggle = document.getElementById(MORE_MENU_TOGGLE_ID)
-  return toggle instanceof HTMLInputElement && toggle.checked
-}
-
 const CHROME_POPOVER_SELECTOR = HIDE_ON_SCROLL_A11Y_SELECTOR
   .split(',')
   .map(selector => `${selector.trim()} [popover]`)
@@ -229,26 +207,7 @@ function isChromePopoverOpen() {
 function isHideOnScrollBlocked() {
   const isEnabled = Boolean(enabledCookie?.value)
 
-  return isFullscreen.value || isMoreMenuOpen() || !isEnabled
-}
-
-function onMoreMenuChange() {
-  if (isMoreMenuOpen()) setHeadersVisible(true)
-}
-
-function bindMoreMenuToggle() {
-  if (!import.meta.client || moreMenuToggle) return
-
-  const toggle = document.getElementById(MORE_MENU_TOGGLE_ID)
-  if (!(toggle instanceof HTMLInputElement)) return
-
-  moreMenuToggle = toggle
-  moreMenuToggle.addEventListener('change', onMoreMenuChange)
-}
-
-function unbindMoreMenuToggle() {
-  moreMenuToggle?.removeEventListener('change', onMoreMenuChange)
-  moreMenuToggle = null
+  return isFullscreen.value || !isEnabled
 }
 
 function onContainerScroll() {
@@ -313,7 +272,6 @@ function bindScrollContainer(element: HTMLElement | null) {
   if (!element) return
 
   element.addEventListener('scroll', onContainerScroll, { passive: true })
-  bindMoreMenuToggle()
   onContainerScroll()
 }
 
@@ -327,9 +285,7 @@ function unbindScrollContainer() {
   cancelLayoutSettle()
   clearIgnoreScrollTimeout()
   stopResizePin()
-  unbindMoreMenuToggle()
   areHeadersVisible.value = true
-  isLayoutExpanded.value = false
 
   if (import.meta.client) {
     document.documentElement.classList.remove(READER_CHROME_HIDDEN_CLASS)
@@ -343,14 +299,13 @@ function resetHideOnScroll() {
   lastScrollTimeMs = performance.now()
   pinnedAtBottom = false
   areHeadersVisible.value = true
-  isLayoutExpanded.value = false
   syncDomClasses()
 }
 
 /**
  * Shared reader chrome visibility + user preference to enable/disable it.
  * Bind the chapter overflow container from BibleChapter; call without a
- * container from the more-menu to read/write `enabled`.
+ * container (the reader's ⋯ menu) to read/write `enabled`.
  */
 export const useHideOnScroll = (
   containerRef?: MaybeRefOrGetter<HTMLElement | null>,
