@@ -102,7 +102,7 @@ const REFERENCE_AFTER_VERSE = 2
             <p class="text-center font-display text-8xl font-extrabold leading-none tracking-tighter">1</p>
             <div class="mx-auto mt-4 mb-10 h-1.5 w-10 rounded-full bg-primary" />
 
-            <div class="mx-auto max-w-xl px-2 font-serif text-[18px]">
+            <div class="mx-auto max-w-xl px-12 font-serif text-[18px]">
               <template v-for="(text, index) in verses" :key="index">
                 <span
                   class="inline p-1 leading-[1.9]"
