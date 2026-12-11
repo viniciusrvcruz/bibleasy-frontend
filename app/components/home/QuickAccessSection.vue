@@ -47,7 +47,6 @@ const popularBooks = computed(() =>
       </BibleLastChapterLink>
     </div>
 
-    <!-- One group of tiles: same footprint for every book -->
     <div class="grid grid-cols-2 gap-2 rounded-sheet bg-base-100 p-2 sm:grid-cols-3 lg:grid-cols-4">
       <RouterLink
         v-for="book in popularBooks"

@@ -5,14 +5,9 @@ import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
-/** Visual hide: the chrome slides away (transform). */
 export const READER_CHROME_HIDDEN_CLASS = 'reader-chrome-hidden'
 
-/**
- * Layout side of the same state: on lg+ the reader takes the app header's 4rem.
- * Always toggled together with reader-chrome-hidden; kept apart so the CSS reads
- * as "what moves" vs "what reflows".
- */
+/** Always toggled with READER_CHROME_HIDDEN_CLASS; kept apart so the CSS reads as "what moves" vs "what reflows". */
 export const READER_LAYOUT_EXPANDED_CLASS = 'reader-layout-expanded'
 
 /** Headers that slide away with hide-on-scroll and must leave the a11y tree when hidden. */
@@ -21,7 +16,6 @@ export const HIDE_ON_SCROLL_A11Y_SELECTOR =
 
 const areHeadersVisible = ref(true)
 
-/** User preference: hide chrome while scrolling (toggle in the reader's ⋯ menu, MoreMenuDropdown). */
 let enabledCookie: CookieRef<boolean> | null = null
 
 let boundElement: HTMLElement | null = null
@@ -35,7 +29,7 @@ let settleFrame: number | null = null
 
 const { isFullscreen } = useFullscreen()
 
-/** Must run in Nuxt setup (useCookie). Shared by the reader and its ⋯ menu. */
+/** Must run in Nuxt setup (useCookie). */
 function ensureEnabledCookie() {
   if (!enabledCookie) {
     enabledCookie = useCookie<boolean>('bible-hide-on-scroll', {
@@ -95,11 +89,8 @@ function cancelLayoutSettle() {
 }
 
 /**
- * Safety net for layout echoes: if toggling the chrome ever changes the height
- * above the text, scroll anchoring answers with a scroll event of its own.
- * Read as the user's scroll, it flips the chrome back and the reader shakes —
- * so skip scroll events until the layout settles, then take the settled
- * position as the new baseline. (The chrome CSS itself keeps that height fixed.)
+ * Safety net: if toggling the chrome changes the height above the text, scroll anchoring
+ * fires a scroll that would read as the user's and flip the chrome back in a loop.
  */
 function ignoreScrollUntilLayoutSettles() {
   if (!boundElement) return

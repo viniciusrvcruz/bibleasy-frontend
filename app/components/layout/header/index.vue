@@ -11,7 +11,7 @@ const { lastChapterUrl, isHomeActive, isBibleActive } = useMainNavigation()
 </script>
 
 <template>
-  <!-- lg+ only: below lg the menu is the bottom bar (LayoutBottomNav) -->
+  <!-- Below lg the menu is LayoutBottomNav -->
   <div class="hidden sticky top-0 z-20 hide-on-scroll-app-header transition-transform duration-300 ease-out motion-reduce:transition-none lg:block">
     <div class="h-header w-full flex items-center gap-3 bg-ground px-6">
       <RouterLink
