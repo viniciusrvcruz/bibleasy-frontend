@@ -95,4 +95,14 @@ h2 + .inline > .verse-content, /* 2. previous element is a h2 */
 {
   padding-inline-start: .5rem;
 }
+
+/*
+ * Literata's content area is taller than other faces' (1.5em), and an inline background
+ * covers the content area, not the line box: with the full p-1 a highlight bled ~1px into
+ * the next line at the default line height. Half the vertical padding keeps the old gap.
+ * (Scoped CSS only tags the last compound, so the ancestor .font-serif can live outside.)
+ */
+.font-serif .verse-content {
+  padding-block: 0.125rem;
+}
 </style>
