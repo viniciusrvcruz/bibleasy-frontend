@@ -2,7 +2,7 @@
 
 @import "@fontsource-variable/figtree";
 @import "@fontsource-variable/literata";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/schibsted-grotesk";
 
 @plugin "daisyui" {
   themes: all;
@@ -11,7 +11,7 @@
 @theme {
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Literata Variable", ui-serif, Georgia, serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", "Figtree Variable", ui-sans-serif, sans-serif;
   --font-arial: "Arial", sans-serif;
   --font-courier: 'Courier New', Courier, monospace;
 
