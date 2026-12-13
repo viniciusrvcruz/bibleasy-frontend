@@ -72,7 +72,7 @@ Fontes self-hosted (`@fontsource-variable/*`), importadas no topo do `main.css`:
 | Utility | Fonte | Uso |
 |---------|-------|-----|
 | `font-sans` | Figtree | interface (padrão do body) |
-| `font-display` | Bricolage Grotesque | títulos, números, marca; `h1` e `h2` já usam (em `@layer base`, então uma utility no heading ainda vence) |
+| `font-display` | Schibsted Grotesk | títulos, números, marca; `h1` e `h2` já usam (em `@layer base`, então uma utility no heading ainda vence) |
 | `font-serif` | Literata | texto bíblico — padrão do leitor (`bible-font-family`) |
 
 ### Cor
