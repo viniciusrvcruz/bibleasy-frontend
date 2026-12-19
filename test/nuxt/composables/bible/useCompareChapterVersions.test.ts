@@ -4,11 +4,16 @@ import { ref } from 'vue'
 import { useCompareChapterVersions } from '~/composables/bible/useCompareChapterVersions'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import type { BookAbbreviationType } from '~/utils/bible/book'
+import { trackChapterView } from '~/utils/bible/chapterViewTracking'
 
 const show = vi.fn<(book: BookAbbreviationType, chapter: number, versionId: number) => Promise<Chapter>>()
 
 vi.mock('~/composables/services/useChapterService', () => ({
   useChapterService: vi.fn(() => ({ show, useShow: vi.fn() })),
+}))
+
+vi.mock('~/utils/bible/chapterViewTracking', () => ({
+  trackChapterView: vi.fn(),
 }))
 
 function createChapter(versionId: number): Chapter {
@@ -140,6 +145,45 @@ describe('useCompareChapterVersions', () => {
       loadVersion(7)
 
       expect(show).toHaveBeenCalledExactlyOnceWith('gen', 1, 7)
+    })
+  })
+
+  describe('view tracking', () => {
+    it('reports the view of each loaded version with its tracking', async () => {
+      show.mockImplementation(async (_book, _chapter, versionId) => ({
+        ...createChapter(versionId),
+        tracking: { provider: 'fums', token: `token-${versionId}` },
+      }))
+      const { loadVersion } = useCompareChapterVersions('jhn', 3)
+
+      loadVersion(7)
+      loadVersion(8)
+      await flushPromises()
+
+      expect(trackChapterView).toHaveBeenCalledTimes(2)
+      expect(trackChapterView).toHaveBeenCalledWith({ provider: 'fums', token: 'token-7' })
+      expect(trackChapterView).toHaveBeenCalledWith({ provider: 'fums', token: 'token-8' })
+    })
+
+    it('does not report a version that failed to load', async () => {
+      show.mockRejectedValue(new Error('network'))
+      const { loadVersion } = useCompareChapterVersions('jhn', 3)
+
+      loadVersion(7)
+      await flushPromises()
+
+      expect(trackChapterView).not.toHaveBeenCalled()
+    })
+
+    it('does not report again a version already loaded', async () => {
+      const { loadVersion } = useCompareChapterVersions('jhn', 3)
+
+      loadVersion(7)
+      await flushPromises()
+      loadVersion(7)
+      await flushPromises()
+
+      expect(trackChapterView).toHaveBeenCalledOnce()
     })
   })
 
