@@ -176,7 +176,7 @@ const handleColorClick = (color: string) => {
         <h3 class="text-sm font-bold text-base-content/70 mb-3">
           Marcação
         </h3>
-        <div class="flex gap-2.5 overflow-x-auto overflow-y-hidden p-0.5 lg:flex-wrap lg:overflow-visible">
+        <div class="flex gap-2.5 overflow-x-auto overflow-y-hidden p-0.5 max-lg:pb-2 lg:flex-wrap lg:overflow-visible">
           <button
             v-for="color in allColors"
             :key="color"
