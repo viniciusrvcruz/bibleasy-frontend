@@ -137,8 +137,9 @@ const handleColorClick = (color: string) => {
       ref="actionModalRef"
       @close="handleModalClose"
     >
+      <!-- On lg+ the view renders in the panel below; mounting it here too would run it twice. -->
       <component
-        v-if="activeView"
+        v-if="activeView && !showActionInPanel"
         :is="activeView"
         in-modal
         class="flex flex-col flex-1 min-h-0 h-full overflow-hidden"
