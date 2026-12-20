@@ -2,6 +2,7 @@
 import { useChapterService } from '~/composables/services/useChapterService'
 import { useBookService } from '~/composables/services/useBookService'
 import { useBibleReference } from '~/composables/bible/useBibleReference'
+import { useChapterViewTracking } from '~/composables/bible/useChapterViewTracking'
 import { useDocumentFullscreenSync, useFullscreen } from '~/composables/bible/useBibleFullscreen'
 import { isBibleRoutePath } from '~/utils/bible/chapterUrl'
 
@@ -45,6 +46,8 @@ const { data: chapterData } = await chapterService.useShow(book, chapter, versio
 if (chapterData.value) {
   lastChapterStore.setLastChapter(book, chapter, version.abbreviation)
 }
+
+useChapterViewTracking(() => chapterData.value?.tracking)
 
 isLoading.value = false
 

@@ -121,9 +121,28 @@ Esconde o header global, o header do capítulo e a nav inferior quando o leitor 
 
 Novo estado do capítulo que filhos distantes precisem: siga o mesmo par provide/use com `InjectionKey` tipada. O `use…` lança erro fora do provider, então em testes o host chama o `provide…`.
 
+### Rastreamento de leitura (FUMS)
+
+Algumas fontes de texto exigem, por licença, que cada exibição seja reportada. Hoje é o caso da Api.Bible (NVI e outras versões que não vêm do nosso banco), cujos termos exigem o **FUMS** (Fair Use Management System) em todo webapp. O backend devolve no capítulo:
+
+```json
+"tracking": { "provider": "fums", "token": "..." }
+```
+
+ou `"tracking": null` quando a fonte não exige nada.
+
+- `useChapterViewTracking` (chamado na page) reporta a leitura **no navegador**, no `onMounted`, e de novo se o token mudar. No SSR não reporta nada.
+- `useCompareChapterVersions` reporta cada versão carregada na comparação, porque o texto aparece assim que carrega.
+- `trackChapterView` (`app/utils/bible/chapterViewTracking.ts`) mapeia o `provider` para um rastreador; provider desconhecido é ignorado, sem quebrar a leitura.
+- `fumsTracker.ts` só carrega `https://pkg.api.bible/fumsV3.min.js` na primeira leitura que precisa dele, então versões do nosso banco nunca carregam o script de terceiro. Até o script carregar, o stub oficial enfileira as chamadas em `window.fumsData`. O script gera e guarda sozinho os ids anônimos de dispositivo e sessão.
+- Não enviamos o id do usuário (`userId` é opcional no FUMS).
+- O token vem do cache do backend e se repete entre leitores; cada leitura é distinguida pelos ids de dispositivo e sessão.
+
+Nova fonte com exigência parecida: um rastreador novo no `Map` de `chapterViewTracking.ts`, com o nome de provider que o backend devolver.
+
 ## Tipos
 
-`app/types/chapter/Chapter.schema.ts` — `verses[]` com `titles`, `references` → [verses-and-placeholders.md](./verses-and-placeholders.md).
+`app/types/chapter/Chapter.schema.ts` — `verses[]` com `titles`, `references` → [verses-and-placeholders.md](./verses-and-placeholders.md); `tracking` → [rastreamento de leitura](#rastreamento-de-leitura-fums).
 
 ## Fluxo de dados
 

@@ -2,6 +2,7 @@ import type { BookAbbreviationType } from '~/utils/bible/book'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import { useChapterService } from '~/composables/services/useChapterService'
 import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { trackChapterView } from '~/utils/bible/chapterViewTracking'
 
 export type VersionChapterState =
   | { status: 'loading' }
@@ -32,6 +33,8 @@ export function useCompareChapterVersions(
           status: 'loaded',
           chapter: chapterData
         })
+        // The comparison shows the loaded text right away, which counts as a view.
+        trackChapterView(chapterData.tracking)
       })
       .catch(() => {
         chaptersByVersionId.set(versionId, { status: 'error' })
