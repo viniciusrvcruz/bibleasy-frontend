@@ -18,8 +18,6 @@ const props = defineProps<{
 }>()
 
 const COPIED_FEEDBACK_MS = 2000
-// More dots than this wrap to a second line on phones; the counter alone tells the position then.
-const MAX_DOTS = 8
 
 const modalRef = useModalRef('modalRef')
 const contentRef = useTemplateRef<HTMLElement>('contentRef')
@@ -222,7 +220,7 @@ defineExpose({
   <SharedModal
     ref="modalRef"
     :title-id="titleId"
-    box-class="max-md:flex max-md:flex-col md:max-w-[45rem]"
+    box-class="max-sm:h-auto! max-md:flex max-md:flex-col md:max-w-[45rem]"
     @close="handleClose"
   >
     <div
@@ -440,8 +438,9 @@ defineExpose({
           </button>
         </div>
 
-        <div class="mt-0.5 flex items-center justify-between gap-3">
-          <div v-if="hasMany && total <= MAX_DOTS" class="flex">
+        <!-- Many dots take the whole line and shrink to fit it, so the attribution wraps below them. -->
+        <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
+          <div v-if="hasMany" class="flex min-w-0">
             <button
               v-for="(image, index) in images"
               :key="image.id"
@@ -459,7 +458,8 @@ defineExpose({
           </div>
           <p
             v-if="current.attribution"
-            class="ms-auto py-3 text-xs text-base-content/60"
+            class="ms-auto text-xs text-base-content/60"
+            :class="hasMany ? 'py-1' : 'py-3'"
           >
             {{ current.attribution }}
           </p>

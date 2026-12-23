@@ -414,15 +414,15 @@ describe('VerseImageModal', () => {
       expect(wrapper.find('button[aria-label="Ir para a imagem 2 de 3"]').attributes('aria-current')).toBe('true')
     })
 
-    it.each([
-      [8, 8],
-      [9, 0],
-    ])('with %i images shows %i dots, so they stay on one line', async (count, dots) => {
-      const many = Array.from({ length: count }, (_, position) => makeImage(`many-${position}`))
-      const wrapper = await openModal({ images: many })
+    it('still shows a dot per image when there are as many as the API returns', async () => {
+      const many = Array.from({ length: 20 }, (_, position) => makeImage(`many-${position}`))
+      const wrapper = await openModal({ images: many, initialIndex: 11 })
 
-      expect(wrapper.findAll('button[aria-label^="Ir para a imagem"]')).toHaveLength(dots)
-      expect(wrapper.text()).toContain(`1 / ${count}`)
+      const dots = wrapper.findAll('button[aria-label^="Ir para a imagem"]')
+      const selected = dots.filter((dot) => dot.attributes('aria-current') === 'true')
+
+      expect(dots).toHaveLength(20)
+      expect(selected.map((dot) => dot.attributes('aria-label'))).toEqual(['Ir para a imagem 12 de 20'])
     })
 
     it('follows the slide the person swipes to', async () => {
