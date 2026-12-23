@@ -2,8 +2,10 @@
 import { useMediaQuery } from '@vueuse/core'
 import { isValidHexColor } from '~/utils/color'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
+import { useBottomSheetExpansion } from '~/composables/bible/useBottomSheetExpansion'
 import type { SelectedVerseAction } from '~/types/bible/selectedVerseAction.type'
 import SelectedVersesCompareVersions from '~/components/bible/SelectedVersesCompareVersions.vue'
+import VerseImageGrid from '~/components/bible/verse_images/VerseImageGrid.vue'
 
 const props = defineProps<{
   referenceLabel: string
@@ -20,20 +22,35 @@ const emit = defineEmits<{
 const copySuccess = ref(false)
 const activeView = shallowRef<Component | null>(null)
 const actionModalRef = useTemplateRef('actionModalRef')
+const panelRef = useTemplateRef<HTMLElement>('panelRef')
 const { isFullscreen } = useFullscreen()
 const isLargeScreen = useMediaQuery('(min-width: 1024px)')
 const preserveActiveViewOnModalCloseDueToResize = ref(false)
+
+const {
+  isExpanded,
+  dragHeight,
+  toggle: toggleExpanded,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+} = useBottomSheetExpansion(panelRef)
 
 const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScreen.value))
 const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.value)
 
 const panelClasses = computed(() => [
-  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
-  showActionInPanel.value
-    ? 'overflow-hidden'
-    : 'overflow-y-auto overflow-x-hidden max-h-[50dvh] lg:max-h-none',
-  isFullscreen.value && 'lg:top-0',
+  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 max-lg:pt-0 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-lg:transition-[max-height] max-lg:duration-300 motion-reduce:transition-none lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
+  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden',
+  isExpanded.value ? 'max-h-[calc(100dvh-4rem)] h-[calc(100dvh-4rem)] lg:h-auto' : 'max-h-[50dvh]',
+  isFullscreen.value ? 'lg:top-0 lg:max-h-dvh' : 'lg:max-h-full',
 ])
+
+const dragStyle = computed(() =>
+  dragHeight.value === null
+    ? undefined
+    : { height: `${dragHeight.value}px`, maxHeight: 'none', transition: 'none' }
+)
 
 const handleCopy = async () => {
   copySuccess.value = false
@@ -132,7 +149,29 @@ const handleColorClick = (color: string) => {
 </script>
 
 <template>
-  <div :class="panelClasses">
+  <div ref="panelRef" :class="panelClasses" :style="dragStyle">
+    <button
+      type="button"
+      class="sticky top-0 z-10 -mx-5 mb-1 flex h-11 shrink-0 cursor-grab touch-none items-center justify-center bg-base-100 active:cursor-grabbing lg:hidden"
+      :aria-label="isExpanded ? 'Recolher painel' : 'Expandir painel'"
+      :aria-expanded="isExpanded"
+      data-testid="panel-handle"
+      @click="toggleExpanded"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
+    >
+      <span class="grid h-7 w-14 place-items-center rounded-full bg-base-200 text-base-content/70">
+        <Icon
+          icon="chevron_up"
+          :size="20"
+          class="transition-transform duration-300 motion-reduce:transition-none"
+          :class="{ 'rotate-180': isExpanded }"
+        />
+      </span>
+    </button>
+
     <BibleSelectedVersesActionModal
       ref="actionModalRef"
       @close="handleModalClose"
@@ -221,6 +260,11 @@ const handleColorClick = (color: string) => {
           @open-view="handleOpenView"
         />
       </div>
+
+      <VerseImageGrid
+        :reference="referenceLabel"
+        class="stagger-item stagger-4 mt-5"
+      />
     </template>
   </div>
 </template>
@@ -234,6 +278,7 @@ const handleColorClick = (color: string) => {
 .selected-verses-panel.selected-verses-enter-active .stagger-1 { animation-delay: 0.05s; }
 .selected-verses-panel.selected-verses-enter-active .stagger-2 { animation-delay: 0.12s; }
 .selected-verses-panel.selected-verses-enter-active .stagger-3 { animation-delay: 0.19s; }
+.selected-verses-panel.selected-verses-enter-active .stagger-4 { animation-delay: 0.26s; }
 
 @keyframes selected-verses-fade-in {
   from {

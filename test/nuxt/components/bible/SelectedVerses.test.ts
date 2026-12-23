@@ -24,6 +24,17 @@ vi.mock('~/components/bible/SelectedVersesCompareVersions.vue', async () => {
   }
 })
 
+// The image grid reads the selection context and fetches images; it has its own tests.
+vi.mock('~/components/bible/verse_images/VerseImageGrid.vue', async () => {
+  const { defineComponent, h } = await import('vue')
+  return {
+    default: defineComponent({
+      name: 'VerseImageGridStub',
+      setup: () => () => h('div', { 'data-testid': 'verse-image-grid' }),
+    }),
+  }
+})
+
 mockComponent('Icon', {
   props: ['icon'],
   template: '<span />',
@@ -76,5 +87,60 @@ describe('SelectedVerses', () => {
     expect(wrapper.findAll('[data-testid="compare-versions"]')).toHaveLength(1)
     expect(wrapper.find('dialog [data-testid="compare-versions"]').exists()).toBe(true)
     wrapper.unmount()
+  })
+
+  it('shows the image grid below the action buttons', async () => {
+    const wrapper = await mountSuspended(SelectedVerses, {
+      props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
+    })
+
+    expect(wrapper.find('[data-testid="verse-image-grid"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  describe('expand handle (bottom sheet below lg)', () => {
+    it('expands the panel to the modal height and collapses it again', async () => {
+      const wrapper = await mountSuspended(SelectedVerses, {
+        props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
+      })
+      const handle = wrapper.find('[data-testid="panel-handle"]')
+      const panel = wrapper.find('.selected-verses-panel')
+
+      expect(handle.attributes('aria-expanded')).toBe('false')
+      expect(handle.attributes('aria-label')).toBe('Expandir painel')
+      expect(panel.classes()).toContain('max-h-[50dvh]')
+
+      await handle.trigger('click')
+
+      expect(handle.attributes('aria-expanded')).toBe('true')
+      expect(handle.attributes('aria-label')).toBe('Recolher painel')
+      expect(panel.classes()).toContain('h-[calc(100dvh-4rem)]')
+      expect(panel.classes()).not.toContain('max-h-[50dvh]')
+
+      await handle.trigger('click')
+
+      expect(handle.attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    })
+
+    it('sizes the panel to the finger while dragging the handle', async () => {
+      vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800)
+      const wrapper = await mountSuspended(SelectedVerses, {
+        props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
+      })
+      const panel = wrapper.find('.selected-verses-panel')
+      vi.spyOn(panel.element, 'getBoundingClientRect').mockReturnValue({ height: 400 } as DOMRect)
+      const handle = wrapper.find('[data-testid="panel-handle"]')
+
+      await handle.trigger('pointerdown', { clientY: 500, pointerId: 1 })
+      await handle.trigger('pointermove', { clientY: 400, pointerId: 1 })
+
+      expect((panel.element as HTMLElement).style.height).toBe('500px')
+
+      await handle.trigger('pointerup', { clientY: 400, pointerId: 1 })
+
+      expect((panel.element as HTMLElement).style.height).toBe('')
+      wrapper.unmount()
+    })
   })
 })

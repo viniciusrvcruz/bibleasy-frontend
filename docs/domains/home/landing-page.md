@@ -32,7 +32,16 @@ Pasta: `app/components/home/`.
 | `app/data/verseOfTheDay.ts` | Lista estática `verses` com `day` (1–366) |
 | `app/composables/bible/useVerseOfTheDay.ts` | `getTodayVerse()`, `parsePassageId()` |
 
-Lógica Bible reutilizada na home — dados estáticos, **sem** chamada API no mount da landing.
+Lógica Bible reutilizada na home — o versículo vem de dados estáticos.
+
+### Imagens do versículo do dia
+
+Quando a passagem do dia tem arte no idioma da versão atual, o card ganha imagens: pilha à direita no `md+` (`VerseImageStack`, em leque no `lg+` com mouse) e 3 miniaturas abaixo da referência no `< md`. As duas abrem o `VerseImageModal`. Sem imagens, o card fica como antes.
+
+- A busca (`useVerseImages`) é só no cliente, depois do mount: nada da Images API vai para o HTML do SSR.
+- Enquanto carregam, um skeleton ocupa o lugar delas, e no `md+` o card tem altura mínima fixa: o layout não pula quando as imagens chegam. Sem imagens, a coluna some.
+
+Detalhes, regras da YouVersion e layout: [Verse images](../bible/verse-images.md).
 
 `parsePassageId` usa `getBookAbbreviation` de `utils/bible/book.ts` — links gerados apontam para rotas Bible.
 
@@ -42,6 +51,7 @@ Lógica Bible reutilizada na home — dados estáticos, **sem** chamada API no m
 |-----|-----------|
 | Link “continuar lendo” / Bíblia no schema | `useNavigateToBible().lastChapterUrl` |
 | Versículo do dia | Composable em `composables/bible/` |
+| Imagens do versículo do dia | `useVerseImages` + `components/bible/verse_images/` |
 
 A home **não** carrega catálogo por conta própria — depende do bootstrap global ([Bible overview](../bible/overview.md)).
 
@@ -65,7 +75,7 @@ A page fica sobre o fundo da marca (`bg-ground`) e as seções usam as superfíc
 1. Novo SFC em `components/home/<Nome>Section.vue`.
 2. Importar na page (auto-import Nuxt).
 3. Strings pt-BR; comentários inglês.
-4. Se a seção precisar de API Bible, preferir composable existente ou link para `/bible` — evitar fetch pesado na `/`.
+4. Se a seção precisar de API Bible, preferir composable existente ou link para `/bible` — evitar fetch pesado na `/`. Dado que não pode ir para o HTML (como as imagens de versículos), buscar só no cliente.
 
 ## Fora deste domínio
 

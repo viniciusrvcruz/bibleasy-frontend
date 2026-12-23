@@ -166,6 +166,7 @@ export default defineNuxtConfig({
       },
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'preconnect', href: 'https://cdn.youversion.com' },
       ],
       meta: [
         { property: 'og:image', content: 'https://bibleasy.com/logo.png' },

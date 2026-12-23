@@ -16,6 +16,7 @@ flowchart TB
     S2[useBookService]
     S3[useChapterService]
     S4[useSupportService]
+    S5[useVerseImageService]
   end
 
   subgraph http [Core HTTP]
@@ -69,6 +70,7 @@ Use para mutações, lazy load ou pós-interação (ex.: troca de versão, submi
 | `useBookService` | Bible (catálogo) | `GET versions/{id}/books` |
 | `useChapterService` | Bible (leitor) | `GET .../chapters/{n}` |
 | `useVerseHighlightService` | Bible (client) | localStorage — sem API |
+| `useVerseImageService` | Bible (imagens de versículos) | `GET verse-images` — só no cliente ([Verse images](../domains/bible/verse-images.md)) |
 | `useSupportService` | Help | `POST support` (FormData) |
 
 Detalhes dos endpoints bíblicos: [Catalog and metadata](../domains/bible/catalog-and-metadata.md).
