@@ -155,11 +155,11 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 **Painel de seleção** (`BibleSelectedVerses` + `VerseImageGrid`):
 
 - Título "Imagens" com a contagem **abaixo dos botões de ação**, e grade de 3 colunas.
-- Sem estado de carregamento: o bloco só aparece quando há imagens. Um skeleton que depois some empurrava o painel à toa, já que muita passagem não tem arte.
-- `< lg` (bottom sheet de `max-h-[50dvh]`):
-  - **Alça no topo do painel:** botão `sticky` com a seta ↑, que também é a área de arrastar. Tem `aria-expanded` e rótulo "Expandir painel" / "Recolher painel".
+- O bloco fica sempre visível, sem skeleton. Sem arte, mostra "Nenhuma imagem para esta seleção."; antes da primeira resposta, só o título, porque ainda não se sabe se há imagens.
+- `< lg` (bottom sheet de `h-[min(23rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `23rem` deixa o título "Imagens" e o começo da grade à vista.
+  - **Alça no topo do painel:** botão com a seta ↑, que também é a área de arrastar. Fica fora da área que rola: como `sticky` dentro dela, o conteúdo vazava 1px acima da alça em telas de escala fracionada. Tem `aria-expanded` e rótulo "Expandir painel" / "Recolher painel".
   - **Tocar** expande o painel até `calc(100dvh - 4rem)`, a mesma altura do `Modal.vue` em tela pequena. Tocar de novo recolhe.
-  - **Arrastar** segue o dedo entre 50% e `100dvh - 64px` e, ao soltar, vai para o estado mais próximo (`nearestSheetState`), sem altura intermediária. O gesto fica só na alça, para não competir com a rolagem do conteúdo; o clique que encerra um arraste não conta como toque.
+  - **Arrastar** segue o dedo entre a altura recolhida e `100dvh - 64px` e, ao soltar, vai para o estado mais próximo (`nearestSheetState`), sem altura intermediária. O gesto fica só na alça, para não competir com a rolagem do conteúdo; o clique que encerra um arraste não conta como toque.
 - `lg+` (painel lateral): altura máxima igual à da coluna (`lg:max-h-full`, ou `lg:max-h-dvh` em tela cheia) com rolagem própria, para a grade não passar do fim da tela.
 
 ### Modal compartilhado (`VerseImageModal`)

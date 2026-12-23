@@ -3,8 +3,8 @@ import { clampSheetHeight, nearestSheetState } from '~/utils/bible/bottomSheet'
 
 const DRAG_THRESHOLD_PX = 6
 
-// Same heights as the panel's classes: 50dvh collapsed, calc(100dvh - 4rem) expanded like Modal.vue on phones.
-const collapsedHeight = () => window.innerHeight * 0.5
+// Same heights as the panel's classes: min(23rem, 50dvh) collapsed, calc(100dvh - 4rem) expanded like Modal.vue on phones.
+const collapsedHeight = () => Math.min(368, window.innerHeight * 0.5)
 const expandedHeight = () => window.innerHeight - 64
 
 export function useBottomSheetExpansion(panel: Readonly<ShallowRef<HTMLElement | null>>) {

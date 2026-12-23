@@ -3,12 +3,12 @@ import { defineComponent, h, shallowRef } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { useBottomSheetExpansion } from '~/composables/bible/useBottomSheetExpansion'
 
-// 800px viewport: 400px collapsed (50dvh), 736px expanded (100dvh - 4rem).
+// 800px viewport: 368px collapsed (23rem), 736px expanded (100dvh - 4rem).
 const VIEWPORT_HEIGHT = 800
 
 const mounted: Array<{ unmount: () => void }> = []
 
-async function mountExpansion(panelHeight = 400) {
+async function mountExpansion(panelHeight = 368) {
   const panel = document.createElement('div')
   vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ height: panelHeight } as DOMRect)
   const panelRef = shallowRef<HTMLElement | null>(panel)
@@ -81,13 +81,23 @@ describe('useBottomSheetExpansion', () => {
 
     sheet.onPointerDown(pointer('pointerdown', 500))
     sheet.onPointerMove(pointer('pointermove', 400))
-    expect(sheet.dragHeight.value).toBe(500)
+    expect(sheet.dragHeight.value).toBe(468)
 
     sheet.onPointerMove(pointer('pointermove', 0))
     expect(sheet.dragHeight.value).toBe(736)
 
     sheet.onPointerMove(pointer('pointermove', 700))
-    expect(sheet.dragHeight.value).toBe(400)
+    expect(sheet.dragHeight.value).toBe(368)
+  })
+
+  it('collapses to half the screen when the screen is short', async () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    const sheet = await mountExpansion(300)
+
+    sheet.onPointerDown(pointer('pointerdown', 300))
+    sheet.onPointerMove(pointer('pointermove', 500))
+
+    expect(sheet.dragHeight.value).toBe(300)
   })
 
   it('expands when released closer to the expanded height', async () => {

@@ -17,12 +17,17 @@ const passage = computed(() =>
   buildPassageId(bookAbbreviation.value, chapterNumber.value, selectedVerses.value)
 )
 
-const { images, hasImages } = useVerseImages(
+const { images, status, hasImages } = useVerseImages(
   passage,
   () => versionStore.currentVersion?.language
 )
 
 const selectedIndex = ref(0)
+const hasLoaded = ref(false)
+
+watch(status, (current) => {
+  if (current === 'success') hasLoaded.value = true
+})
 
 const modalReference = computed(() =>
   [props.reference, versionStore.currentVersion?.abbreviation].filter(Boolean).join(' · ')
@@ -35,19 +40,16 @@ const openImage = (index: number) => {
 </script>
 
 <template>
-  <section
-    v-if="hasImages"
-    :aria-labelledby="titleId"
-  >
+  <section :aria-labelledby="titleId">
     <h3
       :id="titleId"
-      class="mb-3 flex items-center justify-between text-sm font-bold text-base-content/70"
+      class="mb-2 flex items-center justify-between text-sm font-bold text-base-content/70"
     >
       Imagens
-      <span class="font-semibold text-base-content/60">{{ images.length }}</span>
+      <span v-if="hasImages" class="font-semibold text-base-content/60">{{ images.length }}</span>
     </h3>
 
-    <div class="grid grid-cols-3 gap-2">
+    <div v-if="hasImages" class="grid grid-cols-3 gap-2">
       <button
         v-for="(image, index) in images"
         :key="image.id"
@@ -59,8 +61,12 @@ const openImage = (index: number) => {
         <img :src="image.urls.thumb" alt="" loading="lazy" class="size-full object-contain">
       </button>
     </div>
+    <p v-else-if="hasLoaded" class="text-sm text-base-content/60">
+      Nenhuma imagem para esta seleção.
+    </p>
 
     <VerseImageModal
+      v-if="hasImages"
       ref="modalRef"
       :images="images"
       :initial-index="selectedIndex"

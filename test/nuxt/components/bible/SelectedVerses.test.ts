@@ -24,7 +24,6 @@ vi.mock('~/components/bible/SelectedVersesCompareVersions.vue', async () => {
   }
 })
 
-// The image grid reads the selection context and fetches images; it has its own tests.
 vi.mock('~/components/bible/verse_images/VerseImageGrid.vue', async () => {
   const { defineComponent, h } = await import('vue')
   return {
@@ -108,18 +107,30 @@ describe('SelectedVerses', () => {
 
       expect(handle.attributes('aria-expanded')).toBe('false')
       expect(handle.attributes('aria-label')).toBe('Expandir painel')
-      expect(panel.classes()).toContain('max-h-[50dvh]')
+      expect(panel.classes()).toContain('h-[min(23rem,50dvh)]')
 
       await handle.trigger('click')
 
       expect(handle.attributes('aria-expanded')).toBe('true')
       expect(handle.attributes('aria-label')).toBe('Recolher painel')
       expect(panel.classes()).toContain('h-[calc(100dvh-4rem)]')
-      expect(panel.classes()).not.toContain('max-h-[50dvh]')
+      expect(panel.classes()).not.toContain('h-[min(23rem,50dvh)]')
 
       await handle.trigger('click')
 
       expect(handle.attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    })
+
+    it('keeps the handle out of the scrolling area, so nothing scrolls behind it', async () => {
+      const wrapper = await mountSuspended(SelectedVerses, {
+        props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
+      })
+      const content = wrapper.find('[data-testid="panel-content"]')
+
+      expect(content.classes()).toContain('overflow-y-auto')
+      expect(content.find('[data-testid="verse-image-grid"]').exists()).toBe(true)
+      expect(content.find('[data-testid="panel-handle"]').exists()).toBe(false)
       wrapper.unmount()
     })
 

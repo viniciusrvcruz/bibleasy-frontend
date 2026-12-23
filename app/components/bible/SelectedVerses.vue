@@ -40,16 +40,21 @@ const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScre
 const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.value)
 
 const panelClasses = computed(() => [
-  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] p-5 max-lg:pt-0 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-lg:transition-[max-height] max-lg:duration-300 motion-reduce:transition-none lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none lg:p-6',
-  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden',
-  isExpanded.value ? 'max-h-[calc(100dvh-4rem)] h-[calc(100dvh-4rem)] lg:h-auto' : 'max-h-[50dvh]',
+  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 overflow-hidden rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] max-lg:transition-[height] max-lg:duration-300 motion-reduce:transition-none lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none',
+  isExpanded.value ? 'h-[calc(100dvh-4rem)]' : 'h-[min(23rem,50dvh)]',
+  'lg:h-auto',
   isFullscreen.value ? 'lg:top-0 lg:max-h-dvh' : 'lg:max-h-full',
+])
+
+const contentClasses = computed(() => [
+  'flex min-h-0 flex-1 flex-col p-5 max-lg:pt-1 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:p-6',
+  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden',
 ])
 
 const dragStyle = computed(() =>
   dragHeight.value === null
     ? undefined
-    : { height: `${dragHeight.value}px`, maxHeight: 'none', transition: 'none' }
+    : { height: `${dragHeight.value}px`, transition: 'none' }
 )
 
 const handleCopy = async () => {
@@ -152,7 +157,7 @@ const handleColorClick = (color: string) => {
   <div ref="panelRef" :class="panelClasses" :style="dragStyle">
     <button
       type="button"
-      class="sticky top-0 z-10 -mx-5 mb-1 flex h-11 shrink-0 cursor-grab touch-none items-center justify-center bg-base-100 active:cursor-grabbing lg:hidden"
+      class="flex h-11 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing lg:hidden"
       :aria-label="isExpanded ? 'Recolher painel' : 'Expandir painel'"
       :aria-expanded="isExpanded"
       data-testid="panel-handle"
@@ -172,100 +177,102 @@ const handleColorClick = (color: string) => {
       </span>
     </button>
 
-    <BibleSelectedVersesActionModal
-      ref="actionModalRef"
-      @close="handleModalClose"
-    >
-      <!-- On lg+ the view renders in the panel below; mounting it here too would run it twice. -->
+    <div :class="contentClasses" data-testid="panel-content">
+      <BibleSelectedVersesActionModal
+        ref="actionModalRef"
+        @close="handleModalClose"
+      >
+        <!-- On lg+ the view renders in the panel below; mounting it here too would run it twice. -->
+        <component
+          v-if="activeView && !showActionInPanel"
+          :is="activeView"
+          in-modal
+          class="flex flex-col flex-1 min-h-0 h-full overflow-hidden"
+          @back="handleCloseView"
+        />
+      </BibleSelectedVersesActionModal>
+
       <component
-        v-if="activeView && !showActionInPanel"
+        v-if="showActionInPanel"
         :is="activeView"
-        in-modal
-        class="flex flex-col flex-1 min-h-0 h-full overflow-hidden"
+        :in-modal="false"
+        class="flex-1 min-h-0 flex flex-col overflow-hidden"
         @back="handleCloseView"
       />
-    </BibleSelectedVersesActionModal>
 
-    <component
-      v-if="showActionInPanel"
-      :is="activeView"
-      :in-modal="false"
-      class="flex-1 min-h-0 flex flex-col overflow-hidden"
-      @back="handleCloseView"
-    />
-
-    <template v-if="showSelectionContent">
-      <!-- Header -->
-      <div class="stagger-item stagger-1 flex justify-between items-center gap-3 mb-5 shrink-0">
-        <span class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word">
-          {{ referenceLabel }}
-        </span>
-        <button
-          type="button"
-          class="btn btn-square border-0 bg-base-200 hover:bg-base-300"
-          aria-label="Fechar seleção"
-          @click="emit('clear')"
-        >
-          <Icon icon="close" :size="20" />
-        </button>
-      </div>
-
-      <!-- Marking -->
-      <div class="stagger-item stagger-2 mb-3 rounded-group bg-base-200 p-4">
-        <h3 class="text-sm font-bold text-base-content/70 mb-3">
-          Marcação
-        </h3>
-        <div class="flex gap-2.5 overflow-x-auto overflow-y-hidden p-0.5 max-lg:pb-2 lg:flex-wrap lg:overflow-visible">
+      <template v-if="showSelectionContent">
+        <!-- Header -->
+        <div class="stagger-item stagger-1 flex justify-between items-center gap-3 mb-5 shrink-0">
+          <span class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word">
+            {{ referenceLabel }}
+          </span>
           <button
-            v-for="color in allColors"
-            :key="color"
             type="button"
-            class="relative size-11 shrink-0 rounded-control flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-105 active:scale-95"
-            :class="[
-              isColorActive(color)
-                ? 'border-base-content/40 ring-2 ring-base-content/20 ring-inset'
-                : 'border-transparent hover:border-base-content/30',
-            ]"
-            :style="{
-              backgroundColor: isValidHexColor(color) ? color : '#94a3b8',
-            }"
-            :aria-label="
-              isColorActive(color)
-                ? `Remover marcação ${color}`
-                : `Aplicar marcação ${color}`
-            "
-            @click="handleColorClick(color)"
+            class="btn btn-square border-0 bg-base-200 hover:bg-base-300"
+            aria-label="Fechar seleção"
+            @click="emit('clear')"
           >
-            <Transition name="marker-fade">
-              <span
-                v-if="isColorActive(color)"
-                class="absolute inset-0 flex items-center justify-center bg-black/25 transition-opacity duration-200"
-              >
-                <Icon
-                  icon="close"
-                  :size="16"
-                  class="text-white drop-shadow-sm"
-                />
-              </span>
-            </Transition>
+            <Icon icon="close" :size="20" />
           </button>
         </div>
-      </div>
 
-      <!-- Action buttons -->
-      <div class="stagger-item stagger-3 mb-2">
-        <BibleSelectedVersesActionButtons
-          :actions="actionButtons"
-          :copy-success="copySuccess"
-          @open-view="handleOpenView"
+        <!-- Marking -->
+        <div class="stagger-item stagger-2 mb-3 rounded-group bg-base-200 p-4">
+          <h3 class="text-sm font-bold text-base-content/70 mb-3">
+            Marcação
+          </h3>
+          <div class="flex gap-2.5 overflow-x-auto overflow-y-hidden p-0.5 max-lg:pb-2 lg:flex-wrap lg:overflow-visible">
+            <button
+              v-for="color in allColors"
+              :key="color"
+              type="button"
+              class="relative size-11 shrink-0 rounded-control flex items-center justify-center overflow-hidden cursor-pointer border-2 transition-all duration-200 ease-out hover:scale-105 active:scale-95"
+              :class="[
+                isColorActive(color)
+                  ? 'border-base-content/40 ring-2 ring-base-content/20 ring-inset'
+                  : 'border-transparent hover:border-base-content/30',
+              ]"
+              :style="{
+                backgroundColor: isValidHexColor(color) ? color : '#94a3b8',
+              }"
+              :aria-label="
+                isColorActive(color)
+                  ? `Remover marcação ${color}`
+                  : `Aplicar marcação ${color}`
+              "
+              @click="handleColorClick(color)"
+            >
+              <Transition name="marker-fade">
+                <span
+                  v-if="isColorActive(color)"
+                  class="absolute inset-0 flex items-center justify-center bg-black/25 transition-opacity duration-200"
+                >
+                  <Icon
+                    icon="close"
+                    :size="16"
+                    class="text-white drop-shadow-sm"
+                  />
+                </span>
+              </Transition>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="stagger-item stagger-3 mb-2">
+          <BibleSelectedVersesActionButtons
+            :actions="actionButtons"
+            :copy-success="copySuccess"
+            @open-view="handleOpenView"
+          />
+        </div>
+
+        <VerseImageGrid
+          :reference="referenceLabel"
+          class="stagger-item stagger-4 mt-1"
         />
-      </div>
-
-      <VerseImageGrid
-        :reference="referenceLabel"
-        class="stagger-item stagger-4 mt-5"
-      />
-    </template>
+      </template>
+    </div>
   </div>
 </template>
 

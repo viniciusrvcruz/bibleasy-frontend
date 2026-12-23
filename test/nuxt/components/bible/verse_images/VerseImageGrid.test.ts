@@ -87,15 +87,16 @@ describe('VerseImageGrid', () => {
     wrapper.unmount()
   })
 
-  it('shows nothing while the images load, so the panel does not jump', async () => {
+  it('keeps the title while the first images load, without saying there are none', async () => {
     const { wrapper } = await mountGrid([1])
 
-    expect(wrapper.find('section').exists()).toBe(false)
+    expect(wrapper.find('section').text()).toBe('Imagens')
 
     await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
     await flushPromises()
 
-    expect(wrapper.find('section').exists()).toBe(true)
+    expect(wrapper.findAll('button[aria-label^="Abrir imagem"]')).toHaveLength(3)
+    expect(wrapper.text()).not.toContain('Nenhuma imagem')
     wrapper.unmount()
   })
 
@@ -110,26 +111,25 @@ describe('VerseImageGrid', () => {
     wrapper.unmount()
   })
 
-  it('hides itself when the selection is cleared', async () => {
-    const { wrapper, selectedVerses } = await mountGrid([1, 2])
+  it('says so when the passage has no images, and keeps saying it while the next ones load', async () => {
+    index.mockResolvedValueOnce([])
+    const { wrapper, selectedVerses } = await mountGrid([1])
     await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
     await flushPromises()
 
-    selectedVerses.value = []
+    expect(wrapper.find('h3').text()).toBe('Imagens')
+    expect(wrapper.text()).toContain('Nenhuma imagem para esta seleção.')
+
+    selectedVerses.value = [1, 2]
     await flushPromises()
 
-    expect(wrapper.find('section').exists()).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('hides itself when the passage has no images', async () => {
-    index.mockResolvedValue([])
-    const { wrapper } = await mountGrid([1])
+    expect(wrapper.text()).toContain('Nenhuma imagem para esta seleção.')
 
     await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
     await flushPromises()
 
-    expect(wrapper.find('section').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Nenhuma imagem')
+    expect(wrapper.findAll('button[aria-label^="Abrir imagem"]')).toHaveLength(3)
     wrapper.unmount()
   })
 
