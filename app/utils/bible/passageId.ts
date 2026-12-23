@@ -1,9 +1,6 @@
 import type { BookAbbreviationType } from '~/utils/bible/book'
 
-/**
- * A passage id is a single verse or one range, so a selection with gaps becomes the range that covers it.
- * Null for an empty selection.
- */
+// A passage id is a single verse or one range, so a selection with gaps becomes the range that covers it.
 export function buildPassageId(
   book: BookAbbreviationType,
   chapter: number,

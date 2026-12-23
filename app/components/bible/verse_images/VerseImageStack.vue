@@ -12,7 +12,6 @@ const emit = defineEmits<{
 
 const MAX_CARDS = 3
 
-// The fan follows the device's hover capability, not the width: a touch tablet in landscape gets the pile.
 const canFan = useMediaQuery('(min-width: 1024px) and (hover: hover)')
 
 const total = computed(() => props.images.length)
@@ -99,7 +98,6 @@ const countLabel = computed(() => (total.value === 1 ? '1 imagem' : `${total.val
 .is-fanned:hover .card-2,
 .is-fanned:has(:focus-visible) .card-2 { transform: translateX(58%) rotate(10deg); }
 
-/* The card under the cursor only grows a little and keeps its place in the stack. */
 .verse-image-card.card-0:hover,
 .verse-image-card.card-0:focus-visible { transform: scale(1.03); }
 

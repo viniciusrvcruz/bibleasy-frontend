@@ -28,7 +28,6 @@ const { images, status: imagesStatus, hasImages } = useVerseImages(
   () => versionStore.currentVersion?.language
 )
 
-// Almost every verse of the day has art, so its place is held while it loads, from the SSR HTML on.
 const imagesLoading = computed(() =>
   imagesStatus.value !== 'success' && Boolean(versionStore.currentVersion?.language)
 )

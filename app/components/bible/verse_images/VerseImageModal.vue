@@ -82,7 +82,6 @@ const select = (index: number) => {
 
   currentIndex.value = next
   resetFeedback()
-  // A farther jump would slide past every image in between.
   scrollSlides(next, isNeighbour && reducedMotion.value !== 'reduce' ? 'smooth' : 'instant')
 }
 
@@ -181,7 +180,6 @@ watch([isOpen, current], ([open, image]) => {
   if (open && image) blobs.get(image.urls.full)
 })
 
-// The neighbours are the likely next stop, so their card is fetched ahead.
 watch([isOpen, currentIndex], ([open, index]) => {
   if (!open || !hasMany.value) return
 
@@ -379,7 +377,6 @@ defineExpose({
           </button>
         </div>
 
-        <!-- 4:5, but gives up height on short screens so the actions stay in view. -->
         <div class="relative mt-4 aspect-4/5 min-h-48 overflow-hidden rounded-group bg-base-200">
           <div
             ref="slidesRef"
@@ -438,7 +435,6 @@ defineExpose({
           </button>
         </div>
 
-        <!-- Many dots take the whole line and shrink to fit it, so the attribution wraps below them. -->
         <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
           <div v-if="hasMany" class="flex min-w-0">
             <button

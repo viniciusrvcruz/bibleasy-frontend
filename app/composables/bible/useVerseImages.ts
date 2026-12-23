@@ -59,8 +59,6 @@ export function useVerseImages(
       return
     }
 
-    // The current images stay until the next ones arrive, so the layout doesn't jump on every change.
-
     status.value = 'pending'
     timer = setTimeout(() => {
       timer = undefined

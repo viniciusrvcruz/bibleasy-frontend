@@ -16,10 +16,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 
-/**
- * Zoom of an image centered in its container. Points and offsets are measured from that center.
- * A mouse zooms with the wheel or a click and looks around by moving; touch pinches, double-taps and drags.
- */
+// Points and offsets are measured from the center of the container.
 export function useImageZoom(
   container: Readonly<ShallowRef<HTMLElement | null>>,
   image: Readonly<ShallowRef<HTMLElement | null>>

@@ -139,7 +139,6 @@ describe('VerseImageModal', () => {
     requested.length = 0
     await wrapper.find('button[aria-label="Próxima imagem"]').trigger('click')
 
-    // From the last image, the next one wraps around to the first.
     expect(requested).toEqual(expect.arrayContaining([images[1]!.urls.card, images[0]!.urls.card]))
   })
 
