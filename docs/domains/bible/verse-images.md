@@ -158,6 +158,7 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 - O bloco fica sempre visível, sem skeleton. Sem arte, mostra "Nenhuma imagem para esta seleção."; antes da primeira resposta, só o título, porque ainda não se sabe se há imagens.
 - `< lg` (bottom sheet de `h-[min(21rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `21rem` deixa o título "Imagens" e o começo da grade à vista.
   - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. O cabeçalho inteiro é a área de arrastar; o gesto não começa no conteúdo, para não competir com a rolagem. Como o cabeçalho não rola, a referência é cortada em 2 linhas (4 no `lg+`), para uma seleção longa não empurrar as ações para fora do painel.
+  - **Movimento por `translate`, não por altura:** enquanto o painel se move (arraste ou animação), ele fica na altura expandida, empurrado para baixo; assim o navegador não refaz layout nem pintura a cada quadro. Parado, volta à altura do estado, para o conteúdo rolar até o fim.
   - **Arrastar** segue o dedo. Ao soltar, `settleSheet` decide pela distância (um quarto do caminho) ou pela velocidade:
 
     | Altura atual | Gesto | Resultado |
