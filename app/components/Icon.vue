@@ -28,7 +28,6 @@ const ICON_MAP = {
   chevron_left: 'lucide:chevron-left',
   chevron_right: 'lucide:chevron-right',
   chevron_down: 'lucide:chevron-down',
-  chevron_up: 'lucide:chevron-up',
   globe: 'lucide:globe',
   search: 'lucide:search',
   close: 'lucide:x',

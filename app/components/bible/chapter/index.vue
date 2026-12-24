@@ -450,7 +450,14 @@ provideVerseFocusContext({
   }
 
   :deep(.selected-verses-leave-to) {
-    transform: translateY(1rem) scale(0.98);
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :deep(.selected-verses-enter-from),
+  :deep(.selected-verses-leave-to) {
+    transform: none;
   }
 }
 </style>

@@ -481,6 +481,57 @@ describe('VerseImageModal', () => {
       expect(selected.map((dot) => dot.attributes('aria-label'))).toEqual(['Ir para a imagem 12 de 20'])
     })
 
+    it('stops at every slide, so a fast swipe moves a single image', async () => {
+      const wrapper = await openModal()
+
+      const slides = wrapper.findAll('.snap-x > *')
+
+      expect(slides).toHaveLength(3)
+      expect(slides.every(slide => slide.classes().includes('snap-always'))).toBe(true)
+    })
+
+    describe('slides a swipe can stop at', () => {
+      async function pressSlide(index: number) {
+        const wrapper = await openModal({ images: ['a', 'b', 'c', 'd', 'e'].map(id => makeImage(id)) })
+        const slides = wrapper.find('.snap-x')
+        Object.defineProperty(slides.element, 'clientWidth', { configurable: true, value: 300 })
+        slides.element.scrollLeft = index * 300
+        await slides.trigger('pointerdown')
+
+        const reachable = () => wrapper.findAll('.snap-x > *')
+          .flatMap((slide, position) => (slide.element as HTMLElement).style.scrollSnapAlign === 'none' ? [] : [position])
+
+        return { wrapper, slides, reachable }
+      }
+
+      it.each([
+        [0, [0, 1]],
+        [2, [1, 2, 3]],
+      ])('are only the neighbours of slide %i', async (index, expected) => {
+        const { reachable } = await pressSlide(index)
+
+        expect(reachable()).toEqual(expected)
+      })
+
+      it('are all of them again before a jump to a farther image', async () => {
+        const { wrapper, slides, reachable } = await pressSlide(0)
+        let atScroll: number[] = []
+        slides.element.scrollTo = vi.fn(() => { atScroll = reachable() })
+
+        await wrapper.find('button[aria-label="Ir para a imagem 5 de 5"]').trigger('click')
+
+        expect(atScroll).toEqual([0, 1, 2, 3, 4])
+      })
+
+      it('are all of them again with the wheel', async () => {
+        const { slides, reachable } = await pressSlide(0)
+
+        await slides.trigger('wheel')
+
+        expect(reachable()).toEqual([0, 1, 2, 3, 4])
+      })
+    })
+
     it('follows the slide the person swipes to', async () => {
       const wrapper = await openModal()
       const slides = wrapper.find('.snap-x').element as HTMLElement

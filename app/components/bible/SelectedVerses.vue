@@ -29,32 +29,38 @@ const preserveActiveViewOnModalCloseDueToResize = ref(false)
 
 const {
   isExpanded,
+  isDragging,
   dragHeight,
   toggle: toggleExpanded,
   onPointerDown,
   onPointerMove,
   onPointerUp,
-} = useBottomSheetExpansion(panelRef)
+  onPointerCancel,
+  onClickCapture,
+} = useBottomSheetExpansion(panelRef, {
+  enabled: () => !isLargeScreen.value,
+  onDismiss: () => emit('clear'),
+})
 
 const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScreen.value))
 const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.value)
 
 const panelClasses = computed(() => [
   'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 overflow-hidden rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] max-lg:transition-[height] max-lg:duration-300 motion-reduce:transition-none lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none',
-  isExpanded.value ? 'h-[calc(100dvh-4rem)]' : 'h-[min(23rem,50dvh)]',
+  isExpanded.value ? 'h-[calc(100dvh-4rem)]' : 'h-[min(21rem,50dvh)]',
   'lg:h-auto',
   isFullscreen.value ? 'lg:top-0 lg:max-h-dvh' : 'lg:max-h-full',
 ])
 
 const contentClasses = computed(() => [
-  'flex min-h-0 flex-1 flex-col p-5 max-lg:pt-1 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:p-6',
-  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden',
+  'flex min-h-0 flex-1 flex-col p-5 pt-0 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:p-6',
+  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden lg:pt-0',
 ])
 
 const dragStyle = computed(() =>
   dragHeight.value === null
     ? undefined
-    : { height: `${dragHeight.value}px`, transition: 'none' }
+    : { height: `${dragHeight.value}px`, transition: isDragging.value ? 'none' : undefined }
 )
 
 const handleCopy = async () => {
@@ -155,27 +161,44 @@ const handleColorClick = (color: string) => {
 
 <template>
   <div ref="panelRef" :class="panelClasses" :style="dragStyle">
-    <button
-      type="button"
-      class="flex h-11 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing lg:hidden"
-      :aria-label="isExpanded ? 'Recolher painel' : 'Expandir painel'"
-      :aria-expanded="isExpanded"
-      data-testid="panel-handle"
-      @click="toggleExpanded"
+    <div
+      v-if="showSelectionContent"
+      class="shrink-0 px-5 pb-3 max-lg:cursor-grab max-lg:touch-none max-lg:select-none max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:active:cursor-grabbing lg:px-6 lg:pb-5 lg:pt-6"
+      data-testid="panel-header"
+      @click.capture="onClickCapture"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
+      @pointercancel="onPointerCancel"
     >
-      <span class="grid h-7 w-14 place-items-center rounded-full bg-base-200 text-base-content/70">
-        <Icon
-          icon="chevron_up"
-          :size="20"
-          class="transition-transform duration-300 motion-reduce:transition-none"
-          :class="{ 'rotate-180': isExpanded }"
-        />
-      </span>
-    </button>
+      <button
+        type="button"
+        class="grid h-6 w-full cursor-[inherit] place-items-center lg:hidden"
+        :aria-label="isExpanded ? 'Recolher painel' : 'Expandir painel'"
+        :aria-expanded="isExpanded"
+        data-testid="panel-handle"
+        @click="toggleExpanded"
+      >
+        <span class="h-1.5 w-10 rounded-full bg-base-content/25" />
+      </button>
+
+      <div class="stagger-item stagger-1 flex items-center justify-between gap-3">
+        <span
+          class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word line-clamp-2 lg:line-clamp-4"
+          data-testid="panel-reference"
+        >
+          {{ referenceLabel }}
+        </span>
+        <button
+          type="button"
+          class="btn btn-square border-0 bg-base-200 hover:bg-base-300"
+          aria-label="Fechar seleção"
+          @click="emit('clear')"
+        >
+          <Icon icon="close" :size="20" />
+        </button>
+      </div>
+    </div>
 
     <div :class="contentClasses" data-testid="panel-content">
       <BibleSelectedVersesActionModal
@@ -201,21 +224,6 @@ const handleColorClick = (color: string) => {
       />
 
       <template v-if="showSelectionContent">
-        <!-- Header -->
-        <div class="stagger-item stagger-1 flex justify-between items-center gap-3 mb-5 shrink-0">
-          <span class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word">
-            {{ referenceLabel }}
-          </span>
-          <button
-            type="button"
-            class="btn btn-square border-0 bg-base-200 hover:bg-base-300"
-            aria-label="Fechar seleção"
-            @click="emit('clear')"
-          >
-            <Icon icon="close" :size="20" />
-          </button>
-        </div>
-
         <!-- Marking -->
         <div class="stagger-item stagger-2 mb-3 rounded-group bg-base-200 p-4">
           <h3 class="text-sm font-bold text-base-content/70 mb-3">

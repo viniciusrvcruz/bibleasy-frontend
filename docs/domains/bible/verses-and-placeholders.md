@@ -52,7 +52,7 @@ Abaixo dos botões de ação do painel, `VerseImageGrid` mostra as imagens da pa
 
 - `buildPassageId(book, chapter, verses)` (`app/utils/bible/passageId.ts`) monta `PSA.23.1` / `PSA.23.1-3`. Seleção salteada vira o intervalo que a cobre (1 e 3 → `1-3`), porque a YouVersion só aceita uma passagem por requisição; seleção vazia → `null`.
 - `useVerseImages` espera 300ms após a última mudança da seleção e cancela a requisição anterior. O bloco fica sempre visível, sem skeleton; sem arte, mostra um texto.
-- No `< lg`, a alça no topo do painel (`useBottomSheetExpansion`) expande o bottom sheet até `calc(100dvh - 4rem)` por toque ou arraste.
+- No `< lg`, arrastar o cabeçalho do painel (`useBottomSheetExpansion`) para cima expande o bottom sheet; para baixo, volta à altura normal e, a partir dela, limpa a seleção.
 
 Detalhes: [Verse images](./verse-images.md).
 

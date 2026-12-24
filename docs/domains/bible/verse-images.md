@@ -112,7 +112,7 @@ Resposta: **array puro**, sem `data`, como os outros Resources. Chaves em `snake
 | Passagem da seleção | `app/utils/bible/passageId.ts` (`buildPassageId`) |
 | Lógica reativa | `app/composables/bible/useVerseImages.ts` |
 | Compartilhar / copiar / baixar | `app/utils/bible/verseImageActions.ts` |
-| Expansão do painel `< lg` | `app/composables/bible/useBottomSheetExpansion.ts` + `app/utils/bible/bottomSheet.ts` |
+| Arraste do painel `< lg` | `app/composables/bible/useBottomSheetExpansion.ts` + `app/utils/bible/bottomSheet.ts` |
 | Componentes | `app/components/bible/verse_images/`: `VerseImageModal.vue` (compartilhado), `VerseImageViewer.vue` (tela cheia), `VerseImageStack.vue` (home `md+`), `VerseImageGrid.vue` (painel de seleção) |
 | Zoom da tela cheia | `app/composables/bible/useImageZoom.ts` |
 | Preconnect | `<link rel="preconnect" href="https://cdn.youversion.com">` em `app.head` (`nuxt.config.ts`) |
@@ -156,10 +156,19 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 
 - Título "Imagens" com a contagem **abaixo dos botões de ação**, e grade de 3 colunas.
 - O bloco fica sempre visível, sem skeleton. Sem arte, mostra "Nenhuma imagem para esta seleção."; antes da primeira resposta, só o título, porque ainda não se sabe se há imagens.
-- `< lg` (bottom sheet de `h-[min(23rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `23rem` deixa o título "Imagens" e o começo da grade à vista.
-  - **Alça no topo do painel:** botão com a seta ↑, que também é a área de arrastar. Fica fora da área que rola: como `sticky` dentro dela, o conteúdo vazava 1px acima da alça em telas de escala fracionada. Tem `aria-expanded` e rótulo "Expandir painel" / "Recolher painel".
-  - **Tocar** expande o painel até `calc(100dvh - 4rem)`, a mesma altura do `Modal.vue` em tela pequena. Tocar de novo recolhe.
-  - **Arrastar** segue o dedo entre a altura recolhida e `100dvh - 64px` e, ao soltar, vai para o estado mais próximo (`nearestSheetState`), sem altura intermediária. O gesto fica só na alça, para não competir com a rolagem do conteúdo; o clique que encerra um arraste não conta como toque.
+- `< lg` (bottom sheet de `h-[min(21rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `21rem` deixa o título "Imagens" e o começo da grade à vista.
+  - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. O cabeçalho inteiro é a área de arrastar; o gesto não começa no conteúdo, para não competir com a rolagem. Como o cabeçalho não rola, a referência é cortada em 2 linhas (4 no `lg+`), para uma seleção longa não empurrar as ações para fora do painel.
+  - **Arrastar** segue o dedo. Ao soltar, `settleSheet` decide pela distância (um quarto do caminho) ou pela velocidade:
+
+    | Altura atual | Gesto | Resultado |
+    |--------------|-------|-----------|
+    | Normal | Para cima | Expande até `calc(100dvh - 4rem)`, a mesma altura do `Modal.vue` em tela pequena |
+    | Normal | Para baixo | Limpa a seleção e o painel fecha |
+    | Expandido | Para baixo | Volta à altura normal |
+    | Expandido | Para baixo com força (≥ 2px/ms), ou até bem abaixo da altura normal | Limpa a seleção e o painel fecha |
+
+  - **Barra:** também é um botão, que expande e recolhe por toque ou teclado. Tem `aria-expanded` e rótulo "Expandir painel" / "Recolher painel".
+  - **Clique no fim de um arraste** não conta: `onClickCapture` o barra antes que chegue à barra ou ao "x". O ponteiro é capturado pelo elemento pressionado, não pelo cabeçalho; senão o clique no "x" iria para o cabeçalho.
 - `lg+` (painel lateral): altura máxima igual à da coluna (`lg:max-h-full`, ou `lg:max-h-dvh` em tela cheia) com rolagem própria, para a grade não passar do fim da tela.
 
 ### Modal compartilhado (`VerseImageModal`)
@@ -169,6 +178,7 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 - **Base:** usa `SharedModal`, que é `<dialog>`. Assim `isModalOpen()` bloqueia os atalhos globais (letras → busca; `←`/`→` de capítulo).
 - **`md+`:** palco 4:5 à esquerda com setas, contador "2 / 7" e botão de tela cheia (canto inferior direito) sobre a imagem, `attribution` abaixo. À direita: título "Imagens do versículo", referência, miniaturas e ações. A coluna da imagem define a altura do modal; as miniaturas rolam dentro da delas, e a atual é rolada para a vista.
 - **`< md`:** bottom sheet com swipe (`scroll-snap`), setas, contador e botão de tela cheia sobre a imagem, um ponto por imagem (sempre numa linha só: com muitas, eles encolhem e a `attribution` desce para a linha de baixo), `attribution` e ações no rodapé. O modal tem a altura do conteúdo, em vez da altura fixa do `SharedModal` no celular. O palco é 4:5, mas encolhe em tela baixa para as ações caberem sem rolar.
+- **Um swipe, uma imagem:** `scroll-snap-stop: always` não basta, porque o Chrome o ignora quando um gesto rápido é solto já perto do próximo slide. Por isso, ao tocar, só o slide atual e os vizinhos continuam como pontos de encaixe (`limitSnapTo`). A rodinha e as trocas por botão liberam todos de novo; sem isso, ir para uma imagem distante voltaria para a vizinha.
 - **Troca instantânea:** o palco empilha a `thumb` (já em cache pelas miniaturas) sob o `card`. Ao trocar de imagem a `thumb` aparece na hora, e o `card` a cobre quando chega. O modal também pré-carrega o `card` da imagem anterior e da próxima.
 - **Teclado:** `←`/`→` trocam a imagem (circular), com o listener no próprio `<dialog>`, não em `window` ([atalhos](../../core/app-shell.md#atalhos-de-teclado)). Como a tela cheia fica dentro desse `<dialog>`, as setas também funcionam nela. Esc fecha, e o foco volta ao elemento que abriu.
 - **Tela cheia (`VerseImageViewer`):** abre pelo botão ou clicando na imagem. É um segundo `<dialog>` dentro do modal, com o tamanho `full` sobre um véu escuro translúcido com blur (o blur é só do fundo, nunca da arte). Setas e contador ficam abaixo da imagem. Esc ou um clique fora da imagem fecha só a tela cheia. O `<img>` só existe com a tela cheia aberta, para não baixar o `full` à toa.
@@ -200,13 +210,13 @@ Pegadinhas:
 | Arquivo | Cobre |
 |---------|-------|
 | `test/unit/utils/bible/passageId.test.ts` | Versículo único, intervalo, seleção vazia, intervalo que cobre a seleção salteada |
-| `test/unit/utils/bible/bottomSheet.test.ts` | Limites do arraste e estado mais próximo |
+| `test/unit/utils/bible/bottomSheet.test.ts` | Limites do arraste e destino ao soltar, por distância e velocidade |
 | `test/nuxt/composables/services/useVerseImageService.test.ts` | Query, `signal` e schema |
 | `test/nuxt/composables/bible/useVerseImages.test.ts` | Cada guarda: sem passagem/idioma, espera, imagens mantidas durante a busca, cancelamento, resposta atrasada, só idioma, falha, cleanup |
 | `test/nuxt/utils/bible/verseImageActions.test.ts` | Cada ramo da ordem do botão principal, PNG, compartilhar/cancelar, copiar, baixar, cache |
 | `test/nuxt/components/bible/verse_images/*.test.ts` | Modal (navegação, teclado no dialog, foco, ações, `thumb` sob o `card`, pré-carga, tela cheia), tela cheia (zoom, navegação, foco), pilha e grade |
 | `test/nuxt/components/home/VerseOfTheDaySection.test.ts` | Skeleton enquanto carrega, troca pelas imagens, coluna some sem arte |
 | `test/nuxt/composables/bible/useImageZoom.test.ts` | Rodinha e pinça mantendo o ponto, limites, mover com o mouse, arrastar com o dedo, toque duplo |
-| `test/nuxt/composables/bible/useBottomSheetExpansion.test.ts` + `SelectedVerses.test.ts` | Toque, arraste e a grade no painel |
+| `test/nuxt/composables/bible/useBottomSheetExpansion.test.ts` + `SelectedVerses.test.ts` | Toque, arraste, fechar pelo gesto, cabeçalho fixo e a grade no painel |
 
 Nenhum teste chama a API real: o backend usa `Http::fake`, e o frontend mocka o service.
