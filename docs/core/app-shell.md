@@ -58,7 +58,7 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 
 ## Atalhos de teclado
 
-Todos os atalhos do app, em um lugar só. Listeners em `window`, só no client (`onMounted`), com cleanup em `onBeforeUnmount`.
+Todos os atalhos do app, em um lugar só. Listeners em `window` (ou no próprio `<dialog>`, quando o atalho só vale dentro de um modal), só no client (`onMounted`), com cleanup em `onBeforeUnmount`.
 
 | Tecla | Ação | Escopo | Onde |
 |-------|------|--------|------|
@@ -66,6 +66,7 @@ Todos os atalhos do app, em um lugar só. Listeners em `window`, só no client (
 | `←` | Capítulo anterior | `/bible/[reference]` | `useChapterKeyboardNavigation` |
 | `→` | Próximo capítulo | `/bible/[reference]` | `useChapterKeyboardNavigation` |
 | `↑` `↓` `PageUp` `PageDown` `Espaço` `Home` `End` | Rolam o capítulo (comportamento nativo; depende do foco no container) | `/bible/[reference]` | `useChapterScrollFocus` |
+| `←` / `→` | Imagem anterior / próxima (circular) | Modal de imagens de versículos aberto, inclusive na tela cheia (listener no `<dialog>`) | `VerseImageModal` |
 
 Guardas que todo atalho global precisa ter:
 

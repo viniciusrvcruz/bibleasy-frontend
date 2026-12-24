@@ -57,6 +57,7 @@ flowchart TB
 | Busca e seletor | [search-and-selector.md](./search-and-selector.md) |
 | Livros, versões, bootstrap | [catalog-and-metadata.md](./catalog-and-metadata.md) |
 | Histórico e último capítulo | [reading-history.md](./reading-history.md) |
+| Imagens de versículos | [verse-images.md](./verse-images.md) |
 
 ## Acoplamento com a plataforma
 

@@ -56,7 +56,7 @@ defineExpose({
   <dialog
     ref="dialogRef"
     class="modal modal-bottom sm:modal-middle"
-    :aria-labelledby="showHeader ? resolvedTitleId : undefined"
+    :aria-labelledby="showHeader || titleId ? resolvedTitleId : undefined"
     @close="handleDialogClose"
   >
     <div :class="boxClasses">
