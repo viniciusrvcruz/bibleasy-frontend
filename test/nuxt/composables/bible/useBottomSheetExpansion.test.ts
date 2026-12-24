@@ -13,12 +13,14 @@ const mounted: Array<{ unmount: () => void }> = []
 const onDismiss = vi.fn()
 
 let now = 0
+let animations: Array<{ finished: Promise<unknown> }> = []
 
 async function mountExpansion(
   { height = COLLAPSED, enabled = () => true }: { height?: number, enabled?: () => boolean } = {},
 ) {
   const panel = document.createElement('div')
-  vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ height } as DOMRect)
+  vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => ({ top: window.innerHeight - height }) as DOMRect)
+  panel.getAnimations = () => animations as Animation[]
   const panelRef = shallowRef<HTMLElement | null>(panel)
   let result!: ReturnType<typeof useBottomSheetExpansion>
 
@@ -30,9 +32,20 @@ async function mountExpansion(
   })
 
   mounted.push(await mountSuspended(Host))
-  if (height === EXPANDED) result.toggle()
+  if (height === EXPANDED) await result.toggle()
 
-  return result
+  return { ...result, panel }
+}
+
+function offset({ panel }: { panel: HTMLElement }) {
+  const translate = panel.style.getPropertyValue('translate')
+  return translate ? parseFloat(translate.split(' ')[1]!) : null
+}
+
+function pendingAnimation() {
+  let finish!: () => void
+  animations = [{ finished: new Promise<void>((resolve) => { finish = resolve }) }]
+  return finish
 }
 
 function pointer(type: string, clientY: number, init: PointerEventInit = {}) {
@@ -41,7 +54,7 @@ function pointer(type: string, clientY: number, init: PointerEventInit = {}) {
   return event
 }
 
-function drag(sheet: ReturnType<typeof useBottomSheetExpansion>, fromY: number, toY: number, duration = SLOW_MS) {
+function drag(sheet: Pick<ReturnType<typeof useBottomSheetExpansion>, 'onPointerDown' | 'onPointerMove' | 'onPointerUp'>, fromY: number, toY: number, duration = SLOW_MS) {
   sheet.onPointerDown(pointer('pointerdown', fromY))
   now += duration
   sheet.onPointerMove(pointer('pointermove', toY))
@@ -57,6 +70,7 @@ function click(detail: number) {
 describe('useBottomSheetExpansion', () => {
   beforeEach(() => {
     now = 1000
+    animations = []
     onDismiss.mockReset()
     vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(VIEWPORT_HEIGHT)
   })
@@ -71,11 +85,65 @@ describe('useBottomSheetExpansion', () => {
     const sheet = await mountExpansion()
     expect(sheet.isExpanded.value).toBe(false)
 
-    sheet.toggle()
+    await sheet.toggle()
     expect(sheet.isExpanded.value).toBe(true)
 
-    sheet.toggle()
+    await sheet.toggle()
     expect(sheet.isExpanded.value).toBe(false)
+  })
+
+  it('slides from where it is when toggled, and rests once the transition ends', async () => {
+    const finish = pendingAnimation()
+    const sheet = await mountExpansion()
+
+    const toggled = sheet.toggle()
+    expect(sheet.phase.value).toBe('dragging')
+    expect(offset(sheet)).toBe(EXPANDED - COLLAPSED)
+
+    await nextTick()
+    await nextTick()
+    expect(sheet.phase.value).toBe('settling')
+    expect(offset(sheet)).toBe(0)
+
+    finish()
+    await toggled
+    expect(sheet.phase.value).toBe('resting')
+    expect(offset(sheet)).toBeNull()
+  })
+
+  it('stays in the last state when toggled again before the transition ends', async () => {
+    const finishFirst = pendingAnimation()
+    const sheet = await mountExpansion()
+    const first = sheet.toggle()
+    await nextTick()
+    await nextTick()
+
+    const finishSecond = pendingAnimation()
+    const second = sheet.toggle()
+    finishFirst()
+    await first
+    expect(sheet.phase.value).toBe('settling')
+    expect(offset(sheet)).toBe(EXPANDED - COLLAPSED)
+
+    finishSecond()
+    await second
+    expect(sheet.phase.value).toBe('resting')
+    expect(sheet.isExpanded.value).toBe(false)
+  })
+
+  it('can be grabbed again before the transition ends', async () => {
+    const finish = pendingAnimation()
+    const sheet = await mountExpansion()
+    const released = drag(sheet, 500, 380)
+    await nextTick()
+
+    sheet.onPointerDown(pointer('pointerdown', 500))
+    sheet.onPointerMove(pointer('pointermove', 450))
+    finish()
+    await released
+
+    expect(sheet.phase.value).toBe('dragging')
+    expect(offset(sheet)).toBe(EXPANDED - COLLAPSED - 50)
   })
 
   it('follows the finger while dragging, down to nothing and up to the expanded height', async () => {
@@ -83,17 +151,17 @@ describe('useBottomSheetExpansion', () => {
 
     sheet.onPointerDown(pointer('pointerdown', 500))
     sheet.onPointerMove(pointer('pointermove', 400))
-    expect(sheet.dragHeight.value).toBe(436)
-    expect(sheet.isDragging.value).toBe(true)
+    expect(offset(sheet)).toBe(EXPANDED - 436)
+    expect(sheet.phase.value).toBe('dragging')
 
     sheet.onPointerMove(pointer('pointermove', 0))
-    expect(sheet.dragHeight.value).toBe(EXPANDED)
+    expect(offset(sheet)).toBe(0)
 
     sheet.onPointerMove(pointer('pointermove', 600))
-    expect(sheet.dragHeight.value).toBe(236)
+    expect(offset(sheet)).toBe(EXPANDED - 236)
 
     sheet.onPointerMove(pointer('pointermove', 900))
-    expect(sheet.dragHeight.value).toBe(0)
+    expect(offset(sheet)).toBe(EXPANDED)
   })
 
   it('expands on a drag up', async () => {
@@ -102,8 +170,8 @@ describe('useBottomSheetExpansion', () => {
     await drag(sheet, 500, 380)
 
     expect(sheet.isExpanded.value).toBe(true)
-    expect(sheet.isDragging.value).toBe(false)
-    expect(sheet.dragHeight.value).toBeNull()
+    expect(sheet.phase.value).toBe('resting')
+    expect(offset(sheet)).toBeNull()
     expect(onDismiss).not.toHaveBeenCalled()
   })
 
@@ -113,7 +181,7 @@ describe('useBottomSheetExpansion', () => {
     await drag(sheet, 100, 400)
 
     expect(sheet.isExpanded.value).toBe(false)
-    expect(sheet.dragHeight.value).toBeNull()
+    expect(offset(sheet)).toBeNull()
     expect(onDismiss).not.toHaveBeenCalled()
   })
 
@@ -146,18 +214,14 @@ describe('useBottomSheetExpansion', () => {
     expect(sheet.isExpanded.value).toBe(false)
   })
 
-  it('leaves from the height it was released at, with its transition back on', async () => {
+  it('leaves from where it was released', async () => {
     const sheet = await mountExpansion()
-    onDismiss.mockImplementation(() => {
-      expect(sheet.dragHeight.value).toBe(236)
-      expect(sheet.isDragging.value).toBe(false)
-    })
 
-    const released = drag(sheet, 500, 600)
-    expect(onDismiss).not.toHaveBeenCalled()
-    await released
+    await drag(sheet, 500, 600)
 
     expect(onDismiss).toHaveBeenCalledOnce()
+    expect(offset(sheet)).toBe(EXPANDED - 236)
+    expect(sheet.phase.value).toBe('dragging')
   })
 
   it('uses half the screen as the normal height when the screen is short', async () => {
@@ -176,8 +240,10 @@ describe('useBottomSheetExpansion', () => {
 
     sheet.onPointerDown(pointer('pointerdown', 700))
     sheet.onPointerMove(pointer('pointermove', 0))
-    expect(sheet.dragHeight.value).toBe(704)
-    sheet.onPointerCancel(pointer('pointercancel', 0))
+    expect(offset(sheet)).toBe(0)
+    sheet.onPointerMove(pointer('pointermove', 700))
+    expect(offset(sheet)).toBe(704 - 400)
+    await sheet.onPointerCancel(pointer('pointercancel', 700))
 
     // Released at 350px: below the real 400px, but above the 336px of a 16px root.
     now += SLOW_MS
@@ -191,11 +257,10 @@ describe('useBottomSheetExpansion', () => {
 
     sheet.onPointerDown(pointer('pointerdown', 500))
     sheet.onPointerMove(pointer('pointermove', 700))
-    sheet.onPointerCancel(pointer('pointercancel', 700))
-    await nextTick()
+    await sheet.onPointerCancel(pointer('pointercancel', 700))
 
-    expect(sheet.dragHeight.value).toBeNull()
-    expect(sheet.isDragging.value).toBe(false)
+    expect(offset(sheet)).toBeNull()
+    expect(sheet.phase.value).toBe('resting')
     expect(sheet.isExpanded.value).toBe(false)
     expect(onDismiss).not.toHaveBeenCalled()
   })
@@ -209,7 +274,7 @@ describe('useBottomSheetExpansion', () => {
     sheet.onPointerDown(pointer('pointerdown', 500, init))
     sheet.onPointerMove(pointer('pointermove', 300, init))
 
-    expect(sheet.dragHeight.value).toBeNull()
+    expect(offset(sheet)).toBeNull()
   })
 
   it('does not drag while disabled', async () => {
@@ -217,7 +282,7 @@ describe('useBottomSheetExpansion', () => {
 
     await drag(sheet, 500, 300)
 
-    expect(sheet.dragHeight.value).toBeNull()
+    expect(offset(sheet)).toBeNull()
     expect(sheet.isExpanded.value).toBe(false)
   })
 
@@ -228,10 +293,10 @@ describe('useBottomSheetExpansion', () => {
     sheet.onPointerMove(pointer('pointermove', 100, { pointerId: 2 }))
     await sheet.onPointerUp(pointer('pointerup', 100, { pointerId: 2 }))
     sheet.onPointerCancel(pointer('pointercancel', 100, { pointerId: 2 }))
-    expect(sheet.dragHeight.value).toBeNull()
+    expect(offset(sheet)).toBeNull()
 
     sheet.onPointerMove(pointer('pointermove', 400))
-    expect(sheet.dragHeight.value).toBe(436)
+    expect(offset(sheet)).toBe(EXPANDED - 436)
   })
 
   describe('clicks', () => {
@@ -255,7 +320,7 @@ describe('useBottomSheetExpansion', () => {
       const tap = click(1)
       sheet.onClickCapture(tap)
 
-      expect(sheet.isDragging.value).toBe(false)
+      expect(sheet.phase.value).toBe('resting')
       expect(tap.stopPropagation).not.toHaveBeenCalled()
     })
 

@@ -29,8 +29,7 @@ const preserveActiveViewOnModalCloseDueToResize = ref(false)
 
 const {
   isExpanded,
-  isDragging,
-  dragHeight,
+  phase,
   toggle: toggleExpanded,
   onPointerDown,
   onPointerMove,
@@ -46,8 +45,10 @@ const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScre
 const showSelectionContent = computed(() => !activeView.value || !isLargeScreen.value)
 
 const panelClasses = computed(() => [
-  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 overflow-hidden rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] max-lg:transition-[height] max-lg:duration-300 motion-reduce:transition-none lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none',
-  isExpanded.value ? 'h-[calc(100dvh-4rem)]' : 'h-[min(21rem,50dvh)]',
+  'selected-verses-panel flex flex-col bg-base-100 shrink-0 fixed bottom-0 left-0 right-0 z-30 overflow-hidden rounded-t-sheet shadow-[0_-16px_40px_-12px_rgb(0_0_0/0.4)] lg:w-4/12 lg:sticky lg:bottom-auto lg:rounded-sheet lg:shadow-none',
+  isExpanded.value || phase.value !== 'resting' ? 'h-[calc(100dvh-4rem)]' : 'h-[min(21rem,50dvh)]',
+  phase.value !== 'resting' && 'will-change-[translate]',
+  phase.value === 'settling' && 'transition-[translate] duration-300 motion-reduce:transition-none',
   'lg:h-auto',
   isFullscreen.value ? 'lg:top-0 lg:max-h-dvh' : 'lg:max-h-full',
 ])
@@ -56,12 +57,6 @@ const contentClasses = computed(() => [
   'flex min-h-0 flex-1 flex-col p-5 pt-0 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:p-6',
   showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden lg:pt-0',
 ])
-
-const dragStyle = computed(() =>
-  dragHeight.value === null
-    ? undefined
-    : { height: `${dragHeight.value}px`, transition: isDragging.value ? 'none' : undefined }
-)
 
 const handleCopy = async () => {
   copySuccess.value = false
@@ -160,7 +155,7 @@ const handleColorClick = (color: string) => {
 </script>
 
 <template>
-  <div ref="panelRef" :class="panelClasses" :style="dragStyle">
+  <div ref="panelRef" :class="panelClasses">
     <div
       v-if="showSelectionContent"
       class="shrink-0 px-5 pb-3 max-lg:cursor-grab max-lg:touch-none max-lg:select-none max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:active:cursor-grabbing lg:px-6 lg:pb-5 lg:pt-6"

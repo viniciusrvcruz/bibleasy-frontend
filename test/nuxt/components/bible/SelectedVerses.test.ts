@@ -100,6 +100,11 @@ describe('SelectedVerses', () => {
   describe('bottom sheet (below lg)', () => {
     beforeEach(() => {
       screen.isLarge = false
+      HTMLElement.prototype.getAnimations = () => []
+    })
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations')
     })
 
     it('expands the panel to the modal height and collapses it again', async () => {
@@ -161,46 +166,58 @@ describe('SelectedVerses', () => {
         props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
       })
       const panel = wrapper.find('.selected-verses-panel')
-      vi.spyOn(panel.element, 'getBoundingClientRect').mockReturnValue({ height: 336 } as DOMRect)
+      vi.spyOn(panel.element, 'getBoundingClientRect').mockReturnValue({ top: 800 - 336 } as DOMRect)
       const header = wrapper.find('[data-testid="panel-header"]')
 
       await header.trigger('pointerdown', { clientY: 500, pointerId: 1, isPrimary: true, button: 0 })
       await header.trigger('pointermove', { clientY: toY, pointerId: 1 })
 
-      return { wrapper, header, style: (panel.element as HTMLElement).style }
+      return { wrapper, header, panel, translate: () => (panel.element as HTMLElement).style.getPropertyValue('translate') }
     }
 
-    it('sizes the panel to the finger while dragging anywhere on the header', async () => {
-      const { wrapper, header, style } = await dragHeader(300)
+    it('moves the panel with the finger while dragging anywhere on the header', async () => {
+      const { wrapper, header, panel, translate } = await dragHeader(300)
 
-      expect(style.height).toBe('536px')
-      expect(style.transition).toContain('none')
+      // 536px of the 736px expanded height in view.
+      expect(translate()).toBe('0 200px')
+      expect(panel.classes()).toContain('h-[calc(100dvh-4rem)]')
+      expect(panel.classes()).not.toContain('transition-[translate]')
 
       await header.trigger('pointerup', { clientY: 300, pointerId: 1 })
+      await flushPromises()
 
-      expect(style.height).toBe('')
+      expect(translate()).toBe('')
+      expect(panel.classes()).not.toContain('will-change-[translate]')
       expect(wrapper.find('[data-testid="panel-handle"]').attributes('aria-expanded')).toBe('true')
       expect(wrapper.emitted('clear')).toBeUndefined()
       wrapper.unmount()
     })
 
-    it('clears the selection when dragged down from the normal height', async () => {
-      const { wrapper, header, style } = await dragHeader(700)
+    it('goes back to the normal height, so its content can scroll to the end', async () => {
+      const { wrapper, header, panel } = await dragHeader(480)
 
-      await header.trigger('pointerup', { clientY: 700, pointerId: 1 })
+      await header.trigger('pointercancel', { clientY: 480, pointerId: 1 })
       await flushPromises()
 
+      expect(panel.classes()).toContain('h-[min(21rem,50dvh)]')
+      expect(panel.classes()).not.toContain('h-[calc(100dvh-4rem)]')
+      wrapper.unmount()
+    })
+
+    it('clears the selection when dragged down from the normal height', async () => {
+      const { wrapper, header } = await dragHeader(700)
+
+      await header.trigger('pointerup', { clientY: 700, pointerId: 1 })
+
       expect(wrapper.emitted('clear')).toHaveLength(1)
-      // An inline `transition: none` would skip the leave transition.
-      expect(style.transition).toBe('')
       wrapper.unmount()
     })
 
     it('does not drag on large screens', async () => {
       screen.isLarge = true
-      const { wrapper, style } = await dragHeader(300)
+      const { wrapper, translate } = await dragHeader(300)
 
-      expect(style.height).toBe('')
+      expect(translate()).toBe('')
       wrapper.unmount()
     })
   })

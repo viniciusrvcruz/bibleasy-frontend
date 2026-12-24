@@ -1,5 +1,12 @@
 import type { ShallowRef } from 'vue'
-import { clampSheetHeight, settleSheet } from '~/utils/bible/bottomSheet'
+import {
+  clampSheetHeight,
+  settleSheet,
+  type BottomSheetHeights,
+  type BottomSheetState,
+} from '~/utils/bible/bottomSheet'
+
+export type BottomSheetPhase = 'resting' | 'dragging' | 'settling'
 
 const DRAG_THRESHOLD_PX = 6
 const VELOCITY_WINDOW_MS = 100
@@ -24,16 +31,52 @@ export function useBottomSheetExpansion(
   { enabled, onDismiss }: BottomSheetExpansionOptions,
 ) {
   const isExpanded = ref(false)
-  const isDragging = ref(false)
-  const dragHeight = ref<number | null>(null)
+  const phase = ref<BottomSheetPhase>('resting')
 
-  let drag: { pointerId: number, startY: number, startHeight: number } | null = null
+  let drag: { pointerId: number, startY: number, startHeight: number, heights: BottomSheetHeights } | null = null
   let samples: Array<{ y: number, time: number }> = []
   let dragged = false
+  let dragHeight = 0
+  let lastMove = 0
 
-  const toggle = () => {
-    isExpanded.value = !isExpanded.value
+  const visibleHeight = (sheet: HTMLElement) => window.innerHeight - sheet.getBoundingClientRect().top
+
+  // Written to the element, not bound in the template: a drag would re-render the whole panel on every move.
+  const place = (sheet: HTMLElement, height: number, { expanded }: BottomSheetHeights) => {
+    sheet.style.setProperty('translate', `0 ${expanded - height}px`)
   }
+
+  const settle = async (state: BottomSheetState) => {
+    isExpanded.value = state === 'expanded'
+
+    const sheet = panel.value
+    if (!sheet) return
+
+    const move = ++lastMove
+    const heights = sheetHeights()
+
+    if (phase.value === 'resting') {
+      place(sheet, visibleHeight(sheet), heights)
+      phase.value = 'dragging'
+      await nextTick()
+      if (move !== lastMove) return
+
+      // Forces the starting position to be applied; without it there is nothing to transition from.
+      sheet.getBoundingClientRect()
+    }
+
+    phase.value = 'settling'
+    place(sheet, heights[state], heights)
+    await nextTick()
+    // Unlike `transitionend`, also resolves when there is no transition, as with reduced motion.
+    await Promise.allSettled(sheet.getAnimations().map(({ finished }) => finished))
+    if (move !== lastMove) return
+
+    phase.value = 'resting'
+    sheet.style.removeProperty('translate')
+  }
+
+  const toggle = () => settle(isExpanded.value ? 'collapsed' : 'expanded')
 
   const track = (event: PointerEvent) => {
     samples = samples.filter(({ time }) => event.timeStamp - time <= VELOCITY_WINDOW_MS)
@@ -59,14 +102,15 @@ export function useBottomSheetExpansion(
     drag = {
       pointerId: event.pointerId,
       startY: event.clientY,
-      startHeight: panel.value.getBoundingClientRect().height,
+      startHeight: visibleHeight(panel.value),
+      heights: sheetHeights(),
     }
     // Captured by the pressed element, not the drag area: the click goes to whoever holds the capture.
     ;(event.target as Element | null)?.setPointerCapture?.(event.pointerId)
   }
 
   const onPointerMove = (event: PointerEvent) => {
-    if (!drag || event.pointerId !== drag.pointerId) return
+    if (!drag || !panel.value || event.pointerId !== drag.pointerId) return
 
     track(event)
     const delta = drag.startY - event.clientY
@@ -74,41 +118,36 @@ export function useBottomSheetExpansion(
     if (!dragged && Math.abs(delta) < DRAG_THRESHOLD_PX) return
 
     dragged = true
-    isDragging.value = true
-    dragHeight.value = clampSheetHeight(drag.startHeight + delta, sheetHeights().expanded)
+    lastMove++
+    phase.value = 'dragging'
+    dragHeight = clampSheetHeight(drag.startHeight + delta, drag.heights.expanded)
+    place(panel.value, dragHeight, drag.heights)
   }
 
-  const onPointerUp = async (event: PointerEvent) => {
+  const onPointerUp = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
 
     track(event)
+    const { heights } = drag
     drag = null
-    isDragging.value = false
-    if (dragHeight.value === null) return
+    if (!dragged) return
 
     const state = settleSheet({
       from: isExpanded.value ? 'expanded' : 'collapsed',
-      height: dragHeight.value,
+      height: dragHeight,
       velocity: releaseVelocity(),
-    }, sheetHeights())
+    }, heights)
 
-    if (state === 'dismissed') {
-      // The sheet leaves from where it was released, once the drag no longer turns its transition off.
-      await nextTick()
-      onDismiss()
-      return
-    }
+    if (state === 'dismissed') return onDismiss()
 
-    isExpanded.value = state === 'expanded'
-    dragHeight.value = null
+    return settle(state)
   }
 
   const onPointerCancel = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
 
     drag = null
-    isDragging.value = false
-    dragHeight.value = null
+    if (dragged) return settle(isExpanded.value ? 'expanded' : 'collapsed')
   }
 
   const onClickCapture = (event: MouseEvent) => {
@@ -122,8 +161,7 @@ export function useBottomSheetExpansion(
 
   return {
     isExpanded,
-    isDragging,
-    dragHeight,
+    phase,
     toggle,
     onPointerDown,
     onPointerMove,
