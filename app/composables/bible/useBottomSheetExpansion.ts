@@ -4,11 +4,15 @@ import { clampSheetHeight, settleSheet } from '~/utils/bible/bottomSheet'
 const DRAG_THRESHOLD_PX = 6
 const VELOCITY_WINDOW_MS = 100
 
-// Same heights as the panel's classes: min(21rem, 50dvh) collapsed, calc(100dvh - 4rem) expanded like Modal.vue on phones.
-const sheetHeights = () => ({
-  collapsed: Math.min(336, window.innerHeight * 0.5),
-  expanded: window.innerHeight - 64,
-})
+// Keep in sync with the height classes in SelectedVerses.vue.
+const sheetHeights = () => {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+  return {
+    collapsed: Math.min(21 * rem, window.innerHeight * 0.5),
+    expanded: window.innerHeight - 4 * rem,
+  }
+}
 
 interface BottomSheetExpansionOptions {
   enabled: () => boolean
@@ -45,9 +49,11 @@ export function useBottomSheetExpansion(
   }
 
   const onPointerDown = (event: PointerEvent) => {
-    if (!enabled() || !panel.value || !event.isPrimary || event.button !== 0) return
+    if (!event.isPrimary || event.button !== 0) return
 
     dragged = false
+    if (!enabled() || !panel.value) return
+
     samples = []
     track(event)
     drag = {
@@ -105,7 +111,6 @@ export function useBottomSheetExpansion(
     dragHeight.value = null
   }
 
-  /** For the capture phase: the click that ends a drag must not press the button under it. */
   const onClickCapture = (event: MouseEvent) => {
     // A touch drag ends without a click, so the flag can outlive it; keyboard clicks have no `detail`.
     if (!dragged || event.detail === 0) return

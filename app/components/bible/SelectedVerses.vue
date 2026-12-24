@@ -183,7 +183,10 @@ const handleColorClick = (color: string) => {
       </button>
 
       <div class="stagger-item stagger-1 flex items-center justify-between gap-3">
-        <span class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word">
+        <span
+          class="font-display font-bold text-2xl tracking-tight text-base-content flex-1 min-w-0 wrap-break-word line-clamp-2 lg:line-clamp-4"
+          data-testid="panel-reference"
+        >
           {{ referenceLabel }}
         </span>
         <button

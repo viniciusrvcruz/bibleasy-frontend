@@ -453,4 +453,11 @@ provideVerseFocusContext({
     transform: translateY(100%);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :deep(.selected-verses-enter-from),
+  :deep(.selected-verses-leave-to) {
+    transform: none;
+  }
+}
 </style>

@@ -12,7 +12,6 @@ export interface BottomSheetRelease {
   velocity: number
 }
 
-// Share of the way a slow drag has to cover to change the state.
 const DRAG_SHARE = 0.25
 const FLICK_VELOCITY = 0.5
 // Ordinary swipes reach about 1.5px/ms; only a clearly stronger one skips the collapsed state.

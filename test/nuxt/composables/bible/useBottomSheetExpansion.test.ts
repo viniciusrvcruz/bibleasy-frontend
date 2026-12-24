@@ -14,7 +14,9 @@ const onDismiss = vi.fn()
 
 let now = 0
 
-async function mountExpansion({ height = COLLAPSED, enabled = true } = {}) {
+async function mountExpansion(
+  { height = COLLAPSED, enabled = () => true }: { height?: number, enabled?: () => boolean } = {},
+) {
   const panel = document.createElement('div')
   vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ height } as DOMRect)
   const panelRef = shallowRef<HTMLElement | null>(panel)
@@ -22,7 +24,7 @@ async function mountExpansion({ height = COLLAPSED, enabled = true } = {}) {
 
   const Host = defineComponent({
     setup() {
-      result = useBottomSheetExpansion(panelRef, { enabled: () => enabled, onDismiss })
+      result = useBottomSheetExpansion(panelRef, { enabled, onDismiss })
       return () => h('div')
     },
   })
@@ -62,6 +64,7 @@ describe('useBottomSheetExpansion', () => {
   afterEach(() => {
     mounted.splice(0).forEach(wrapper => wrapper.unmount())
     vi.restoreAllMocks()
+    document.documentElement.style.fontSize = ''
   })
 
   it('starts collapsed and toggles', async () => {
@@ -167,6 +170,22 @@ describe('useBottomSheetExpansion', () => {
     expect(onDismiss).toHaveBeenCalledOnce()
   })
 
+  it('scales the heights with the root font size, like the rem in the panel classes', async () => {
+    document.documentElement.style.fontSize = '24px'
+    const sheet = await mountExpansion({ height: 400 })
+
+    sheet.onPointerDown(pointer('pointerdown', 700))
+    sheet.onPointerMove(pointer('pointermove', 0))
+    expect(sheet.dragHeight.value).toBe(704)
+    sheet.onPointerCancel(pointer('pointercancel', 0))
+
+    // Released at 350px: below the real 400px, but above the 336px of a 16px root.
+    now += SLOW_MS
+    await drag(sheet, 500, 550, 80)
+
+    expect(onDismiss).toHaveBeenCalledOnce()
+  })
+
   it('goes back to where it was when the browser cancels the gesture', async () => {
     const sheet = await mountExpansion()
 
@@ -194,7 +213,7 @@ describe('useBottomSheetExpansion', () => {
   })
 
   it('does not drag while disabled', async () => {
-    const sheet = await mountExpansion({ enabled: false })
+    const sheet = await mountExpansion({ enabled: () => false })
 
     await drag(sheet, 500, 300)
 
@@ -237,6 +256,19 @@ describe('useBottomSheetExpansion', () => {
       sheet.onClickCapture(tap)
 
       expect(sheet.isDragging.value).toBe(false)
+      expect(tap.stopPropagation).not.toHaveBeenCalled()
+    })
+
+    it('lets a tap through after a touch drag when the sheet was disabled in between', async () => {
+      let enabled = true
+      const sheet = await mountExpansion({ enabled: () => enabled })
+      await drag(sheet, 500, 300)
+
+      enabled = false
+      sheet.onPointerDown(pointer('pointerdown', 500))
+      const tap = click(1)
+      sheet.onClickCapture(tap)
+
       expect(tap.stopPropagation).not.toHaveBeenCalled()
     })
 

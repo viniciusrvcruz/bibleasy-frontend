@@ -157,7 +157,7 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 - Título "Imagens" com a contagem **abaixo dos botões de ação**, e grade de 3 colunas.
 - O bloco fica sempre visível, sem skeleton. Sem arte, mostra "Nenhuma imagem para esta seleção."; antes da primeira resposta, só o título, porque ainda não se sabe se há imagens.
 - `< lg` (bottom sheet de `h-[min(21rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `21rem` deixa o título "Imagens" e o começo da grade à vista.
-  - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. O cabeçalho inteiro é a área de arrastar; o gesto não começa no conteúdo, para não competir com a rolagem.
+  - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. O cabeçalho inteiro é a área de arrastar; o gesto não começa no conteúdo, para não competir com a rolagem. Como o cabeçalho não rola, a referência é cortada em 2 linhas (4 no `lg+`), para uma seleção longa não empurrar as ações para fora do painel.
   - **Arrastar** segue o dedo. Ao soltar, `settleSheet` decide pela distância (um quarto do caminho) ou pela velocidade:
 
     | Altura atual | Gesto | Resultado |

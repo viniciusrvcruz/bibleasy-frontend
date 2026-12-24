@@ -143,6 +143,18 @@ describe('SelectedVerses', () => {
       wrapper.unmount()
     })
 
+    it('limits the lines of a long reference, so the fixed header leaves room for the actions', async () => {
+      const referenceLabel = `Salmos 119:${Array.from({ length: 88 }, (_, i) => i * 2 + 1).join(',')}`
+      const wrapper = await mountSuspended(SelectedVerses, {
+        props: { referenceLabel, copyFn: async () => true },
+      })
+      const label = wrapper.find('[data-testid="panel-reference"]')
+
+      expect(label.text()).toBe(referenceLabel)
+      expect(label.classes()).toContain('line-clamp-2')
+      wrapper.unmount()
+    })
+
     async function dragHeader(toY: number) {
       vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800)
       const wrapper = await mountSuspended(SelectedVerses, {
