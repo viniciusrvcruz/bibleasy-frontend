@@ -67,10 +67,20 @@ const resetFeedback = () => {
   feedback.value = ''
 }
 
+// `scroll-snap-stop` alone isn't enough: Chrome skips it when a fast swipe is released close to the next slide.
+// Set on the elements, so a scroll right after it already sees the change.
+const limitSnapTo = (center: number | null) => {
+  for (const [index, slide] of Array.from(slidesRef.value?.children ?? []).entries()) {
+    const isReachable = center === null || Math.abs(index - center) <= 1
+    ;(slide as HTMLElement).style.scrollSnapAlign = isReachable ? '' : 'none'
+  }
+}
+
 const scrollSlides = (index: number, behavior: ScrollBehavior) => {
   const slides = slidesRef.value
   if (!slides) return
 
+  limitSnapTo(null)
   scrollTarget = behavior === 'smooth' ? index : null
   slides.scrollTo({ left: index * slides.clientWidth, behavior })
 }
@@ -106,8 +116,16 @@ const handleSlidesScroll = () => {
   }
 }
 
-const releaseScrollTarget = () => {
+const handleSlidesPointerDown = () => {
   scrollTarget = null
+
+  const slides = slidesRef.value
+  if (slides && slides.clientWidth > 0) limitSnapTo(Math.round(slides.scrollLeft / slides.clientWidth))
+}
+
+const handleSlidesWheel = () => {
+  scrollTarget = null
+  limitSnapTo(null)
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -402,13 +420,13 @@ defineExpose({
             ref="slidesRef"
             class="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             @scroll.passive="handleSlidesScroll"
-            @pointerdown.passive="releaseScrollTarget"
-            @wheel.passive="releaseScrollTarget"
+            @pointerdown.passive="handleSlidesPointerDown"
+            @wheel.passive="handleSlidesWheel"
           >
             <div
               v-for="(image, index) in shownImages"
               :key="image.id"
-              class="relative size-full shrink-0 snap-center"
+              class="relative size-full shrink-0 snap-center snap-always"
             >
               <img
                 :src="image.urls.thumb"
