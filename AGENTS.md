@@ -9,7 +9,7 @@ How each part works — decisions, flows, patterns — lives in [`docs/`](./docs
 - **Bibleasy** — Nuxt 4 web app for reading the Bible online ([bibleasy.com](https://bibleasy.com)).
 - Consumes the REST API of [bibleasy-backend](https://github.com/viniciusrvcruz/bibleasy-backend); local dev needs it running.
 - **UI language is pt-BR**: visible strings, `aria-label`s, meta descriptions, schema.org.
-- **English** for code comments (explain *why*, don't narrate), commits, this file and `docs/testing/`. The rest of `docs/` is Portuguese.
+- **English** for code comments, commits, this file and `docs/testing/`. The rest of `docs/` is Portuguese.
 
 ## Stack
 
@@ -63,6 +63,7 @@ Logic that deserves a test lives in a composable or util; the SFC only wires it.
 - **Icons**: `<Icon icon="semantic_key">`; new icons go in `ICON_MAP` in `app/components/Icon.vue`. No raw Iconify strings or `NuxtIcon` in feature code. Prefer Lucide; brand-only glyphs go in `app/assets/icons/` (`bibleasy:` collection).
 - **Styling**: DaisyUI semantic classes and Tailwind utilities used nearby. PrimeVue only where DaisyUI falls short; don't override Aura tokens.
 - **Themes change color only.** Radius, size, depth and fonts are brand tokens shared by every theme ([`docs/core/components-and-ui.md`](./docs/core/components-and-ui.md#sistema-visual)). Radius by role: `rounded-chip` / `rounded-control` / `rounded-group` / `rounded-sheet` — no `rounded-lg`/`2xl`, no `btn-circle`. Depth by tone (`bg-ground` → `base-100` → `200` → `300`), not borders or shadows.
+- **Comments**: none by default. Write one only for what the code can't show and a reader could undo by mistake: a browser quirk, the reason behind a magic number, a unit or sign, a value that must match another file. Don't narrate the code, label template sections, or repeat what a name, a test or `docs/` already says — flows and decisions go in `docs/`.
 - **Provide/inject**: `provideXContext` / `useXContext` pairs with a typed `InjectionKey`; the consumer throws without a provider (see `useSelectedVersesContext.ts`).
 - **Git**: branches `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`); PRs target `develop`, which is merged into `main` for release. Conventional Commits in English. Don't commit, push or open PRs unless asked.
 
