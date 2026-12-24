@@ -59,6 +59,17 @@ describe('useSelectedVerses', () => {
       expect(hasSelection.value).toBe(false)
     })
 
+    it('toggles every verse of a block together', () => {
+      const { selectedVerses, toggleVerse } = useSelectedVerses()
+
+      toggleVerse(6)
+      toggleVerse([5, 6, 7])
+      expect(selectedVerses.value).toEqual([5, 6, 7])
+
+      toggleVerse([5, 6, 7])
+      expect(selectedVerses.value).toEqual([])
+    })
+
     it('clears the selection', () => {
       const { selectedVerses, hasSelection, toggleVerse, clearSelection } = useSelectedVerses()
 
@@ -139,6 +150,24 @@ describe('useSelectedVerses', () => {
       expect(copied).toContain('\'[3] Terceiro versículo.\'')
       expect(copied).not.toContain('[4]')
       expect(copied).toContain('Gênesis 1:3 (ARA)')
+    })
+
+    it('copies a block once, with its full range', async () => {
+      const { copySelectedVerses, toggleVerse } = useSelectedVerses()
+
+      toggleVerse(4)
+      toggleVerse([5, 6, 7])
+
+      await copySelectedVerses(copyParams({
+        verses: [
+          { id: 4, number: 4, text: 'Quarto versículo.' },
+          { id: 5, number: 5, number_end: 7, text: 'Bloco de versículos.' },
+        ],
+      }))
+
+      const copied = writeText.mock.calls[0]![0]
+      expect(copied).toContain('\'[4] Quarto versículo. [5-7] Bloco de versículos.\'')
+      expect(copied).toContain('Gênesis 1:4-7 (ARA)')
     })
 
     it('returns false when the clipboard write fails', async () => {

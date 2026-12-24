@@ -187,51 +187,64 @@ describe('useCompareChapterVersions', () => {
     })
   })
 
-  describe('getVersePlainText', () => {
-    it('returns null for a version never loaded', () => {
-      const { getVersePlainText } = useCompareChapterVersions('jhn', 3)
+  describe('getComparedVerses', () => {
+    it('returns nothing for a version never loaded', () => {
+      const { getComparedVerses } = useCompareChapterVersions('jhn', 3)
 
-      expect(getVersePlainText(7, 16)).toBeNull()
+      expect(getComparedVerses(7, [16])).toEqual([])
     })
 
-    it('returns null while the version is loading', () => {
+    it('returns nothing while the version is loading', () => {
       show.mockReturnValue(new Promise(() => {}))
-      const { getVersePlainText, loadVersion } = useCompareChapterVersions('jhn', 3)
+      const { getComparedVerses, loadVersion } = useCompareChapterVersions('jhn', 3)
 
       loadVersion(7)
 
-      expect(getVersePlainText(7, 16)).toBeNull()
+      expect(getComparedVerses(7, [16])).toEqual([])
     })
 
-    it('returns null when the version failed to load', async () => {
+    it('returns nothing when the version failed to load', async () => {
       show.mockRejectedValue(new Error('network'))
-      const { getVersePlainText, loadVersion } = useCompareChapterVersions('jhn', 3)
+      const { getComparedVerses, loadVersion } = useCompareChapterVersions('jhn', 3)
 
       loadVersion(7)
       await flushPromises()
 
-      expect(getVersePlainText(7, 16)).toBeNull()
+      expect(getComparedVerses(7, [16])).toEqual([])
     })
 
-    it('returns null when the verse is not in the loaded chapter', async () => {
-      const { getVersePlainText, loadVersion } = useCompareChapterVersions('jhn', 3)
-
-      loadVersion(7)
-      await flushPromises()
-
-      expect(getVersePlainText(7, 99)).toBeNull()
-    })
-
-    it('returns the verse text without placeholders', async () => {
-      const { getVersePlainText, loadVersion } = useCompareChapterVersions('jhn', 3)
+    it('returns the text without placeholders, and null for a verse the chapter does not have', async () => {
+      const { getComparedVerses, loadVersion } = useCompareChapterVersions('jhn', 3)
 
       loadVersion(7)
       loadVersion(8)
       await flushPromises()
 
-      expect(getVersePlainText(7, 16)).toBe('Porque Deus amou o mundo')
-      expect(getVersePlainText(7, 17)).toBe('Versão 7')
-      expect(getVersePlainText(8, 17)).toBe('Versão 8')
+      expect(getComparedVerses(7, [16, 17, 99])).toEqual([
+        { label: '16', text: 'Porque Deus amou o mundo' },
+        { label: '17', text: 'Versão 7' },
+        { label: '99', text: null },
+      ])
+      expect(getComparedVerses(8, [17])).toEqual([{ label: '17', text: 'Versão 8' }])
+    })
+
+    it('lists a block once when several of its verses are compared', async () => {
+      show.mockImplementation(async (_book, _chapter, versionId) => ({
+        ...createChapter(versionId),
+        verses: [
+          { id: 1, number: 5, number_end: 7, text: 'Bloco' },
+          { id: 2, number: 8, text: 'Oitavo' },
+        ],
+      }))
+      const { getComparedVerses, loadVersion } = useCompareChapterVersions('jhn', 3)
+
+      loadVersion(7)
+      await flushPromises()
+
+      expect(getComparedVerses(7, [6, 7, 8])).toEqual([
+        { label: '5-7', text: 'Bloco' },
+        { label: '8', text: 'Oitavo' },
+      ])
     })
   })
 })

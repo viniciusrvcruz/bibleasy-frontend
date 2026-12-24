@@ -58,3 +58,17 @@ describe('BibleChapterVerse prefix', () => {
     expect(wrapper.find('.verse-prefix').exists()).toBe(false)
   })
 })
+
+describe('BibleChapterVerse number', () => {
+  it.each([
+    [null, '4'],
+    [undefined, '4'],
+    [9, '4-9'],
+  ])('with number_end %s shows %s', async (number_end, expected) => {
+    const wrapper = await mountSuspended(BibleChapterVerse, {
+      props: { verse: { ...verse, number_end }, isFocused: false },
+    })
+
+    expect(wrapper.find('.verse-content > span').text()).toBe(expected)
+  })
+})
