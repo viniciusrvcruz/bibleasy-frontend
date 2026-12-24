@@ -97,7 +97,11 @@ describe('SelectedVerses', () => {
     wrapper.unmount()
   })
 
-  describe('expand handle (bottom sheet below lg)', () => {
+  describe('bottom sheet (below lg)', () => {
+    beforeEach(() => {
+      screen.isLarge = false
+    })
+
     it('expands the panel to the modal height and collapses it again', async () => {
       const wrapper = await mountSuspended(SelectedVerses, {
         props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
@@ -107,14 +111,14 @@ describe('SelectedVerses', () => {
 
       expect(handle.attributes('aria-expanded')).toBe('false')
       expect(handle.attributes('aria-label')).toBe('Expandir painel')
-      expect(panel.classes()).toContain('h-[min(23rem,50dvh)]')
+      expect(panel.classes()).toContain('h-[min(21rem,50dvh)]')
 
       await handle.trigger('click')
 
       expect(handle.attributes('aria-expanded')).toBe('true')
       expect(handle.attributes('aria-label')).toBe('Recolher painel')
       expect(panel.classes()).toContain('h-[calc(100dvh-4rem)]')
-      expect(panel.classes()).not.toContain('h-[min(23rem,50dvh)]')
+      expect(panel.classes()).not.toContain('h-[min(21rem,50dvh)]')
 
       await handle.trigger('click')
 
@@ -122,36 +126,90 @@ describe('SelectedVerses', () => {
       wrapper.unmount()
     })
 
-    it('keeps the handle out of the scrolling area, so nothing scrolls behind it', async () => {
+    it('keeps the reference and the close button out of the scrolling area', async () => {
       const wrapper = await mountSuspended(SelectedVerses, {
         props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
       })
       const content = wrapper.find('[data-testid="panel-content"]')
+      const header = wrapper.find('[data-testid="panel-header"]')
 
       expect(content.classes()).toContain('overflow-y-auto')
       expect(content.find('[data-testid="verse-image-grid"]').exists()).toBe(true)
-      expect(content.find('[data-testid="panel-handle"]').exists()).toBe(false)
+      expect(content.text()).not.toContain('Salmos 23:1-3')
+      expect(content.find('[aria-label="Fechar seleção"]').exists()).toBe(false)
+      expect(header.text()).toContain('Salmos 23:1-3')
+      expect(header.find('[aria-label="Fechar seleção"]').exists()).toBe(true)
+      expect(header.find('[data-testid="panel-handle"]').exists()).toBe(true)
       wrapper.unmount()
     })
 
-    it('sizes the panel to the finger while dragging the handle', async () => {
+    it('limits the lines of a long reference, so the fixed header leaves room for the actions', async () => {
+      const referenceLabel = `Salmos 119:${Array.from({ length: 88 }, (_, i) => i * 2 + 1).join(',')}`
+      const wrapper = await mountSuspended(SelectedVerses, {
+        props: { referenceLabel, copyFn: async () => true },
+      })
+      const label = wrapper.find('[data-testid="panel-reference"]')
+
+      expect(label.text()).toBe(referenceLabel)
+      expect(label.classes()).toContain('line-clamp-2')
+      wrapper.unmount()
+    })
+
+    async function dragHeader(toY: number) {
       vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800)
       const wrapper = await mountSuspended(SelectedVerses, {
         props: { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true },
       })
       const panel = wrapper.find('.selected-verses-panel')
-      vi.spyOn(panel.element, 'getBoundingClientRect').mockReturnValue({ height: 400 } as DOMRect)
-      const handle = wrapper.find('[data-testid="panel-handle"]')
+      vi.spyOn(panel.element, 'getBoundingClientRect').mockReturnValue({ height: 336 } as DOMRect)
+      const header = wrapper.find('[data-testid="panel-header"]')
 
-      await handle.trigger('pointerdown', { clientY: 500, pointerId: 1 })
-      await handle.trigger('pointermove', { clientY: 400, pointerId: 1 })
+      await header.trigger('pointerdown', { clientY: 500, pointerId: 1, isPrimary: true, button: 0 })
+      await header.trigger('pointermove', { clientY: toY, pointerId: 1 })
 
-      expect((panel.element as HTMLElement).style.height).toBe('500px')
+      return { wrapper, header, style: (panel.element as HTMLElement).style }
+    }
 
-      await handle.trigger('pointerup', { clientY: 400, pointerId: 1 })
+    it('sizes the panel to the finger while dragging anywhere on the header', async () => {
+      const { wrapper, header, style } = await dragHeader(300)
 
-      expect((panel.element as HTMLElement).style.height).toBe('')
+      expect(style.height).toBe('536px')
+      expect(style.transition).toContain('none')
+
+      await header.trigger('pointerup', { clientY: 300, pointerId: 1 })
+
+      expect(style.height).toBe('')
+      expect(wrapper.find('[data-testid="panel-handle"]').attributes('aria-expanded')).toBe('true')
+      expect(wrapper.emitted('clear')).toBeUndefined()
       wrapper.unmount()
     })
+
+    it('clears the selection when dragged down from the normal height', async () => {
+      const { wrapper, header, style } = await dragHeader(700)
+
+      await header.trigger('pointerup', { clientY: 700, pointerId: 1 })
+      await flushPromises()
+
+      expect(wrapper.emitted('clear')).toHaveLength(1)
+      // An inline `transition: none` would skip the leave transition.
+      expect(style.transition).toBe('')
+      wrapper.unmount()
+    })
+
+    it('does not drag on large screens', async () => {
+      screen.isLarge = true
+      const { wrapper, style } = await dragHeader(300)
+
+      expect(style.height).toBe('')
+      wrapper.unmount()
+    })
+  })
+
+  it('leaves the header to the comparison while it is open on large screens', async () => {
+    screen.isLarge = true
+    const wrapper = await openCompareVersions()
+
+    expect(wrapper.find('[data-testid="panel-header"]').exists()).toBe(false)
+    wrapper.unmount()
   })
 })
