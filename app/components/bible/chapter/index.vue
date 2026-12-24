@@ -450,7 +450,7 @@ provideVerseFocusContext({
   }
 
   :deep(.selected-verses-leave-to) {
-    transform: translateY(1rem) scale(0.98);
+    transform: translateY(100%);
   }
 }
 </style>
