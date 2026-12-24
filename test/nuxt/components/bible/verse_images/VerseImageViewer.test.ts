@@ -73,6 +73,22 @@ describe('VerseImageViewer', () => {
     expect(wrapper.text()).toContain('© Provider')
   })
 
+  it('only has the full size image while it is open', async () => {
+    const wrapper = await mountSuspended(VerseImageViewer, {
+      props: { image: makeImage('a'), alt: '', counter: '1 / 3', hasMany: true },
+    }) as ViewerWrapper
+    mounted.push(wrapper)
+
+    expect(wrapper.find('img').exists()).toBe(false)
+
+    wrapper.vm.open()
+    await flushPromises()
+    expect(wrapper.find('img').exists()).toBe(true)
+
+    await wrapper.find('button[aria-label="Fechar tela cheia"]').trigger('click')
+    expect(wrapper.find('img').exists()).toBe(false)
+  })
+
   it('closes from its button and gives the focus back', async () => {
     const opener = document.createElement('button')
     document.body.append(opener)

@@ -17,21 +17,23 @@ const passage = computed(() =>
   buildPassageId(bookAbbreviation.value, chapterNumber.value, selectedVerses.value)
 )
 
-const { images, status, hasImages } = useVerseImages(
+const { images, status, hasLoaded, hasImages } = useVerseImages(
   passage,
   () => versionStore.currentVersion?.language
 )
 
 const selectedIndex = ref(0)
-const hasLoaded = ref(false)
-
-watch(status, (current) => {
-  if (current === 'success') hasLoaded.value = true
-})
 
 const modalReference = computed(() =>
   [props.reference, versionStore.currentVersion?.abbreviation].filter(Boolean).join(' · ')
 )
+
+const imagesReference = ref('')
+
+// Post flush, so a change of selection has already set `status` to `pending`.
+watch([status, modalReference], ([current, reference]) => {
+  if (current === 'success') imagesReference.value = reference
+}, { flush: 'post' })
 
 const openImage = (index: number) => {
   selectedIndex.value = index
@@ -66,11 +68,11 @@ const openImage = (index: number) => {
     </p>
 
     <VerseImageModal
-      v-if="hasImages"
+      v-if="hasLoaded"
       ref="modalRef"
       :images="images"
       :initial-index="selectedIndex"
-      :reference="modalReference"
+      :reference="imagesReference"
     />
   </section>
 </template>

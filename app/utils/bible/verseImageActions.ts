@@ -1,3 +1,6 @@
+// Safari may still be reading the file well after the click, so the URL can't be released right away.
+export const BLOB_URL_LIFETIME_MS = 40_000
+
 export type VerseImagePrimaryAction = 'share' | 'copy'
 
 export type ShareImageResult = 'shared' | 'cancelled' | 'failed'
@@ -141,7 +144,7 @@ export async function downloadImage(
     document.body.append(link)
     link.click()
     link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 0)
+    setTimeout(() => URL.revokeObjectURL(url), BLOB_URL_LIFETIME_MS)
 
     return true
   } catch {

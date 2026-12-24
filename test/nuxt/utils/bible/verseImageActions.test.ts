@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  BLOB_URL_LIFETIME_MS,
   copyImage,
   createImageBlobCache,
   detectPrimaryImageAction,
@@ -232,9 +233,11 @@ describe('downloadImage', () => {
     expect(createObjectURL).toHaveBeenCalledWith(image)
     expect(click).toHaveBeenCalledOnce()
     expect(document.querySelector('a')).toBeNull()
+
+    vi.advanceTimersByTime(BLOB_URL_LIFETIME_MS - 1)
     expect(revokeObjectURL).not.toHaveBeenCalled()
 
-    vi.runAllTimers()
+    vi.advanceTimersByTime(1)
 
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:local-image')
   })

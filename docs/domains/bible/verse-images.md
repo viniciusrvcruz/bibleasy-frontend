@@ -119,11 +119,11 @@ Resposta: **array puro**, sem `data`, como os outros Resources. Chaves em `snake
 
 ### `useVerseImages(passage, language)`
 
-Recebe a passagem e o idioma da versão atual (ref ou getter) e devolve `images`, `status` (`idle` | `pending` | `success`) e `hasImages`.
+Recebe a passagem e o idioma da versão atual (ref ou getter) e devolve `images`, `status` (`idle` | `pending` | `success`), `hasLoaded` (já houve uma resposta) e `hasImages`.
 
 - **Sem passagem ou sem idioma:** não busca, lista vazia, `idle`. A home passa o `passage_id` fixo do dia; o painel passa `buildPassageId(...)`, que devolve `null` só para seleção vazia.
 - **Seleção salteada** (v. 1 e 3, ou 3, 7, 12): `buildPassageId` manda o intervalo que a cobre (`GEN.1.1-3`, `PSA.23.3-12`), porque a YouVersion só aceita um versículo ou um intervalo por requisição. A lista pode trazer arte de um versículo do meio que não foi selecionado.
-- **Mudanças:** cada mudança vai para `pending` e espera `VERSE_IMAGES_DEBOUNCE_MS` (300ms) após a última. As imagens atuais ficam na tela até as novas chegarem, para o painel não pular a cada clique. Uma nova mudança cancela o timer e aborta a requisição anterior (`AbortController`); uma resposta atrasada é ignorada.
+- **Mudanças:** cada mudança vai para `pending` e espera `VERSE_IMAGES_DEBOUNCE_MS` (300ms) após a última. As imagens atuais ficam na tela até as novas chegarem, para o painel não pular a cada clique; nesse intervalo, `VerseImageGrid` mantém também a referência delas. Uma nova mudança cancela o timer e aborta a requisição anterior (`AbortController`); uma resposta atrasada é ignorada.
 - **Idioma:** só passagem e idioma disparam busca; trocar de versão com o mesmo idioma, não.
 - **Falha:** mesma coisa que "sem imagens" (`success` com lista vazia), sem estado de erro visível.
 - **Cleanup:** para o watch, o timer e a requisição no `onBeforeUnmount`.
@@ -165,12 +165,13 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 ### Modal compartilhado (`VerseImageModal`)
 
 - **Interface mínima:** recebe só `images`, `initialIndex` e `reference` (`"Salmos 23:1-3 · ARA"`) e expõe `open`/`close`. Não sabe de onde veio.
+- **Foto do momento da abertura:** `open()` guarda as imagens e a referência, e o modal só mostra essa cópia. Assim, uma busca que termina com ele aberto não troca nem apaga a imagem na tela, e um modal nunca aberto não baixa nenhum arquivo. Pelo mesmo motivo, quem o usa não o desmonta quando a lista fica vazia: usa `v-if="hasLoaded"`, que também o mantém fora do SSR (o layout depende do tamanho da tela e quebraria a hidratação).
 - **Base:** usa `SharedModal`, que é `<dialog>`. Assim `isModalOpen()` bloqueia os atalhos globais (letras → busca; `←`/`→` de capítulo).
 - **`md+`:** palco 4:5 à esquerda com setas, contador "2 / 7" e botão de tela cheia (canto inferior direito) sobre a imagem, `attribution` abaixo. À direita: título "Imagens do versículo", referência, miniaturas e ações. A coluna da imagem define a altura do modal; as miniaturas rolam dentro da delas, e a atual é rolada para a vista.
 - **`< md`:** bottom sheet com swipe (`scroll-snap`), setas, contador e botão de tela cheia sobre a imagem, um ponto por imagem (sempre numa linha só: com muitas, eles encolhem e a `attribution` desce para a linha de baixo), `attribution` e ações no rodapé. O modal tem a altura do conteúdo, em vez da altura fixa do `SharedModal` no celular. O palco é 4:5, mas encolhe em tela baixa para as ações caberem sem rolar.
 - **Troca instantânea:** o palco empilha a `thumb` (já em cache pelas miniaturas) sob o `card`. Ao trocar de imagem a `thumb` aparece na hora, e o `card` a cobre quando chega. O modal também pré-carrega o `card` da imagem anterior e da próxima.
 - **Teclado:** `←`/`→` trocam a imagem (circular), com o listener no próprio `<dialog>`, não em `window` ([atalhos](../../core/app-shell.md#atalhos-de-teclado)). Como a tela cheia fica dentro desse `<dialog>`, as setas também funcionam nela. Esc fecha, e o foco volta ao elemento que abriu.
-- **Tela cheia (`VerseImageViewer`):** abre pelo botão ou clicando na imagem. É um segundo `<dialog>` dentro do modal, com o tamanho `full` sobre um véu escuro translúcido com blur (o blur é só do fundo, nunca da arte). Setas e contador ficam abaixo da imagem. Esc ou um clique fora da imagem fecha só a tela cheia.
+- **Tela cheia (`VerseImageViewer`):** abre pelo botão ou clicando na imagem. É um segundo `<dialog>` dentro do modal, com o tamanho `full` sobre um véu escuro translúcido com blur (o blur é só do fundo, nunca da arte). Setas e contador ficam abaixo da imagem. Esc ou um clique fora da imagem fecha só a tela cheia. O `<img>` só existe com a tela cheia aberta, para não baixar o `full` à toa.
 - **Zoom (`useImageZoom`), de 1× a 5×:**
   - **Mouse:** a rodinha (ou a pinça do trackpad) amplia no ponto do cursor, e a imagem ampliada acompanha o movimento do mouse, sem clicar e arrastar. Clique alterna entre 1× e 2,5×.
   - **Toque:** pinça amplia, um dedo move, toque duplo alterna. O gesto é próprio (`touch-action: none`), porque a pinça nativa ampliaria a página inteira, com os botões.
@@ -192,7 +193,7 @@ Pegadinhas:
 
 - **A área de transferência só aceita PNG**, e a YouVersion entrega JPG. `toPngBlob` converte via canvas antes de copiar. Muda o formato, não os pixels.
 - **Safari exige a chamada dentro do clique.** `copyImage` passa uma `Promise<Blob>` ao `ClipboardItem` em vez de esperar o `fetch`. O compartilhamento também perde a permissão do clique se demorar, então o modal **pré-baixa o `full` da imagem atual** assim que ela fica selecionada (`createImageBlobCache`: limpo ao fechar; um download que falhou é descartado e refeito no clique).
-- **`<a download>` é ignorado em URL de outro domínio.** `downloadImage` baixa como blob, cria uma URL local, clica e chama `revokeObjectURL`. O nome do arquivo vem da referência (`salmos-23-1-3-ara-2.jpg`).
+- **`<a download>` é ignorado em URL de outro domínio.** `downloadImage` baixa como blob, cria uma URL local, clica e só chama `revokeObjectURL` 40s depois (`BLOB_URL_LIFETIME_MS`), porque o Safari pode ainda estar lendo o arquivo. O nome do arquivo vem da referência (`salmos-23-1-3-ara-2.jpg`).
 
 ## Testes
 

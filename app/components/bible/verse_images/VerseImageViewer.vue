@@ -32,11 +32,14 @@ const {
   onImageClick,
 } = useImageZoom(containerRef, imageRef)
 
+const isOpen = ref(false)
+
 let opener: HTMLElement | null = null
 
 const open = () => {
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   reset()
+  isOpen.value = true
   dialogRef.value?.showModal()
 }
 
@@ -49,6 +52,7 @@ const handleBackdropClick = () => {
 }
 
 const handleClose = () => {
+  isOpen.value = false
   reset()
   opener?.focus()
   opener = null
@@ -100,6 +104,7 @@ defineExpose({
         @click.self="handleBackdropClick"
       >
         <img
+          v-if="isOpen"
           :key="image.id"
           ref="imageRef"
           :src="image.urls.full"

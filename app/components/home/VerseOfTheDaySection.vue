@@ -23,7 +23,7 @@ const imageModalRef = useTemplateRef('imageModalRef')
 
 const MOBILE_THUMBNAILS = 3
 
-const { images, status: imagesStatus, hasImages } = useVerseImages(
+const { images, status: imagesStatus, hasLoaded: imagesLoaded, hasImages } = useVerseImages(
   todayVerse.passage_id,
   () => versionStore.currentVersion?.language
 )
@@ -259,7 +259,7 @@ const chapterLink = computed(() => {
     />
 
     <VerseImageModal
-      v-if="hasImages"
+      v-if="imagesLoaded"
       ref="imageModalRef"
       :images="images"
       :initial-index="selectedImageIndex"

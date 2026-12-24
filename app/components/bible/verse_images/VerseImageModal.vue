@@ -29,6 +29,9 @@ const reducedMotion = usePreferredReducedMotion()
 const titleId = useId()
 
 const isOpen = ref(false)
+// Copied on open: the parent may swap its images meanwhile, and a closed modal must not download any.
+const shownImages = shallowRef<VerseImage[]>([])
+const shownReference = ref('')
 const currentIndex = ref(0)
 const primaryAction = ref<VerseImagePrimaryAction | null>(null)
 const copied = ref(false)
@@ -40,11 +43,11 @@ let opener: HTMLElement | null = null
 let dialog: HTMLDialogElement | null = null
 let scrollTarget: number | null = null
 
-const total = computed(() => props.images.length)
-const current = computed(() => props.images[currentIndex.value])
+const total = computed(() => shownImages.value.length)
+const current = computed(() => shownImages.value[currentIndex.value])
 const hasMany = computed(() => total.value > 1)
 const counter = computed(() => `${currentIndex.value + 1} / ${total.value}`)
-const altText = computed(() => `Imagem com ${props.reference}`)
+const altText = computed(() => `Imagem com ${shownReference.value}`)
 
 const primaryIcon = computed(() => {
   if (copied.value) return 'check'
@@ -97,10 +100,14 @@ const handleSlidesScroll = () => {
     return
   }
 
-  if (index !== currentIndex.value && props.images[index]) {
+  if (index !== currentIndex.value && shownImages.value[index]) {
     currentIndex.value = index
     resetFeedback()
   }
+}
+
+const releaseScrollTarget = () => {
+  scrollTarget = null
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -117,11 +124,19 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 const open = () => {
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  shownImages.value = props.images
+  shownReference.value = props.reference
   currentIndex.value = Math.min(Math.max(props.initialIndex, 0), Math.max(total.value - 1, 0))
   resetFeedback()
-  isOpen.value = true
-  modalRef.value?.open()
-  nextTick(() => scrollSlides(currentIndex.value, 'instant'))
+
+  // The dialog focuses its first control when it opens, so the content has to be there already.
+  nextTick(() => {
+    if (!modalRef.value) return
+
+    modalRef.value.open()
+    isOpen.value = true
+    scrollSlides(currentIndex.value, 'instant')
+  })
 }
 
 const close = () => {
@@ -140,6 +155,8 @@ const handleClose = () => {
   opener = null
 }
 
+const isShowing = (image: VerseImage) => isOpen.value && current.value?.id === image.id
+
 const handlePrimaryAction = async () => {
   const image = current.value
   if (!image) return
@@ -148,13 +165,16 @@ const handlePrimaryAction = async () => {
   const blob = blobs.get(image.urls.full)
 
   if (primaryAction.value === 'share') {
-    const result = await shareImage(blob, { reference: props.reference, position: currentIndex.value + 1 })
+    const result = await shareImage(blob, { reference: shownReference.value, position: currentIndex.value + 1 })
 
-    if (result === 'failed') feedback.value = 'Não foi possível compartilhar a imagem.'
+    if (result === 'failed' && isShowing(image)) feedback.value = 'Não foi possível compartilhar a imagem.'
     return
   }
 
-  if (await copyImage(blob)) {
+  const wasCopied = await copyImage(blob)
+  if (!isShowing(image)) return
+
+  if (wasCopied) {
     copied.value = true
     copiedTimer = setTimeout(() => { copied.value = false }, COPIED_FEEDBACK_MS)
   } else {
@@ -168,11 +188,11 @@ const handleDownload = async () => {
 
   resetFeedback()
   const downloaded = await downloadImage(blobs.get(image.urls.full), {
-    reference: props.reference,
+    reference: shownReference.value,
     position: currentIndex.value + 1,
   })
 
-  if (!downloaded) feedback.value = 'Não foi possível baixar a imagem.'
+  if (!downloaded && isShowing(image)) feedback.value = 'Não foi possível baixar a imagem.'
 }
 
 // Sharing loses the click's permission if it waits for the download, so the file is fetched ahead.
@@ -184,7 +204,7 @@ watch([isOpen, currentIndex], ([open, index]) => {
   if (!open || !hasMany.value) return
 
   for (const offset of [-1, 1]) {
-    const neighbour = props.images[(index + offset + total.value) % total.value]
+    const neighbour = shownImages.value[(index + offset + total.value) % total.value]
     if (neighbour) new Image().src = neighbour.urls.card
   }
 })
@@ -292,7 +312,7 @@ defineExpose({
                   Imagens do versículo
                 </h3>
                 <p class="mt-1.5 text-sm text-base-content/70">
-                  {{ reference }}
+                  {{ shownReference }}
                 </p>
               </div>
               <button
@@ -311,7 +331,7 @@ defineExpose({
             >
               <div ref="thumbnailsRef" class="grid grid-cols-4 gap-2.5">
                 <button
-                  v-for="(image, index) in images"
+                  v-for="(image, index) in shownImages"
                   :key="image.id"
                   type="button"
                   class="aspect-square scroll-m-1.5 cursor-pointer overflow-hidden rounded-chip bg-base-200 outline-3 outline-offset-3"
@@ -364,7 +384,7 @@ defineExpose({
               Imagens do versículo
             </h3>
             <p class="mt-0.5 text-sm text-base-content/70">
-              {{ reference }}
+              {{ shownReference }}
             </p>
           </div>
           <button
@@ -382,9 +402,11 @@ defineExpose({
             ref="slidesRef"
             class="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             @scroll.passive="handleSlidesScroll"
+            @pointerdown.passive="releaseScrollTarget"
+            @wheel.passive="releaseScrollTarget"
           >
             <div
-              v-for="(image, index) in images"
+              v-for="(image, index) in shownImages"
               :key="image.id"
               class="relative size-full shrink-0 snap-center"
             >
@@ -438,7 +460,7 @@ defineExpose({
         <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
           <div v-if="hasMany" class="flex min-w-0">
             <button
-              v-for="(image, index) in images"
+              v-for="(image, index) in shownImages"
               :key="image.id"
               type="button"
               class="grid h-11 w-7.5 cursor-pointer place-items-center"

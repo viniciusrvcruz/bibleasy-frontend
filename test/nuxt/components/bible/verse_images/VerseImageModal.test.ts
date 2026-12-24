@@ -115,6 +115,42 @@ describe('VerseImageModal', () => {
     expect(wrapper.text()).toContain('Salmos 23:1-3 · ARA')
   })
 
+  it('has no image to download until it opens', async () => {
+    const wrapper = await mountSuspended(VerseImageModal, {
+      props: { images, initialIndex: 0, reference: 'Salmos 23:1-3 · ARA' },
+    }) as ModalWrapper
+    mounted.push(wrapper)
+
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(actions.load).not.toHaveBeenCalled()
+  })
+
+  it('has its content in place when the dialog opens, for the initial focus', async () => {
+    let hadCloseButton = false
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (this: HTMLDialogElement) {
+      hadCloseButton = this.querySelector('button[aria-label="Fechar"].btn') !== null
+    })
+
+    await openModal()
+
+    expect(hadCloseButton).toBe(true)
+  })
+
+  it('keeps the images and the reference it opened with when the parent swaps them', async () => {
+    const wrapper = await openModal({ initialIndex: 2 })
+
+    await wrapper.setProps({ images: [makeImage('other')], reference: 'Salmos 23:5 · ARA' })
+
+    expect(stageImage(wrapper).attributes('src')).toBe(images[2]!.urls.card)
+    expect(wrapper.text()).toContain('3 / 3')
+
+    wrapper.vm.close()
+    wrapper.vm.open()
+    await flushPromises()
+
+    expect(wrapper.find('img[alt="Imagem com Salmos 23:5 · ARA"]').attributes('src')).toBe(makeImage('other').urls.card)
+  })
+
   it('shows the cached thumb under the card, so a switch shows the new image at once', async () => {
     const wrapper = await openModal()
 
@@ -357,6 +393,27 @@ describe('VerseImageModal', () => {
       expect(wrapper.find('[role="status"]').text()).toBe('Não foi possível copiar a imagem.')
     })
 
+    it.each([
+      ['copy', 'copy', true, 'Copiar imagem'],
+      ['failed copy', 'copy', false, 'Copiar imagem'],
+      ['failed share', 'share', 'failed', 'Compartilhar'],
+      ['failed download', 'download', false, 'Baixar'],
+    ] as const)('does not report a %s on another image', async (_, action, result, label) => {
+      actions.detect.mockReturnValue(action === 'share' ? 'share' : 'copy')
+      let finish = (_result: unknown) => {}
+      actions[action].mockReturnValue(new Promise((resolve) => { finish = resolve }))
+      const wrapper = await openModal()
+
+      await buttonByText(wrapper, label)!.trigger('click')
+      await wrapper.find('button[aria-label="Próxima imagem"]').trigger('click')
+      finish(result)
+      await flushPromises()
+
+      expect(actions[action]).toHaveBeenCalledOnce()
+      expect(buttonByText(wrapper, 'Imagem copiada')).toBeUndefined()
+      expect(wrapper.find('[role="status"]').text()).toBe('')
+    })
+
     it('leaves only the download when the device can neither share nor copy images', async () => {
       actions.detect.mockReturnValue(null)
       const wrapper = await openModal()
@@ -434,6 +491,24 @@ describe('VerseImageModal', () => {
 
       expect(wrapper.text()).toContain('3 / 3')
       expect(actions.load).toHaveBeenLastCalledWith(images[2]!.urls.full)
+    })
+
+    it.each(['pointerdown', 'wheel'])('follows a swipe back (%s) that interrupts the slide to the next image', async (gesture) => {
+      const wrapper = await openModal()
+      const slides = wrapper.find('.snap-x')
+      Object.defineProperty(slides.element, 'clientWidth', { configurable: true, value: 300 })
+      ;(slides.element as HTMLElement).scrollTo = vi.fn()
+
+      await wrapper.find('button[aria-label="Próxima imagem"]').trigger('click')
+      slides.element.scrollLeft = 90
+      await slides.trigger('scroll')
+      expect(wrapper.text()).toContain('2 / 3')
+
+      await slides.trigger(gesture)
+      slides.element.scrollLeft = 0
+      await slides.trigger('scroll')
+
+      expect(wrapper.text()).toContain('1 / 3')
     })
 
     it('moves to an image from its dot', async () => {

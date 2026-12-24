@@ -15,6 +15,7 @@ export function useVerseImages(
 
   const images = shallowRef<VerseImage[]>([])
   const status = ref<VerseImagesStatus>('idle')
+  const hasLoaded = ref(false)
   const hasImages = computed(() => images.value.length > 0)
 
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -45,6 +46,7 @@ export function useVerseImages(
     controller = undefined
     images.value = result
     status.value = 'success'
+    hasLoaded.value = true
   }
 
   const schedule = () => {
@@ -82,6 +84,7 @@ export function useVerseImages(
   return {
     images,
     status,
+    hasLoaded,
     hasImages,
   }
 }

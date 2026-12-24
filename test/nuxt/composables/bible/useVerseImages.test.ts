@@ -117,6 +117,7 @@ describe('useVerseImages', () => {
     await waitForDebounce()
 
     expect(result.status.value).toBe('pending')
+    expect(result.hasLoaded.value).toBe(true)
     expect(result.images.value.map(image => image.id)).toEqual(['a'])
 
     resolveNext([makeImage('b'), makeImage('c')])
@@ -145,6 +146,7 @@ describe('useVerseImages', () => {
 
     expect(index).not.toHaveBeenCalled()
     expect(result.status.value).toBe('pending')
+    expect(result.hasLoaded.value).toBe(false)
 
     await vi.advanceTimersByTimeAsync(1)
 

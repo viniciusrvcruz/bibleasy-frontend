@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
 import { mockComponent, mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import VerseOfTheDaySection from '~/components/home/VerseOfTheDaySection.vue'
@@ -20,9 +21,11 @@ vi.mock('~/composables/services/useBookService', () => ({
 
 mockNuxtImport('useApi', () => () => ({ get }))
 
-mockNuxtImport('useVersionStore', () => () => ({
-  currentVersion: { id: 1, abbreviation: 'ARA', name: 'Almeida', language: 'pt_br', copyright: '' },
-}))
+const portuguese = { id: 1, abbreviation: 'ARA', name: 'Almeida', language: 'pt_br', copyright: '' }
+const english = { id: 2, abbreviation: 'KJV', name: 'King James', language: 'en', copyright: '' }
+const versionStore = reactive({ currentVersion: portuguese })
+
+mockNuxtImport('useVersionStore', () => () => versionStore)
 
 mockComponent('Icon', {
   props: ['icon'],
@@ -77,6 +80,7 @@ describe('VerseOfTheDaySection images', () => {
     vi.restoreAllMocks()
     index.mockReset()
     get.mockReset()
+    versionStore.currentVersion = portuguese
   })
 
   it('holds the place of the images with a skeleton while they load', async () => {
@@ -87,6 +91,8 @@ describe('VerseOfTheDaySection images', () => {
     expect(wrapper.text()).toContain('Texto do versículo')
     expect(skeletons(wrapper).every(skeleton => skeleton.exists())).toBe(true)
     expect(wrapper.find('.md\\:grid').exists()).toBe(true)
+    // The modal's layout depends on the screen, so rendering it on the server would break hydration.
+    expect(wrapper.find('dialog').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -111,6 +117,28 @@ describe('VerseOfTheDaySection images', () => {
 
     expect(skeletons(wrapper).some(skeleton => skeleton.exists())).toBe(false)
     expect(wrapper.find('.md\\:grid').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps the open modal when a change of version turns out to have no images', async () => {
+    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    index.mockResolvedValue(makeImages(2))
+    const wrapper = await mountSection()
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+    await wrapper.find('button[aria-label="Abrir imagem 2 de 2"]').trigger('click')
+    await flushPromises()
+
+    index.mockResolvedValue([])
+    versionStore.currentVersion = english
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+
+    expect(index).toHaveBeenLastCalledWith(expect.any(String), 'en', expect.any(AbortSignal))
+    expect(wrapper.find('dialog[open]').text()).toContain('2 / 2')
     wrapper.unmount()
   })
 })

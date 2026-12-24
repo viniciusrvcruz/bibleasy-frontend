@@ -42,6 +42,7 @@ function makeImages(count: number): VerseImage[] {
 
 async function mountGrid(verses: number[]) {
   const selectedVerses = ref(verses)
+  const reference = ref('Salmos 23:1-3')
 
   const Host = defineComponent({
     setup() {
@@ -51,13 +52,13 @@ async function mountGrid(verses: number[]) {
         chapterNumber: computed(() => 23),
         bookName: computed(() => 'Salmos'),
       })
-      return () => h(VerseImageGrid, { reference: 'Salmos 23:1-3' })
+      return () => h(VerseImageGrid, { reference: reference.value })
     },
   })
 
   const wrapper = await mountSuspended(Host)
 
-  return { wrapper, selectedVerses }
+  return { wrapper, selectedVerses, reference }
 }
 
 describe('VerseImageGrid', () => {
@@ -144,6 +145,46 @@ describe('VerseImageGrid', () => {
     expect(wrapper.find('dialog').attributes('open')).toBeDefined()
     expect(wrapper.find('dialog').text()).toContain('2 / 3')
     expect(wrapper.find('dialog').text()).toContain('Salmos 23:1-3 · ARA')
+    wrapper.unmount()
+  })
+
+  it('keeps the reference of the images on screen until the next ones arrive', async () => {
+    const { wrapper, selectedVerses, reference } = await mountGrid([1, 2, 3])
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+
+    selectedVerses.value = [5]
+    reference.value = 'Salmos 23:5'
+    await flushPromises()
+    await wrapper.find('button[aria-label="Abrir imagem 1 de 3"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('dialog').text()).toContain('Salmos 23:1-3 · ARA')
+
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+    await wrapper.find('button[aria-label="Abrir imagem 1 de 3"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('dialog').text()).toContain('Salmos 23:5 · ARA')
+    wrapper.unmount()
+  })
+
+  it('keeps the open modal when the next selection turns out to have no images', async () => {
+    const { wrapper, selectedVerses } = await mountGrid([1, 2, 3])
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+
+    index.mockResolvedValue([])
+    selectedVerses.value = [5]
+    await flushPromises()
+    await wrapper.find('button[aria-label="Abrir imagem 3 de 3"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(VERSE_IMAGES_DEBOUNCE_MS)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Nenhuma imagem para esta seleção.')
+    expect(wrapper.find('dialog').attributes('open')).toBeDefined()
+    expect(wrapper.find('dialog').text()).toContain('3 / 3')
     wrapper.unmount()
   })
 })
