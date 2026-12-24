@@ -36,6 +36,7 @@ Leitura da Bíblia — maior domínio do app. Inclui bootstrap de catálogo (ver
 | [Search and selector](./domains/bible/search-and-selector.md) | `SearchModal`, seletor lateral, atalho de teclado |
 | [Catalog and metadata](./domains/bible/catalog-and-metadata.md) | `book.ts`, stores de versão, bootstrap de livros |
 | [Reading history](./domains/bible/reading-history.md) | Histórico local, último capítulo |
+| [Verse images](./domains/bible/verse-images.md) | Imagens da YouVersion no versículo do dia e na seleção, modal de compartilhar |
 
 ### Home (`domains/home/`)
 

@@ -46,6 +46,16 @@ Usado em `Verse.vue`, `Title.vue`.
 - `getVersePlainText(versionId, n)` devolve o texto sem placeholders.
 - Livro/capítulo/seleção vêm do `useSelectedVersesContext()` ([Chapter reader](./chapter-reader.md#contextos-provideinject)).
 
+## Imagens da seleção — `VerseImageGrid`
+
+Abaixo dos botões de ação do painel, `VerseImageGrid` mostra as imagens da passagem selecionada no idioma da versão atual, e o clique abre o `VerseImageModal`.
+
+- `buildPassageId(book, chapter, verses)` (`app/utils/bible/passageId.ts`) monta `PSA.23.1` / `PSA.23.1-3`. Seleção salteada vira o intervalo que a cobre (1 e 3 → `1-3`), porque a YouVersion só aceita uma passagem por requisição; seleção vazia → `null`.
+- `useVerseImages` espera 300ms após a última mudança da seleção e cancela a requisição anterior. O bloco fica sempre visível, sem skeleton; sem arte, mostra um texto.
+- No `< lg`, a alça no topo do painel (`useBottomSheetExpansion`) expande o bottom sheet até `calc(100dvh - 4rem)` por toque ou arraste.
+
+Detalhes: [Verse images](./verse-images.md).
+
 ## Highlights
 
 - Service: `useVerseHighlightService` (localStorage)
@@ -81,5 +91,7 @@ stateDiagram-v2
 | Novo placeholder | `versePlaceholders.ts`, `useProcessedVerseParts` |
 | Painel seleção | `SelectedVerses.vue`, `useSelectedVerses` |
 | Comparar versões | `SelectedVersesCompareVersions.vue`, `useCompareChapterVersions` |
+| Imagens da seleção | `verse_images/VerseImageGrid.vue`, `useVerseImages`, `passageId.ts` |
+| Expandir painel `< lg` | `useBottomSheetExpansion`, `utils/bible/bottomSheet.ts` |
 | Highlight | `useVerseHighlightService`, UI de cores |
 | Tooltip ref | `VerseReference.vue` |

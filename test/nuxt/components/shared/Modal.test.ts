@@ -133,6 +133,15 @@ describe('SharedModal', () => {
       expect(dialog.find('h3').exists()).toBe(false)
     })
 
+    it('sets aria-labelledby from titleId when the title lives in the content', async () => {
+      const { dialog } = await mountModal(
+        { title: undefined, titleId: 'content-title-id' },
+        { default: '<h3 id="content-title-id">Título no conteúdo</h3>' },
+      )
+
+      expect(dialog.attributes('aria-labelledby')).toBe('content-title-id')
+    })
+
     it('renders a custom header slot instead of the title prop', async () => {
       const { dialog } = await mountModal(
         { title: 'Ignorado' },
