@@ -124,6 +124,11 @@ export function useBottomSheetExpansion(
     place(panel.value, dragHeight, drag.heights)
   }
 
+  const onTouchMove = (event: TouchEvent) => {
+    // Otherwise Chrome takes a fast release for a scroll fling and swallows the next tap, anywhere on the page.
+    if (dragged) event.preventDefault()
+  }
+
   const onPointerUp = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
 
@@ -165,6 +170,7 @@ export function useBottomSheetExpansion(
     toggle,
     onPointerDown,
     onPointerMove,
+    onTouchMove,
     onPointerUp,
     onPointerCancel,
     onClickCapture,

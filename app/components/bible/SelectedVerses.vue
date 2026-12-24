@@ -33,6 +33,7 @@ const {
   toggle: toggleExpanded,
   onPointerDown,
   onPointerMove,
+  onTouchMove,
   onPointerUp,
   onPointerCancel,
   onClickCapture,
@@ -163,6 +164,7 @@ const handleColorClick = (color: string) => {
       @click.capture="onClickCapture"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
+      @touchmove="onTouchMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerCancel"
     >

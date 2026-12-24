@@ -299,6 +299,20 @@ describe('useBottomSheetExpansion', () => {
     expect(offset(sheet)).toBe(EXPANDED - 436)
   })
 
+  it.each([
+    ['cancels the touch while dragging, so it does not end as a scroll fling', 400, true],
+    ['leaves the touch of a tap alone', 497, false],
+  ])('%s', async (_, toY, prevented) => {
+    const sheet = await mountExpansion()
+    sheet.onPointerDown(pointer('pointerdown', 500))
+    sheet.onPointerMove(pointer('pointermove', toY))
+
+    const touch = new Event('touchmove', { cancelable: true }) as TouchEvent
+    sheet.onTouchMove(touch)
+
+    expect(touch.defaultPrevented).toBe(prevented)
+  })
+
   describe('clicks', () => {
     it('stops the click that ends a drag, and only that one', async () => {
       const sheet = await mountExpansion()

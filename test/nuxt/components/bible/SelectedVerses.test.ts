@@ -193,6 +193,16 @@ describe('SelectedVerses', () => {
       wrapper.unmount()
     })
 
+    it('cancels the touch of a drag, so the next tap on a verse is not swallowed', async () => {
+      const { wrapper, header } = await dragHeader(700)
+
+      const touch = new Event('touchmove', { cancelable: true, bubbles: true })
+      header.element.dispatchEvent(touch)
+
+      expect(touch.defaultPrevented).toBe(true)
+      wrapper.unmount()
+    })
+
     it('goes back to the normal height, so its content can scroll to the end', async () => {
       const { wrapper, header, panel } = await dragHeader(480)
 
