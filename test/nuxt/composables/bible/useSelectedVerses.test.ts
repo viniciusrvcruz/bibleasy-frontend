@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { useSelectedVerses, type CopySelectedVersesParams } from '~/composables/bible/useSelectedVerses'
 import type { Verse } from '~/types/verse/Verse.type'
+import { VerseTitlePositionEnum, VerseTitleTypeEnum } from '~/types/verseTitle/verseTitle.schema'
 
 const verses: Verse[] = [
   { id: 1, number: 1, text: 'Primeiro{{r1}} versículo.' },
@@ -57,6 +58,17 @@ describe('useSelectedVerses', () => {
 
       expect(selectedVerses.value).toEqual([])
       expect(hasSelection.value).toBe(false)
+    })
+
+    it('toggles every verse of a block together', () => {
+      const { selectedVerses, toggleVerse } = useSelectedVerses()
+
+      toggleVerse(6)
+      toggleVerse([5, 6, 7])
+      expect(selectedVerses.value).toEqual([5, 6, 7])
+
+      toggleVerse([5, 6, 7])
+      expect(selectedVerses.value).toEqual([])
     })
 
     it('clears the selection', () => {
@@ -139,6 +151,42 @@ describe('useSelectedVerses', () => {
       expect(copied).toContain('\'[3] Terceiro versículo.\'')
       expect(copied).not.toContain('[4]')
       expect(copied).toContain('Gênesis 1:3 (ARA)')
+    })
+
+    it('copies a block once, with its full range', async () => {
+      const { copySelectedVerses, toggleVerse } = useSelectedVerses()
+
+      toggleVerse(4)
+      toggleVerse([5, 6, 7])
+
+      await copySelectedVerses(copyParams({
+        verses: [
+          { id: 4, number: 4, text: 'Quarto versículo.' },
+          { id: 5, number: 5, number_end: 7, text: 'Bloco de versículos.' },
+        ],
+      }))
+
+      const copied = writeText.mock.calls[0]![0]
+      expect(copied).toContain('\'[4] Quarto versículo. [5-7] Bloco de versículos.\'')
+      expect(copied).toContain('Gênesis 1:4-7 (ARA)')
+    })
+
+    it('copies the header of a table with its verse', async () => {
+      const { copySelectedVerses, toggleVerse } = useSelectedVerses()
+
+      toggleVerse([5, 6, 7])
+
+      await copySelectedVerses(copyParams({
+        verses: [{
+          id: 5,
+          number: 5,
+          number_end: 7,
+          text: 'Nomes:\n\n[[1]]Rúben: Elisur',
+          titles: [{ text: 'Tribo: Chefe', type: VerseTitleTypeEnum.TABLE_HEADER, position: VerseTitlePositionEnum.CUSTOM, slug: '1' }],
+        }],
+      }))
+
+      expect(writeText.mock.calls[0]![0]).toContain('\'[5-7] Nomes: Tribo: Chefe Rúben: Elisur\'')
     })
 
     it('returns false when the clipboard write fails', async () => {

@@ -6,6 +6,8 @@ import { verseTitleSchema } from '../verseTitle/verseTitle.schema'
 export const verseSchema = z.object({
   id: z.int(),
   number: z.int(),
+  number_end: z.int().nullish(),
+  prefix: z.string().nullish(),
   text: z.string(),
   references: z.array(verseReferenceSchema).optional(),
   titles: z.array(verseTitleSchema).optional(),

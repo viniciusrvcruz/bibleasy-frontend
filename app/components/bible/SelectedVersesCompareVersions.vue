@@ -26,7 +26,7 @@ const {
 
 const {
   getVersionState,
-  getVersePlainText,
+  getComparedVerses,
   loadVersion
 } = useCompareChapterVersions(
   () => bookAbbreviation.value,
@@ -248,16 +248,16 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
         <template v-else-if="getVersionState(version.id)?.status === 'loaded'">
           <div class="border-s-3 border-primary/40 ps-4 block leading-[1.9] indent-0 whitespace-pre-line wrap-break-word">
             <template
-              v-for="verseNumber in displayedVerseNumbers"
-              :key="verseNumber"
+              v-for="verse in getComparedVerses(version.id, displayedVerseNumbers)"
+              :key="verse.label"
             >
               <span
                 class="text-[0.8em] align-super leading-0 font-bold mx-1 text-base-content/50"
               >
-                {{ verseNumber }}
+                {{ verse.label }}
               </span>
               <span class="inline leading-[1.9] text-base-content">
-                {{ getVersePlainText(version.id, verseNumber) ?? '—' }}
+                {{ verse.text ?? '—' }}
               </span>
             </template>
           </div>

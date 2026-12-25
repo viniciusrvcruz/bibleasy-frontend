@@ -21,15 +21,25 @@ Usado em `Verse.vue`, `Title.vue`.
 
 `Verse.titles[]` com `position: 'start' | 'end'` → `BibleChapterTitle`.
 
+O tipo `table_header` é o cabeçalho de uma tabela dentro do versículo (ex.: `Tribo: Chefe` em Números 1, NTLH): sai em negrito, com a fonte do texto, e não é um título do capítulo. Dentro do versículo ele é inline (`<span>`), para a linha da seleção e o fundo do highlight também o cobrirem; antes do primeiro versículo, é um `<p>`.
+
 ### Cópia plain text
 
-`stripVersePlaceholders()` antes do clipboard.
+`getPlainVerseText(verse)` na cópia, na comparação de versões e no versículo do dia: tira os marcadores, mas mantém o texto de `table_header`, que faz parte do versículo. Os outros títulos ficam de fora.
+
+## Versículos agrupados
+
+Algumas versões (ex.: NTLH) juntam versículos num bloco: `number: 5`, `number_end: 16`. Helpers em `app/utils/bible/verseRange.ts`.
+
+- O elemento do bloco é `#v5`; um hash `#v9` foca o bloco que contém o 9.
+- Selecionar o bloco seleciona 5 a 16, então highlights e comparação continuam por número.
+- Nunca procure um versículo com `verse.number === n`: use `findVerseByNumber` ou `filterVersesInRange`.
 
 ## Seleção — `useSelectedVerses`
 
 | API | Descrição |
 |-----|-----------|
-| `toggleVerse(n)` | Toggle seleção |
+| `toggleVerse(n \| n[])` | Toggle seleção; um bloco passa todos os seus números |
 | `hasSelection` | Painel `BibleSelectedVerses` |
 | `formattedReference(book, chapter)` | Ex.: `João 3:16-18` |
 | `copySelectedVerses(params)` | Texto + ref + URL |
@@ -43,7 +53,7 @@ Usado em `Verse.vue`, `Title.vue`.
 - Busca o mesmo capítulo em outra versão sob demanda: `loadVersion(versionId)` via `chapterService.show` (imperativo, client).
 - Estado por versão: `loading` | `loaded` | `error` — a UI precisa tratar os três.
 - Não refaz fetch de versão já carregada ou em andamento.
-- `getVersePlainText(versionId, n)` devolve o texto sem placeholders.
+- `getComparedVerses(versionId, numbers)` devolve `{ label, text }` sem placeholders; um bloco agrupado aparece uma vez só, e versículo inexistente vem com `text: null`.
 - Livro/capítulo/seleção vêm do `useSelectedVersesContext()` ([Chapter reader](./chapter-reader.md#contextos-provideinject)).
 
 ## Imagens da seleção — `VerseImageGrid`

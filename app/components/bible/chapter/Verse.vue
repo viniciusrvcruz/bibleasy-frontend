@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Verse } from '~/types/verse/Verse.type'
 import { useProcessedVerseParts } from '~/composables/bible/useProcessedVerseParts'
+import { formatVerseNumber } from '~/utils/bible/verseRange'
 import { getContrastTextColor } from '~/utils/color'
 
 const props = defineProps<{
@@ -56,11 +57,13 @@ const onClick = (event: MouseEvent) => {
       :style="highlightColor ? { backgroundColor: highlightColor } : undefined"
       @click="onClick"
     >
+      <!-- e.g. the Hebrew letter that opens each stanza of Lamentations -->
+      <span v-if="verse.prefix" class="verse-prefix me-2">{{ verse.prefix }}</span>
       <span
         class="font-sans text-[0.7em] align-super leading-0 font-extrabold me-2 transition-colors duration-300 ease-out"
         :class="highlightColor ? contrastTextClass : 'text-base-content/60'"
       >
-        {{ verse.number }}
+        {{ formatVerseNumber(verse) }}
       </span>
       <div
         class="inline leading-(--reader-line-height,1.9) transition-colors duration-300 ease-out"
@@ -74,7 +77,6 @@ const onClick = (event: MouseEvent) => {
             v-else-if="part.type === 'title'"
             :title="part.title"
             :references="verse.references"
-            class="text-base-content"
           />
           <BibleChapterVerseReference
             v-else-if="part.type === 'reference'"

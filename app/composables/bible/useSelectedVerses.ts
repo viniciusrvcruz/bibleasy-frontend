@@ -1,5 +1,6 @@
 import type { Verse } from '~/types/verse/Verse.type'
-import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText } from '~/utils/bible/versePlaceholders'
+import { formatVerseNumber, getVerseNumbers } from '~/utils/bible/verseRange'
 
 export interface CopySelectedVersesParams {
   verses: Verse[]
@@ -46,12 +47,13 @@ export function useSelectedVerses() {
 
   const hasSelection = computed(() => selectedVerses.value.length > 0)
 
-  const toggleVerse = (verseNumber: number) => {
+  // Verses grouped in one block are toggled together
+  const toggleVerse = (verseNumbers: number | number[]) => {
+    const numbers = [verseNumbers].flat()
     const set = new Set(selectedVerses.value)
+    const isSelected = numbers.every(number => set.has(number))
 
-    set.has(verseNumber)
-      ? set.delete(verseNumber)
-      : set.add(verseNumber)
+    numbers.forEach(number => isSelected ? set.delete(number) : set.add(number))
 
     selectedVerses.value = Array.from(set).sort((a, b) => a - b)
   }
@@ -79,18 +81,13 @@ export function useSelectedVerses() {
       versionAbbreviation,
     } = params
 
-    const versesMap = new Map(verses.map((v) => [v.number, v.text]))
-    const orderedNumbers = selectedVerses.value
-      .filter((num) => versesMap.has(num))
-      .sort((a, b) => a - b)
+    const versesToCopy = verses
+      .filter((verse) => selectedVersesSet.value.has(verse.number))
+      .sort((a, b) => a.number - b.number)
 
-    const verseRangeStr = formatVerseReference(orderedNumbers)
-    const verseTexts = orderedNumbers
-      .map((num) => {
-        const rawText = versesMap.get(num)!
-        const plainText = stripVersePlaceholders(rawText)
-        return `[${num}] ${plainText}`
-      })
+    const verseRangeStr = formatVerseReference(versesToCopy.flatMap(getVerseNumbers))
+    const verseTexts = versesToCopy
+      .map((verse) => `[${formatVerseNumber(verse)}] ${getPlainVerseText(verse)}`)
       .join(' ')
 
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bibleasy.com'
