@@ -3,7 +3,8 @@ import type { Version } from '~/types/version/Version.type'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import { chapterResourcePath } from '~/composables/services/useChapterService'
 import { useVerseOfTheDay } from '~/composables/bible/useVerseOfTheDay'
-import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText } from '~/utils/bible/versePlaceholders'
+import { filterVersesInRange } from '~/utils/bible/verseRange'
 import { useBookService } from '~/composables/services/useBookService'
 import { useVerseImages } from '~/composables/bible/useVerseImages'
 import VerseImageModal from '~/components/bible/verse_images/VerseImageModal.vue'
@@ -54,11 +55,9 @@ const { data: chapter, status, error } = useAsyncData<Chapter>(
 const verseText = computed(() => {
   if (!chapter.value) return ''
 
-  const verses = chapter.value.verses.filter(
-    (verse) => verse.number >= parsedPassage.startVerse && verse.number <= parsedPassage.endVerse
-  )
+  const verses = filterVersesInRange(chapter.value.verses, parsedPassage.startVerse, parsedPassage.endVerse)
 
-  return stripVersePlaceholders(verses.map((verse) => verse.text).join(' '))
+  return verses.map(getPlainVerseText).join(' ')
 })
 
 const verseReference = computed(() => {

@@ -15,6 +15,7 @@ import { useHideOnScroll } from '~/composables/bible/useHideOnScroll'
 import { useChapterKeyboardNavigation } from '~/composables/bible/useChapterKeyboardNavigation'
 import { useReaderTypography } from '~/composables/bible/useReaderTypography'
 import { useChapterScrollFocus } from '~/composables/bible/useChapterScrollFocus'
+import { findVerseByNumber, getVerseNumbers } from '~/utils/bible/verseRange'
 
 const props = defineProps<{
   chapter: Chapter,
@@ -48,6 +49,13 @@ const verseNumber = computed(() => {
   if (!route.hash) return null
 
   return parseInt(route.hash.slice(2))
+})
+
+// #v9 focuses the block 5-16, whose element is #v5
+const focusTargetNumber = computed(() => {
+  if (!verseNumber.value) return null
+
+  return findVerseByNumber(props.chapter.verses, verseNumber.value)?.number ?? verseNumber.value
 })
 
 // Returns the index of the current chapter
@@ -127,7 +135,7 @@ const {
   handleVerseFocus,
   focusVerseByNumber,
   clearFocus
-} = useVerseFocus(chapterContainerRef, verseNumber, clearHash)
+} = useVerseFocus(chapterContainerRef, focusTargetNumber, clearHash)
 
 const {
   selectedVerses,
@@ -306,7 +314,7 @@ provideVerseFocusContext({
                 :is-focused="verse.number === focusedVerseNumber"
                 :is-selected="selectedVersesSet.has(verse.number)"
                 :highlight-color="getVerseHighlightColor(verse.number)"
-                @toggle-select="toggleVerse(verse.number)"
+                @toggle-select="toggleVerse(getVerseNumbers(verse))"
               />
 
               <!-- Titles with position "end" appear after the verse -->

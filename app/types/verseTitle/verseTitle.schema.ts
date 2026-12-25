@@ -3,6 +3,7 @@ import { z } from 'zod'
 export enum VerseTitleTypeEnum {
   SECTION = 'section',
   REFERENCE = 'reference',
+  TABLE_HEADER = 'table_header',
 }
 
 export enum VerseTitlePositionEnum {

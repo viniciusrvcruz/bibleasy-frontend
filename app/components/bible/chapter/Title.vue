@@ -13,15 +13,32 @@ const { processedText } = useProcessedVerseParts(
   () => props.title.text,
   () => props.references,
 )
+
+// Inside a verse the table header must stay inline: the selection line and the highlight
+// of the verse are drawn on an inline box, which skips block children.
+const isInline = computed(() =>
+  props.title.type === VerseTitleTypeEnum.TABLE_HEADER && props.title.position === VerseTitlePositionEnum.CUSTOM
+)
+
+const tag = computed(() => {
+  if (isInline.value) return 'span'
+
+  // A table header labels the lines below it, so it is not a heading of the chapter.
+  return props.title.type === VerseTitleTypeEnum.TABLE_HEADER ? 'p' : 'h2'
+})
 </script>
 
 <template>
-  <h2
+  <component
+    :is="tag"
     :class="[
       `${title.position !== VerseTitlePositionEnum.CUSTOM ? 'mb-[1em] mt-[1.3em]' : 'mb-0'}`,
       {'text-[1.15em] font-bold': title.type === VerseTitleTypeEnum.SECTION},
       // Reference lines read as part of the text, so they keep the reader's font.
       {'font-[inherit] tracking-normal text-[0.850em] font-bold italic': title.type === VerseTitleTypeEnum.REFERENCE},
+      {'font-bold': title.type === VerseTitleTypeEnum.TABLE_HEADER},
+      // The highlight does not cover a block, so its contrast color must not reach it.
+      {'text-base-content': !isInline},
     ]"
   >
     <template v-for="(part, index) in processedText" :key="index">
@@ -33,5 +50,6 @@ const { processedText } = useProcessedVerseParts(
         :reference="part.reference"
       />
     </template>
-  </h2>
+    <br v-if="isInline">
+  </component>
 </template>

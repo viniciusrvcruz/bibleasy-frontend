@@ -1,13 +1,19 @@
 import type { BookAbbreviationType } from '~/utils/bible/book'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import { useChapterService } from '~/composables/services/useChapterService'
-import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText } from '~/utils/bible/versePlaceholders'
+import { findVerseByNumber, formatVerseNumber } from '~/utils/bible/verseRange'
 import { trackChapterView } from '~/utils/bible/chapterViewTracking'
 
 export type VersionChapterState =
   | { status: 'loading' }
   | { status: 'loaded'; chapter: Chapter }
   | { status: 'error' }
+
+export interface ComparedVerse {
+  label: string
+  text: string | null
+}
 
 export function useCompareChapterVersions(
   book: MaybeRefOrGetter<BookAbbreviationType>,
@@ -41,20 +47,27 @@ export function useCompareChapterVersions(
       })
   }
 
-  const getVersePlainText = (versionId: number, verseNumber: number): string | null => {
+  // Several of the numbers may belong to one block of the version, which is listed only once
+  const getComparedVerses = (versionId: number, verseNumbers: number[]): ComparedVerse[] => {
     const state = chaptersByVersionId.get(versionId)
-    if (state?.status !== 'loaded') return null
+    if (state?.status !== 'loaded') return []
 
-    const verse = state.chapter.verses.find(verse => verse.number === verseNumber)
-    if (!verse) return null
+    const compared = new Map<string, ComparedVerse>()
 
-    return stripVersePlaceholders(verse.text)
+    for (const number of verseNumbers) {
+      const verse = findVerseByNumber(state.chapter.verses, number)
+      const label = verse ? formatVerseNumber(verse) : String(number)
+
+      compared.set(label, { label, text: verse ? getPlainVerseText(verse) : null })
+    }
+
+    return [...compared.values()]
   }
 
   return {
     chaptersByVersionId,
     getVersionState,
     loadVersion,
-    getVersePlainText,
+    getComparedVerses,
   }
 }
