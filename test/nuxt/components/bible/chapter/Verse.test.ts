@@ -40,3 +40,21 @@ describe('BibleChapterVerse selection underline', () => {
     expect(content.classes()).not.toContain('border-dotted')
   })
 })
+
+describe('BibleChapterVerse prefix', () => {
+  it('shows the prefix before the verse number', async () => {
+    const wrapper = await mountSuspended(BibleChapterVerse, {
+      props: { verse: { ...verse, prefix: 'Bete —' }, isFocused: false },
+    })
+
+    expect(wrapper.text().replace(/\s+/g, ' ')).toMatch(/^Bete — ?4 ?Nele estava a vida/)
+  })
+
+  it.each([null, undefined])('renders nothing before the number when the prefix is %s', async (prefix) => {
+    const wrapper = await mountSuspended(BibleChapterVerse, {
+      props: { verse: { ...verse, prefix }, isFocused: false },
+    })
+
+    expect(wrapper.find('.verse-prefix').exists()).toBe(false)
+  })
+})

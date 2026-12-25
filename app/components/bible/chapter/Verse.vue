@@ -56,6 +56,8 @@ const onClick = (event: MouseEvent) => {
       :style="highlightColor ? { backgroundColor: highlightColor } : undefined"
       @click="onClick"
     >
+      <!-- e.g. the Hebrew letter that opens each stanza of Lamentations -->
+      <span v-if="verse.prefix" class="verse-prefix me-2">{{ verse.prefix }}</span>
       <span
         class="font-sans text-[0.7em] align-super leading-0 font-extrabold me-2 transition-colors duration-300 ease-out"
         :class="highlightColor ? contrastTextClass : 'text-base-content/60'"
