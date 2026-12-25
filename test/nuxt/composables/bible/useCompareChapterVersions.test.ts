@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useCompareChapterVersions } from '~/composables/bible/useCompareChapterVersions'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import type { BookAbbreviationType } from '~/utils/bible/book'
+import { VerseTitlePositionEnum, VerseTitleTypeEnum } from '~/types/verseTitle/verseTitle.schema'
 import { trackChapterView } from '~/utils/bible/chapterViewTracking'
 
 const show = vi.fn<(book: BookAbbreviationType, chapter: number, versionId: number) => Promise<Chapter>>()
@@ -226,6 +227,24 @@ describe('useCompareChapterVersions', () => {
         { label: '99', text: null },
       ])
       expect(getComparedVerses(8, [17])).toEqual([{ label: '17', text: 'Versão 8' }])
+    })
+
+    it('includes the header of a table', async () => {
+      show.mockImplementation(async (_book, _chapter, versionId) => ({
+        ...createChapter(versionId),
+        verses: [{
+          id: 1,
+          number: 5,
+          text: '[[1]]Rúben: Elisur',
+          titles: [{ text: 'Tribo: Chefe', type: VerseTitleTypeEnum.TABLE_HEADER, position: VerseTitlePositionEnum.CUSTOM, slug: '1' }],
+        }],
+      }))
+      const { getComparedVerses, loadVersion } = useCompareChapterVersions('jhn', 3)
+
+      loadVersion(7)
+      await flushPromises()
+
+      expect(getComparedVerses(7, [5])).toEqual([{ label: '5', text: 'Tribo: Chefe Rúben: Elisur' }])
     })
 
     it('lists a block once when several of its verses are compared', async () => {

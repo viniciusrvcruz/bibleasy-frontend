@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { stripVersePlaceholders, VERSE_PLACEHOLDER_PATTERNS } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText, stripVersePlaceholders, VERSE_PLACEHOLDER_PATTERNS } from '~/utils/bible/versePlaceholders'
+import { VerseTitlePositionEnum, VerseTitleTypeEnum } from '~/types/verseTitle/verseTitle.schema'
 
 describe('stripVersePlaceholders', () => {
   it('returns plain text untouched', () => {
@@ -29,6 +30,33 @@ describe('stripVersePlaceholders', () => {
 
   it('keeps markers that are not valid placeholders', () => {
     expect(stripVersePlaceholders('a {{}} b [[]] c {single}')).toBe('a {{}} b [[]] c {single}')
+  })
+})
+
+describe('getPlainVerseText', () => {
+  function title(type: VerseTitleTypeEnum, slug: string, text: string) {
+    return { type, slug, text, position: VerseTitlePositionEnum.CUSTOM }
+  }
+
+  it('keeps table headers in their place and leaves other titles out', () => {
+    expect(getPlainVerseText({
+      text: 'Nomes:\n\n[[1]]\n[[2]]Rúben: Elisur{{3}}\n',
+      titles: [
+        title(VerseTitleTypeEnum.SECTION, '1', 'Os chefes'),
+        title(VerseTitleTypeEnum.TABLE_HEADER, '2', 'Tribo: Chefe'),
+      ],
+    })).toBe('Nomes: Tribo: Chefe Rúben: Elisur')
+  })
+
+  it('removes the references of a table header', () => {
+    expect(getPlainVerseText({
+      text: '[[1]]Rúben',
+      titles: [title(VerseTitleTypeEnum.TABLE_HEADER, '1', 'Tribo: Chefe{{2}}')],
+    })).toBe('Tribo: Chefe Rúben')
+  })
+
+  it('works without titles', () => {
+    expect(getPlainVerseText({ text: '[[1]]No princípio{{2}}' })).toBe('No princípio')
   })
 })
 

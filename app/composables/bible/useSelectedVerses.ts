@@ -1,5 +1,5 @@
 import type { Verse } from '~/types/verse/Verse.type'
-import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText } from '~/utils/bible/versePlaceholders'
 import { formatVerseNumber, getVerseNumbers } from '~/utils/bible/verseRange'
 
 export interface CopySelectedVersesParams {
@@ -87,7 +87,7 @@ export function useSelectedVerses() {
 
     const verseRangeStr = formatVerseReference(versesToCopy.flatMap(getVerseNumbers))
     const verseTexts = versesToCopy
-      .map((verse) => `[${formatVerseNumber(verse)}] ${stripVersePlaceholders(verse.text)}`)
+      .map((verse) => `[${formatVerseNumber(verse)}] ${getPlainVerseText(verse)}`)
       .join(' ')
 
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bibleasy.com'

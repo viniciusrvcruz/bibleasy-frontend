@@ -77,7 +77,6 @@ const onClick = (event: MouseEvent) => {
             v-else-if="part.type === 'title'"
             :title="part.title"
             :references="verse.references"
-            class="text-base-content"
           />
           <BibleChapterVerseReference
             v-else-if="part.type === 'reference'"

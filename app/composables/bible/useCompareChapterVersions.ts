@@ -1,7 +1,7 @@
 import type { BookAbbreviationType } from '~/utils/bible/book'
 import type { Chapter } from '~/types/chapter/Chapter.type'
 import { useChapterService } from '~/composables/services/useChapterService'
-import { stripVersePlaceholders } from '~/utils/bible/versePlaceholders'
+import { getPlainVerseText } from '~/utils/bible/versePlaceholders'
 import { findVerseByNumber, formatVerseNumber } from '~/utils/bible/verseRange'
 import { trackChapterView } from '~/utils/bible/chapterViewTracking'
 
@@ -58,7 +58,7 @@ export function useCompareChapterVersions(
       const verse = findVerseByNumber(state.chapter.verses, number)
       const label = verse ? formatVerseNumber(verse) : String(number)
 
-      compared.set(label, { label, text: verse ? stripVersePlaceholders(verse.text) : null })
+      compared.set(label, { label, text: verse ? getPlainVerseText(verse) : null })
     }
 
     return [...compared.values()]

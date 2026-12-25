@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import BibleChapterVerse from '~/components/bible/chapter/Verse.vue'
 import type { Verse } from '~/types/verse/Verse.type'
+import { VerseTitlePositionEnum, VerseTitleTypeEnum } from '~/types/verseTitle/verseTitle.schema'
 
 const verse: Verse = {
   id: 1,
@@ -56,6 +57,42 @@ describe('BibleChapterVerse prefix', () => {
     })
 
     expect(wrapper.find('.verse-prefix').exists()).toBe(false)
+  })
+})
+
+describe('BibleChapterVerse titles', () => {
+  function mountWithTitle(type: VerseTitleTypeEnum, position = VerseTitlePositionEnum.CUSTOM) {
+    return mountSuspended(BibleChapterVerse, {
+      props: {
+        verse: {
+          ...verse,
+          text: '[[1]]Rúben: Elisur',
+          titles: [{ text: 'Tribo: Chefe', type, position, slug: '1' }],
+        },
+        isFocused: false,
+        highlightColor: '#FFFF00',
+      },
+    })
+  }
+
+  it('lets a table header follow the contrast color of the highlight', async () => {
+    const wrapper = await mountWithTitle(VerseTitleTypeEnum.TABLE_HEADER)
+
+    expect(wrapper.find('span.font-bold').text()).toBe('Tribo: Chefe')
+    expect(wrapper.find('span.font-bold').classes()).not.toContain('text-base-content')
+  })
+
+  it('keeps the page color on a section title, which the highlight does not cover', async () => {
+    const wrapper = await mountWithTitle(VerseTitleTypeEnum.SECTION)
+
+    expect(wrapper.find('h2').classes()).toContain('text-base-content')
+  })
+
+  it('keeps the page color on a table header rendered as a block, which the highlight does not cover', async () => {
+    const wrapper = await mountWithTitle(VerseTitleTypeEnum.TABLE_HEADER, VerseTitlePositionEnum.START)
+
+    expect(wrapper.find('p').text()).toBe('Tribo: Chefe')
+    expect(wrapper.find('p').classes()).toContain('text-base-content')
   })
 })
 
