@@ -21,6 +21,8 @@ Usado em `Verse.vue`, `Title.vue`.
 
 `Verse.titles[]` com `position: 'start' | 'end'` → `BibleChapterTitle`.
 
+O tipo `table_header` é o cabeçalho de uma tabela dentro do versículo (ex.: `Tribo: Chefe` em Números 1, NTLH): sai em negrito, com a fonte do texto, e como `<p>`, porque não é um título do capítulo.
+
 ### Cópia plain text
 
 `stripVersePlaceholders()` antes do clipboard.

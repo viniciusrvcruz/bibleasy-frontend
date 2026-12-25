@@ -13,15 +13,20 @@ const { processedText } = useProcessedVerseParts(
   () => props.title.text,
   () => props.references,
 )
+
+// A table header labels the lines below it, so it is not a heading of the chapter.
+const tag = computed(() => props.title.type === VerseTitleTypeEnum.TABLE_HEADER ? 'p' : 'h2')
 </script>
 
 <template>
-  <h2
+  <component
+    :is="tag"
     :class="[
       `${title.position !== VerseTitlePositionEnum.CUSTOM ? 'mb-[1em] mt-[1.3em]' : 'mb-0'}`,
       {'text-[1.15em] font-bold': title.type === VerseTitleTypeEnum.SECTION},
       // Reference lines read as part of the text, so they keep the reader's font.
       {'font-[inherit] tracking-normal text-[0.850em] font-bold italic': title.type === VerseTitleTypeEnum.REFERENCE},
+      {'font-bold': title.type === VerseTitleTypeEnum.TABLE_HEADER},
     ]"
   >
     <template v-for="(part, index) in processedText" :key="index">
@@ -33,5 +38,5 @@ const { processedText } = useProcessedVerseParts(
         :reference="part.reference"
       />
     </template>
-  </h2>
+  </component>
 </template>
