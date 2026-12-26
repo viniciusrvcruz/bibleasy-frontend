@@ -2,6 +2,7 @@
 import type { VerseSelection } from '~/types/verse/Verse.type'
 import type { BookAbbreviationType } from '~/utils/bible/book'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
+import { useCloseWatcher } from '~/composables/useCloseWatcher'
 
 defineProps<{
   currentBook?: BookAbbreviationType | null
@@ -13,6 +14,11 @@ const { isFullscreen } = useFullscreen()
 const isOpen = ref(false)
 const lgBreakpoint = ref<MediaQueryList | null>(null)
 const verseSelectorRef = ref<{ scrollToCurrentBook: () => void } | null>(null)
+
+useCloseWatcher({
+  enabled: () => isOpen.value,
+  onClose: () => { isOpen.value = false },
+})
 
 watch(isOpen, (value) => {
   if (!value) return

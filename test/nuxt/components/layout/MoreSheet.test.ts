@@ -59,6 +59,16 @@ describe('LayoutMoreSheet', () => {
     wrapper.unmount()
   })
 
+  it('keeps Escape from also closing what is behind the sheet', async () => {
+    const { wrapper } = await mountSheet()
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    wrapper.find(closeSelector).element.dispatchEvent(escape)
+
+    expect(escape.defaultPrevented).toBe(true)
+    wrapper.unmount()
+  })
+
   it('closes when the screen grows to lg, where the sheet is hidden', async () => {
     const { wrapper, sheet } = await mountSheet()
 

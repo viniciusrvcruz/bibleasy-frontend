@@ -57,7 +57,7 @@ defineExpose({
     role="dialog"
     aria-labelledby="more-menu-title"
     :aria-modal="isOpen"
-    @keydown.esc="close"
+    @keydown.esc.prevent="close"
   >
     <div class="modal-box rounded-t-sheet bg-ground p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:mb-[calc(1rem+env(safe-area-inset-bottom))] tablet:max-w-md tablet:rounded-sheet tablet:pb-3">
       <div class="flex items-center justify-between gap-2 p-2">
