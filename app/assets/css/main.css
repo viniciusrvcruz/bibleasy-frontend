@@ -122,7 +122,7 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
 .hide-on-scroll-compact-footer-slot {
   transform: translateY(100%);
   pointer-events: none;
-  /* Out of the tab order: focusing it off-screen would scroll the reader's overflow-hidden box. */
+  /* Out of the tab order while off-screen. */
   visibility: hidden;
   transition: transform 300ms ease-out, visibility 0s linear 300ms;
 }

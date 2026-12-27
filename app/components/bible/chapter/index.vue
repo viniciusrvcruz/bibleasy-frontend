@@ -241,9 +241,10 @@ provideVerseFocusContext({
     class="flex-1 flex flex-col lg:flex-row lg:gap-3 overflow-hidden lg:sticky bg-ground"
     :class="{'h-screen-header top-header lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
   >
-    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge -->
+    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge.
+         clip, not hidden: scrollIntoView would scroll a hidden box to the off-screen compact footer, shifting the whole sheet up -->
     <div
-      class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100 lg:rounded-sheet"
+      class="flex-1 flex flex-col overflow-clip relative min-h-0 min-w-0 bg-base-100 lg:rounded-sheet"
       :class="{'mx-2 mt-2 rounded-t-sheet lg:mx-0 lg:mt-0': !isFullscreen}"
     >
       <!-- Only chapter text scrolls; header stays sticky inside, footer chrome sits below -->
