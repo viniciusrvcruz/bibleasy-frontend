@@ -6,6 +6,7 @@ import { VerseTitlePositionEnum } from '~/types/verseTitle/verseTitle.schema'
 import { useVerseFocus } from '~/composables/bible/useVerseFocus'
 import { useSelectedVerses } from '~/composables/bible/useSelectedVerses'
 import { provideSelectedVersesContext } from '~/composables/bible/useSelectedVersesContext'
+import { useVerseSelectorContext } from '~/composables/bible/useVerseSelectorContext'
 import { provideVerseFocusContext } from '~/composables/bible/useVerseFocusContext'
 import { useVerseHighlights } from '~/composables/bible/useVerseHighlights'
 import { useChapterHistory } from '~/composables/bible/useChapterHistory'
@@ -27,6 +28,7 @@ const { goToChapter, getChapterUrl } = useNavigateToBible()
 const versionStore = useVersionStore()
 const { addToHistory } = useChapterHistory()
 const { isFullscreen } = useFullscreen()
+const { openVerseSelector } = useVerseSelectorContext()
 
 const chapterContainerRef = ref<HTMLElement | null>(null)
 const { reset: resetHideOnScroll } = useHideOnScroll(chapterContainerRef)
@@ -239,9 +241,10 @@ provideVerseFocusContext({
     class="flex-1 flex flex-col lg:flex-row lg:gap-3 overflow-hidden lg:sticky bg-ground"
     :class="{'h-screen-header top-header lg:px-3 lg:pb-3 hide-on-scroll-reader-column': !isFullscreen}"
   >
-    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge -->
+    <!-- Below sm the sheet's mx-2 comes out of the text padding (px-3), so the text keeps its distance from the edge.
+         clip, not hidden: scrollIntoView would scroll a hidden box to the off-screen compact footer, shifting the whole sheet up -->
     <div
-      class="flex-1 flex flex-col overflow-hidden relative min-h-0 bg-base-100 lg:rounded-sheet"
+      class="flex-1 flex flex-col overflow-clip relative min-h-0 min-w-0 bg-base-100 lg:rounded-sheet"
       :class="{'mx-2 mt-2 rounded-t-sheet lg:mx-0 lg:mt-0': !isFullscreen}"
     >
       <!-- Only chapter text scrolls; header stays sticky inside, footer chrome sits below -->
@@ -342,15 +345,16 @@ provideVerseFocusContext({
 
       <div class="hide-on-scroll-compact-footer-slot absolute inset-x-0 bottom-0 z-2 lg:hidden">
         <div class="border-t border-base-200 bg-base-100 px-5 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
-          <label
-            for="select_verse_modal"
-            class="flex justify-center cursor-pointer py-1"
+          <button
+            type="button"
+            class="flex w-full justify-center cursor-pointer py-1"
             aria-label="Selecionar versículo"
+            @click="openVerseSelector"
           >
             <span class="font-display text-lg font-bold text-base-content/70">
               {{ bookName }} {{ chapter.number }}
             </span>
-          </label>
+          </button>
         </div>
       </div>
 
@@ -366,13 +370,14 @@ provideVerseFocusContext({
           <Icon icon="chevron_left" :size="28" />
         </RouterLink>
 
-        <label
-          for="select_verse_modal"
+        <button
+          type="button"
           class="btn btn-ghost h-14 flex-1 border-0 px-2 font-display text-lg font-bold hover:bg-base-300/60"
           aria-label="Selecionar versículo"
+          @click="openVerseSelector"
         >
           {{ bookName }} {{ chapter.number }}
-        </label>
+        </button>
 
         <RouterLink
           v-if="nextChapterLink"

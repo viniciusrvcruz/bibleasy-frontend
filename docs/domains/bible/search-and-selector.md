@@ -40,7 +40,8 @@ Setas `←` / `→` são do leitor de capítulo, não da busca — mapa completo
 
 `app/components/bible/verse_selector/`
 
-- Painel lateral (desktop) / drawer (mobile) na page do capítulo
+- `lg+`: coluna lateral na page do capítulo. `< lg`: `<dialog>`, aberto pelos botões do leitor com `useVerseSelectorContext().openVerseSelector()` (o provider é a page)
+- Cada um tem a sua instância de `BibleVerseSelector`; a do `<dialog>` só é montada na primeira abertura
 - Navegação por livro e capítulo usando `versionStore.currentVersionBooks`
 - Complementa SearchModal — mesma fonte de dados (catálogo)
 

@@ -122,13 +122,17 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
 .hide-on-scroll-compact-footer-slot {
   transform: translateY(100%);
   pointer-events: none;
-  transition: transform 300ms ease-out;
+  /* Out of the tab order while off-screen. */
+  visibility: hidden;
+  transition: transform 300ms ease-out, visibility 0s linear 300ms;
 }
 
 @media (max-width: 1023px) {
   html.reader-chrome-hidden .hide-on-scroll-compact-footer-slot {
     transform: none;
     pointer-events: auto;
+    visibility: visible;
+    transition: transform 300ms ease-out;
   }
 }
 
@@ -162,6 +166,7 @@ html.reader-chrome-hidden .hide-on-scroll-chapter-header {
   .hide-on-scroll-nav,
   .hide-on-scroll-bottom-nav,
   .hide-on-scroll-compact-footer-slot,
+  html.reader-chrome-hidden .hide-on-scroll-compact-footer-slot,
   html.reader-chrome-hidden .hide-on-scroll-nav {
     transition: none;
   }

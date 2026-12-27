@@ -67,6 +67,7 @@ Todos os atalhos do app, em um lugar só. Listeners em `window` (ou no próprio 
 | `→` | Próximo capítulo | `/bible/[reference]` | `useChapterKeyboardNavigation` |
 | `↑` `↓` `PageUp` `PageDown` `Espaço` `Home` `End` | Rolam o capítulo (comportamento nativo; depende do foco no container) | `/bible/[reference]` | `useChapterScrollFocus` |
 | `←` / `→` | Imagem anterior / próxima (circular) | Modal de imagens de versículos aberto, inclusive na tela cheia (listener no `<dialog>`) | `VerseImageModal` |
+| `Esc` | Limpa a seleção e fecha o painel de versículos | `< lg`, com o painel aberto e nenhum modal, popover ou "Mais" por cima | `useCloseWatcher` em `SelectedVerses` |
 
 Guardas que todo atalho global precisa ter:
 
@@ -74,6 +75,16 @@ Guardas que todo atalho global precisa ter:
 2. Ignorar com Ctrl/Alt/Shift/Meta — não sequestrar atalhos do navegador.
 3. Ignorar com modal aberto, quando a tecla tem efeito fora do modal — `isModalOpen()` (`app/utils/helpers.ts`).
 4. Não colidir com teclas desta tabela, e adicionar a nova linha aqui.
+
+## Botão voltar do celular
+
+No Android, o botão (ou gesto) de voltar fecha um `<dialog>` aberto em vez de voltar uma página. Para um elemento que não é `<dialog>` ter o mesmo comportamento, use `useCloseWatcher({ enabled, onClose })` (`app/composables/useCloseWatcher.ts`), como o painel de versículos selecionados.
+
+- Usa a API `CloseWatcher` do navegador: o que abriu por último fecha primeiro, e o `Esc` também conta como pedido de fechar. Não cria entrada no histórico, então não interfere no `vue-router`.
+- O navegador não conhece os modais DaisyUI de checkbox nem os `Popover` do PrimeVue. Um que possa abrir por cima de algo com `useCloseWatcher` precisa do seu próprio; senão, o pedido fecha o que está atrás dele. Também precisa cancelar o `Esc` que ele mesmo trata, porque o navegador só escolhe quem fechar depois do `keydown`, quando ele já fechou:
+  - **"Mais":** `useCloseWatcher` + `preventDefault` no `Esc`, que ignora quando um popover aberto por cima já o tratou.
+  - **`Popover` do PrimeVue:** `usePopoverCloseWatcher({ isOpen, onClose })` (`app/composables/usePopoverCloseWatcher.ts`), que faz as duas coisas. Com um `<dialog>` aberto por cima do popover, o `Esc` fica para o dialog.
+- Onde a API não existe (Safari), voltar continua navegando.
 
 ## SEO global
 

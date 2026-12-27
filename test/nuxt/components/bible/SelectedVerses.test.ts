@@ -223,6 +223,41 @@ describe('SelectedVerses', () => {
       wrapper.unmount()
     })
 
+    it('moves the panel with a finger on its content', async () => {
+      const { wrapper, translate } = await dragHeader(500)
+      const grid = wrapper.find('[data-testid="verse-image-grid"]')
+
+      await grid.trigger('pointerdown', { clientY: 700, pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch' })
+      await grid.trigger('pointermove', { clientY: 750, pointerId: 1 })
+
+      expect(translate()).toBe('0 450px')
+      wrapper.unmount()
+    })
+
+    it('clears the selection with the back button, only while it is a bottom sheet', async () => {
+      const watchers: EventTarget[] = []
+      vi.stubGlobal('CloseWatcher', class extends EventTarget {
+        constructor() {
+          super()
+          watchers.push(this)
+        }
+
+        destroy() {}
+      })
+      const props = { referenceLabel: 'Salmos 23:1-3', copyFn: async () => true }
+
+      const wrapper = await mountSuspended(SelectedVerses, { props })
+      watchers[0]!.dispatchEvent(new Event('close'))
+      expect(wrapper.emitted('clear')).toHaveLength(1)
+      wrapper.unmount()
+
+      screen.isLarge = true
+      const largeWrapper = await mountSuspended(SelectedVerses, { props })
+      expect(watchers).toHaveLength(1)
+      largeWrapper.unmount()
+      vi.unstubAllGlobals()
+    })
+
     it('does not drag on large screens', async () => {
       screen.isLarge = true
       const { wrapper, translate } = await dragHeader(300)

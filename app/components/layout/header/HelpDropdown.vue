@@ -1,5 +1,14 @@
 <script setup lang="ts">
+import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
+
 const popover = ref()
+const isOpen = ref(false)
+
+usePopoverCloseWatcher({
+  isOpen: () => isOpen.value,
+  onClose: () => popover.value.hide(),
+})
+
 const supportModal = useSupportModal()
 
 const toggle = (event: Event) => {
@@ -16,7 +25,7 @@ defineExpose({ toggle })
 
 <template>
   <div>
-    <Popover ref="popover">
+    <Popover ref="popover" @show="isOpen = true" @hide="isOpen = false">
       <div class="w-80 p-2 space-y-1.5 text-base-content">
         <button
           type="button"

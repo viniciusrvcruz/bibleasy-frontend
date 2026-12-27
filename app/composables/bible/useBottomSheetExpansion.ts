@@ -22,20 +22,30 @@ const sheetHeights = () => {
 }
 
 interface BottomSheetExpansionOptions {
+  scrollArea: Readonly<ShallowRef<HTMLElement | null>>
   enabled: () => boolean
   onDismiss: () => void
 }
 
 export function useBottomSheetExpansion(
   panel: Readonly<ShallowRef<HTMLElement | null>>,
-  { enabled, onDismiss }: BottomSheetExpansionOptions,
+  { scrollArea, enabled, onDismiss }: BottomSheetExpansionOptions,
 ) {
   const isExpanded = ref(false)
   const phase = ref<BottomSheetPhase>('resting')
 
-  let drag: { pointerId: number, startY: number, startHeight: number, heights: BottomSheetHeights } | null = null
+  let drag: {
+    pointerId: number
+    startX: number
+    startY: number
+    startHeight: number
+    heights: BottomSheetHeights
+    inScrollArea: boolean
+    isMoving: boolean
+    target: Element | null
+  } | null = null
   let samples: Array<{ y: number, time: number }> = []
-  let dragged = false
+  let blocksNextClick = false
   let dragHeight = 0
   let lastMove = 0
 
@@ -91,22 +101,51 @@ export function useBottomSheetExpansion(
     return (last.y - first.y) / (last.time - first.time)
   }
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0) return
+  const endDrag = () => {
+    drag?.target?.removeEventListener('touchmove', onTouchMove)
+    drag = null
+  }
 
-    dragged = false
+  const wouldMoveSheet = (moveX: number, moveY: number) => {
+    if (Math.abs(moveX) > Math.abs(moveY)) return false
+    if (moveY > 0) return (scrollArea.value?.scrollTop ?? 0) <= 0
+
+    return moveY < 0 && !isExpanded.value
+  }
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (!event.isPrimary) {
+      if (!drag?.isMoving) endDrag()
+      return
+    }
+    if (event.button !== 0) return
+
+    blocksNextClick = false
     if (!enabled() || !panel.value) return
 
+    const target = event.target as Element | null
+    const inScrollArea = Boolean(target && scrollArea.value?.contains(target))
+
+    // The modals are rendered inside the panel, so their touches bubble up to it.
+    if (target?.closest?.('dialog')) return
+    if (inScrollArea && event.pointerType === 'mouse') return
+
+    endDrag()
     samples = []
     track(event)
     drag = {
       pointerId: event.pointerId,
+      startX: event.clientX,
       startY: event.clientY,
       startHeight: visibleHeight(panel.value),
       heights: sheetHeights(),
+      inScrollArea,
+      isMoving: false,
+      target,
     }
-    // Captured by the pressed element, not the drag area: the click goes to whoever holds the capture.
-    ;(event.target as Element | null)?.setPointerCapture?.(event.pointerId)
+    // Touches stop bubbling to the panel if the pressed element leaves the page mid-drag.
+    target?.addEventListener('touchmove', onTouchMove, { passive: false })
+    target?.setPointerCapture?.(event.pointerId)
   }
 
   const onPointerMove = (event: PointerEvent) => {
@@ -115,27 +154,37 @@ export function useBottomSheetExpansion(
     track(event)
     const delta = drag.startY - event.clientY
 
-    if (!dragged && Math.abs(delta) < DRAG_THRESHOLD_PX) return
+    if (!drag.isMoving) {
+      if (Math.abs(delta) < DRAG_THRESHOLD_PX) return
 
-    dragged = true
+      if (drag.inScrollArea && !wouldMoveSheet(event.clientX - drag.startX, -delta)) {
+        endDrag()
+        return
+      }
+
+      drag.isMoving = true
+      blocksNextClick = true
+    }
+
     lastMove++
     phase.value = 'dragging'
     dragHeight = clampSheetHeight(drag.startHeight + delta, drag.heights.expanded)
     place(panel.value, dragHeight, drag.heights)
   }
 
-  const onTouchMove = (event: TouchEvent) => {
+  const onTouchMove = (event: Event) => {
     // Otherwise Chrome takes a fast release for a scroll fling and swallows the next tap, anywhere on the page.
-    if (dragged) event.preventDefault()
+    // Not before the threshold: Safari may drop the click of a tap whose slight move was cancelled.
+    if (drag?.isMoving) event.preventDefault()
   }
 
   const onPointerUp = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
 
     track(event)
-    const { heights } = drag
-    drag = null
-    if (!dragged) return
+    const { heights, isMoving } = drag
+    endDrag()
+    if (!isMoving) return
 
     const state = settleSheet({
       from: isExpanded.value ? 'expanded' : 'collapsed',
@@ -151,18 +200,21 @@ export function useBottomSheetExpansion(
   const onPointerCancel = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
 
-    drag = null
-    if (dragged) return settle(isExpanded.value ? 'expanded' : 'collapsed')
+    const { isMoving } = drag
+    endDrag()
+    if (isMoving) return settle(isExpanded.value ? 'expanded' : 'collapsed')
   }
 
   const onClickCapture = (event: MouseEvent) => {
     // A touch drag ends without a click, so the flag can outlive it; keyboard clicks have no `detail`.
-    if (!dragged || event.detail === 0) return
+    if (!blocksNextClick || event.detail === 0) return
 
-    dragged = false
+    blocksNextClick = false
     event.stopPropagation()
     event.preventDefault()
   }
+
+  onBeforeUnmount(endDrag)
 
   return {
     isExpanded,
