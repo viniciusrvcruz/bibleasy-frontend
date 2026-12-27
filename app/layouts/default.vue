@@ -49,7 +49,7 @@ const supportModalRef = useTemplateRef('supportModalRef')
 const supportModal = useSupportModal()
 
 const handleKeydown = (e: KeyboardEvent) => {
-  if (isInputFocused()) return
+  if (isInputFocused() || isModalOpen()) return
 
   if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return
 

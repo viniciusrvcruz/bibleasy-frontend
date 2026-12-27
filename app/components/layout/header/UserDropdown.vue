@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
 
 const popover = ref()
+const isOpen = ref(false)
+
+usePopoverCloseWatcher({
+  isOpen: () => isOpen.value,
+  onClose: () => popover.value.hide(),
+})
 
 const toggle = (event: Event) => {
   popover.value.toggle(event)
@@ -13,9 +20,8 @@ defineExpose({
 </script>
 
 <template>
-  <Popover ref="popover">
+  <Popover ref="popover" @show="isOpen = true" @hide="isOpen = false">
     <div class="w-72 sm:w-80 p-5">
-      <!-- User header -->
       <div class="flex flex-col items-center gap-3 mb-5">
         <div class="rounded-group p-4 bg-base-300 flex items-center justify-center aspect-square">
           <Icon icon="user" :size="32" class="text-primary" />
@@ -30,7 +36,6 @@ defineExpose({
         </div>
       </div>
 
-      <!-- Login information -->
       <div class="space-y-3">
         <div class="flex items-start gap-3 p-4 rounded-group bg-base-100">
           <div class="rounded-control p-2 bg-base-300 flex-shrink-0 mt-0.5 flex items-center justify-center aspect-square">

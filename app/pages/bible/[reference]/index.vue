@@ -4,6 +4,7 @@ import { useBookService } from '~/composables/services/useBookService'
 import { useBibleReference } from '~/composables/bible/useBibleReference'
 import { useChapterViewTracking } from '~/composables/bible/useChapterViewTracking'
 import { useDocumentFullscreenSync, useFullscreen } from '~/composables/bible/useBibleFullscreen'
+import { provideVerseSelectorContext } from '~/composables/bible/useVerseSelectorContext'
 import { isBibleRoutePath } from '~/utils/bible/chapterUrl'
 
 const route = useRoute()
@@ -11,6 +12,12 @@ const router = useRouter()
 const versionStore = useVersionStore()
 const lastChapterStore = useLastChapterStore()
 const { isFullscreen, disable: disableFullscreen } = useFullscreen()
+
+const verseSelectorRef = useModalRef('verseSelectorRef')
+
+provideVerseSelectorContext({
+  openVerseSelector: () => verseSelectorRef.value?.open(),
+})
 
 useDocumentFullscreenSync()
 
@@ -104,7 +111,7 @@ useSchemaOrg([
       'fixed inset-0 z-50 bg-ground max-lg:ps-[env(safe-area-inset-left)] max-lg:pe-[env(safe-area-inset-right)] lg:gap-3 lg:p-3 [--bottom-nav-space:env(safe-area-inset-bottom)]': isFullscreen,
     }"
   >
-    <BibleVerseSelectorResponsivePanel :current-book="book" />
+    <BibleVerseSelectorResponsivePanel ref="verseSelectorRef" :current-book="book" />
 
     <BibleChapter
       v-if="chapterData"

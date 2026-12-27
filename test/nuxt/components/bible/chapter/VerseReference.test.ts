@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import { mockComponent, mountSuspended } from '@nuxt/test-utils/runtime'
 import BibleChapterVerseReference from '~/components/bible/chapter/VerseReference.vue'
 import { provideVerseFocusContext } from '~/composables/bible/useVerseFocusContext'
@@ -69,6 +69,27 @@ describe('BibleChapterVerseReference', () => {
     await wrapper.find(closeSelector).trigger('click')
 
     expect(clearFocus).toHaveBeenCalledOnce()
+  })
+
+  it('closes the popover with the back button', async () => {
+    const watchers: EventTarget[] = []
+    vi.stubGlobal('CloseWatcher', class extends EventTarget {
+      constructor() {
+        super()
+        watchers.push(this)
+      }
+
+      destroy() {}
+    })
+    const { wrapper } = await mountVerseReference(8)
+
+    await wrapper.find(triggerSelector).trigger('click')
+    watchers[0]!.dispatchEvent(new Event('close'))
+    await nextTick()
+
+    expect(wrapper.find(triggerSelector).attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+    vi.unstubAllGlobals()
   })
 
   it('does not focus a verse when verseNumber is omitted', async () => {

@@ -157,7 +157,20 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
 - Título "Imagens" com a contagem **abaixo dos botões de ação**, e grade de 3 colunas.
 - O bloco fica sempre visível, sem skeleton. Sem arte, mostra "Nenhuma imagem para esta seleção."; antes da primeira resposta, só o título, porque ainda não se sabe se há imagens.
 - `< lg` (bottom sheet de `h-[min(21rem,50dvh)]`): a altura não depende do conteúdo, para o painel não mudar de tamanho quando as imagens chegam ou somem. `21rem` deixa o título "Imagens" e o começo da grade à vista.
-  - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. O cabeçalho inteiro é a área de arrastar; o gesto não começa no conteúdo, para não competir com a rolagem. Como o cabeçalho não rola, a referência é cortada em 2 linhas (4 no `lg+`), para uma seleção longa não empurrar as ações para fora do painel.
+  - **Cabeçalho fixo:** a barra, a referência e o "x" ficam fora da área que rola, para continuarem à vista. Como o cabeçalho não rola, a referência é cortada em 2 linhas (4 no `lg+`), para uma seleção longa não empurrar as ações para fora do painel.
+  - **Arrasta pelo painel todo:** o cabeçalho sempre move o painel. No conteúdo, o toque é dividido com a rolagem, e quem fica com o gesto é decidido no começo dele e vale até soltar o dedo:
+
+    | Gesto no conteúdo | Quem responde |
+    |-------------------|---------------|
+    | Para cima, na altura normal | Painel (expande) |
+    | Para cima, expandido | Rolagem |
+    | Para baixo, com o conteúdo no topo | Painel |
+    | Para baixo, com o conteúdo rolado | Rolagem |
+    | Para os lados (faixa de cores) | Rolagem |
+
+    O mouse só arrasta pelo cabeçalho.
+  - **Sem recarregar a página:** arrastar para baixo acionaria o "puxar para atualizar" do navegador. Por isso o `touchmove` é cancelado quando o gesto é do painel (também no próprio elemento tocado, que pode sair da página no meio do gesto quando chegam novas imagens), e `overscroll-contain` segura a rolagem no topo quando é dela.
+  - **Botão voltar do celular:** limpa a seleção em vez de voltar uma página ([App shell](../../core/app-shell.md#botão-voltar-do-celular)).
   - **Movimento por `translate`, não por altura:** enquanto o painel se move (arraste ou animação), ele fica na altura expandida, empurrado para baixo; assim o navegador não refaz layout nem pintura a cada quadro. Parado, volta à altura do estado, para o conteúdo rolar até o fim.
   - **Arrastar** segue o dedo. Ao soltar, `settleSheet` decide pela distância (um quarto do caminho) ou pela velocidade:
 
@@ -218,6 +231,6 @@ Pegadinhas:
 | `test/nuxt/components/bible/verse_images/*.test.ts` | Modal (navegação, teclado no dialog, foco, ações, `thumb` sob o `card`, pré-carga, tela cheia), tela cheia (zoom, navegação, foco), pilha e grade |
 | `test/nuxt/components/home/VerseOfTheDaySection.test.ts` | Skeleton enquanto carrega, troca pelas imagens, coluna some sem arte |
 | `test/nuxt/composables/bible/useImageZoom.test.ts` | Rodinha e pinça mantendo o ponto, limites, mover com o mouse, arrastar com o dedo, toque duplo |
-| `test/nuxt/composables/bible/useBottomSheetExpansion.test.ts` + `SelectedVerses.test.ts` | Toque, arraste, fechar pelo gesto, cabeçalho fixo e a grade no painel |
+| `test/nuxt/composables/bible/useBottomSheetExpansion.test.ts` + `SelectedVerses.test.ts` | Toque, arraste pelo cabeçalho e pelo conteúdo, fechar pelo gesto e pelo botão voltar, cabeçalho fixo e a grade no painel |
 
 Nenhum teste chama a API real: o backend usa `Http::fake`, e o frontend mocka o service.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Version } from '~/types/version/Version.type'
 import type { BookAbbreviationType } from '~/utils/bible/book'
+import { useVerseSelectorContext } from '~/composables/bible/useVerseSelectorContext'
 import { useBookService } from '~/composables/services/useBookService'
 
 const props = defineProps<{
@@ -12,6 +13,7 @@ const props = defineProps<{
 const versionStore = useVersionStore()
 const { goToChapter } = useNavigateToBible()
 const bookService = useBookService()
+const { openVerseSelector } = useVerseSelectorContext()
 
 const versionModalRef = useTemplateRef<{ open: () => void }>('versionModalRef')
 
@@ -52,13 +54,14 @@ const openVersionModal = () => {
       </div>
 
       <div class="flex flex-wrap justify-center gap-3">
-        <label
-          for="select_verse_modal"
+        <button
+          type="button"
           class="btn gap-2 lg:hidden"
+          @click="openVerseSelector"
         >
           <Icon icon="book_marked" :size="20" />
           Escolher outro capítulo
-        </label>
+        </button>
         <button
           type="button"
           class="btn btn-primary gap-2"

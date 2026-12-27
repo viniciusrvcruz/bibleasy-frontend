@@ -22,11 +22,13 @@ async function mountExpansion(
   vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => ({ top: window.innerHeight - height }) as DOMRect)
   panel.getAnimations = () => animations as Animation[]
   const panelRef = shallowRef<HTMLElement | null>(panel)
+  const content = document.createElement('div')
+  panel.append(content)
   let result!: ReturnType<typeof useBottomSheetExpansion>
 
   const Host = defineComponent({
     setup() {
-      result = useBottomSheetExpansion(panelRef, { enabled, onDismiss })
+      result = useBottomSheetExpansion(panelRef, { scrollArea: shallowRef(content), enabled, onDismiss })
       return () => h('div')
     },
   })
@@ -34,7 +36,7 @@ async function mountExpansion(
   mounted.push(await mountSuspended(Host))
   if (height === EXPANDED) await result.toggle()
 
-  return { ...result, panel }
+  return { ...result, panel, content }
 }
 
 function offset({ panel }: { panel: HTMLElement }) {
@@ -311,6 +313,175 @@ describe('useBottomSheetExpansion', () => {
     sheet.onTouchMove(touch)
 
     expect(touch.defaultPrevented).toBe(prevented)
+  })
+
+  describe('touches on the scrolling content', () => {
+    type Sheet = Awaited<ReturnType<typeof mountExpansion>>
+
+    function press({ onPointerDown, content }: Sheet, init: PointerEventInit = {}, target: Element = content) {
+      const event = pointer('pointerdown', 500, { clientX: 100, pointerType: 'touch', ...init })
+      Object.defineProperty(event, 'target', { value: target })
+      onPointerDown(event)
+    }
+
+    function move(sheet: Sheet, moveY: number, moveX = 0) {
+      now += SLOW_MS
+      sheet.onPointerMove(pointer('pointermove', 500 + moveY, { clientX: 100 + moveX, pointerType: 'touch' }))
+      const touch = new Event('touchmove', { cancelable: true }) as TouchEvent
+      sheet.onTouchMove(touch)
+      return touch.defaultPrevented
+    }
+
+    it('leaves the touch of a slightly shaky tap alone, so its click still happens', async () => {
+      const sheet = await mountExpansion()
+
+      press(sheet)
+      expect(move(sheet, 3)).toBe(false)
+      await sheet.onPointerUp(pointer('pointerup', 503))
+
+      const tap = click(1)
+      sheet.onClickCapture(tap)
+      expect(offset(sheet)).toBeNull()
+      expect(tap.stopPropagation).not.toHaveBeenCalled()
+    })
+
+    it('dismisses on a drag down, without letting the browser reload the page', async () => {
+      const sheet = await mountExpansion()
+
+      press(sheet)
+      expect(move(sheet, 100)).toBe(true)
+      await sheet.onPointerUp(pointer('pointerup', 600))
+
+      expect(onDismiss).toHaveBeenCalledOnce()
+    })
+
+    describe('from an image that a new list removes from the page', () => {
+      function touch(target: Element) {
+        const event = new Event('touchmove', { cancelable: true, bubbles: true })
+        target.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      async function pressImage() {
+        const sheet = await mountExpansion()
+        const image = document.createElement('img')
+        sheet.content.append(image)
+        press(sheet, {}, image)
+        return { sheet, image }
+      }
+
+      it('keeps cancelling the touch until the finger lifts', async () => {
+        const { sheet, image } = await pressImage()
+        expect(touch(image)).toBe(false)
+
+        move(sheet, 20)
+        image.remove()
+        expect(touch(image)).toBe(true)
+
+        await sheet.onPointerUp(pointer('pointerup', 520))
+        expect(touch(image)).toBe(false)
+      })
+
+      it.each<[string, (sheet: Sheet) => unknown]>([
+        ['the drag ends', sheet => sheet.onPointerUp(pointer('pointerup', 520))],
+        ['the browser cancels the gesture', sheet => sheet.onPointerCancel(pointer('pointercancel', 520))],
+        ['the browser takes a sideways drag', sheet => move(sheet, 0, 60) || move(sheet, 10, 60)],
+        ['a second finger lands', sheet => press(sheet, { pointerId: 2, isPrimary: false })],
+        ['another press starts', sheet => press(sheet)],
+        ['the panel unmounts', () => mounted.splice(0).forEach(wrapper => wrapper.unmount())],
+      ])('stops listening to it when %s', async (_, end) => {
+        const { sheet, image } = await pressImage()
+        const removeListener = vi.spyOn(image, 'removeEventListener')
+
+        await end(sheet)
+
+        expect(removeListener).toHaveBeenCalledWith('touchmove', sheet.onTouchMove)
+      })
+    })
+
+    it('expands on a drag up from the normal height', async () => {
+      const sheet = await mountExpansion()
+
+      press(sheet)
+      expect(move(sheet, -120)).toBe(true)
+      await sheet.onPointerUp(pointer('pointerup', 380))
+
+      expect(sheet.isExpanded.value).toBe(true)
+    })
+
+    it('goes back to the normal height on a drag down from expanded, when scrolled to the top', async () => {
+      const sheet = await mountExpansion({ height: EXPANDED })
+
+      press(sheet)
+      expect(move(sheet, 300)).toBe(true)
+      await sheet.onPointerUp(pointer('pointerup', 800))
+
+      expect(sheet.isExpanded.value).toBe(false)
+      expect(onDismiss).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['a drag up while expanded', { height: EXPANDED, scrollTop: 0, moveY: -100, moveX: 0 }],
+      ['a drag down while the content is scrolled', { height: EXPANDED, scrollTop: 50, moveY: 100, moveX: 0 }],
+      ['a sideways drag', { height: COLLAPSED, scrollTop: 0, moveY: 20, moveX: 60 }],
+    ])('leaves %s to the browser, until the finger lifts', async (_, { height, scrollTop, moveY, moveX }) => {
+      const sheet = await mountExpansion({ height })
+      sheet.content.scrollTop = scrollTop
+
+      press(sheet)
+      expect(move(sheet, moveY, moveX)).toBe(false)
+      sheet.content.scrollTop = 0
+      expect(move(sheet, 200)).toBe(false)
+
+      expect(offset(sheet)).toBeNull()
+    })
+
+    it('leaves the mouse alone, which scrolls with the wheel and selects text', async () => {
+      const sheet = await mountExpansion()
+
+      press(sheet, { pointerType: 'mouse' })
+      expect(move(sheet, 100)).toBe(false)
+
+      expect(offset(sheet)).toBeNull()
+    })
+
+    it('ignores touches on a modal opened from the content', async () => {
+      const sheet = await mountExpansion()
+      const dialog = document.createElement('dialog')
+      const image = document.createElement('img')
+      dialog.append(image)
+      sheet.content.append(dialog)
+
+      press(sheet, {}, image)
+      expect(move(sheet, 100)).toBe(false)
+
+      expect(offset(sheet)).toBeNull()
+    })
+
+    it('lets another finger scroll after a drag has ended', async () => {
+      const sheet = await mountExpansion()
+      await drag(sheet, 500, 380)
+
+      press(sheet, { pointerId: 2, isPrimary: false })
+
+      expect(move(sheet, -100)).toBe(false)
+    })
+
+    it('gives up for a pinch, but not once the sheet is moving', async () => {
+      const sheet = await mountExpansion()
+      const secondFinger = { pointerId: 2, isPrimary: false }
+
+      press(sheet)
+      press(sheet, secondFinger)
+      expect(move(sheet, 100)).toBe(false)
+      expect(offset(sheet)).toBeNull()
+
+      press(sheet)
+      move(sheet, 50)
+      press(sheet, secondFinger)
+      expect(move(sheet, 100)).toBe(true)
+      expect(offset(sheet)).toBe(EXPANDED - 236)
+    })
   })
 
   describe('clicks', () => {

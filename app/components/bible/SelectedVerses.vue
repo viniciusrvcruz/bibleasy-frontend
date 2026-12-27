@@ -3,6 +3,7 @@ import { useMediaQuery } from '@vueuse/core'
 import { isValidHexColor } from '~/utils/color'
 import { useFullscreen } from '~/composables/bible/useBibleFullscreen'
 import { useBottomSheetExpansion } from '~/composables/bible/useBottomSheetExpansion'
+import { useCloseWatcher } from '~/composables/useCloseWatcher'
 import type { SelectedVerseAction } from '~/types/bible/selectedVerseAction.type'
 import SelectedVersesCompareVersions from '~/components/bible/SelectedVersesCompareVersions.vue'
 import VerseImageGrid from '~/components/bible/verse_images/VerseImageGrid.vue'
@@ -23,6 +24,7 @@ const copySuccess = ref(false)
 const activeView = shallowRef<Component | null>(null)
 const actionModalRef = useTemplateRef('actionModalRef')
 const panelRef = useTemplateRef<HTMLElement>('panelRef')
+const contentRef = useTemplateRef<HTMLElement>('contentRef')
 const { isFullscreen } = useFullscreen()
 const isLargeScreen = useMediaQuery('(min-width: 1024px)')
 const preserveActiveViewOnModalCloseDueToResize = ref(false)
@@ -38,8 +40,14 @@ const {
   onPointerCancel,
   onClickCapture,
 } = useBottomSheetExpansion(panelRef, {
+  scrollArea: contentRef,
   enabled: () => !isLargeScreen.value,
   onDismiss: () => emit('clear'),
+})
+
+useCloseWatcher({
+  enabled: () => !isLargeScreen.value,
+  onClose: () => emit('clear'),
 })
 
 const showActionInPanel = computed(() => Boolean(activeView.value && isLargeScreen.value))
@@ -56,7 +64,7 @@ const panelClasses = computed(() => [
 
 const contentClasses = computed(() => [
   'flex min-h-0 flex-1 flex-col p-5 pt-0 max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:p-6',
-  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden lg:pt-0',
+  showActionInPanel.value ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden max-lg:overscroll-contain lg:pt-0',
 ])
 
 const handleCopy = async () => {
@@ -156,17 +164,20 @@ const handleColorClick = (color: string) => {
 </script>
 
 <template>
-  <div ref="panelRef" :class="panelClasses">
+  <div
+    ref="panelRef"
+    :class="panelClasses"
+    @click.capture="onClickCapture"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @touchmove="onTouchMove"
+    @pointerup="onPointerUp"
+    @pointercancel="onPointerCancel"
+  >
     <div
       v-if="showSelectionContent"
       class="shrink-0 px-5 pb-3 max-lg:cursor-grab max-lg:touch-none max-lg:select-none max-lg:ps-[max(1.25rem,env(safe-area-inset-left))] max-lg:pe-[max(1.25rem,env(safe-area-inset-right))] max-lg:active:cursor-grabbing lg:px-6 lg:pb-5 lg:pt-6"
       data-testid="panel-header"
-      @click.capture="onClickCapture"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @touchmove="onTouchMove"
-      @pointerup="onPointerUp"
-      @pointercancel="onPointerCancel"
     >
       <button
         type="button"
@@ -197,7 +208,7 @@ const handleColorClick = (color: string) => {
       </div>
     </div>
 
-    <div :class="contentClasses" data-testid="panel-content">
+    <div ref="contentRef" :class="contentClasses" data-testid="panel-content">
       <BibleSelectedVersesActionModal
         ref="actionModalRef"
         @close="handleModalClose"
