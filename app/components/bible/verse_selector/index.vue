@@ -169,11 +169,11 @@ defineExpose({
           {{ selectedBookData.name }}
         </button>
       </div>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-1.5">
         <button
           v-for="chapter in selectedBookData.chapters"
           :key="chapter.number"
-          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300 aspect-square w-14"
+          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300"
           @click="selectChapter(chapter.number)"
         >
           {{ chapter.number }}
@@ -192,11 +192,11 @@ defineExpose({
           {{ selectedBookData.name }} {{ selectedChapter }}
         </button>
       </div>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-1.5">
         <button
           v-for="verse in selectedChapterVerses"
           :key="verse"
-          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300 aspect-square w-14"
+          class="btn btn-ghost border-0 bg-base-200 hover:bg-base-300"
           @click="selectVerseNumber(verse)"
         >
           {{ verse }}
