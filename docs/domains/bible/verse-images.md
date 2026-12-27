@@ -169,7 +169,7 @@ Ao selecionar versículos um a um, cada seleção parcial é uma passagem válid
     | Para os lados (faixa de cores) | Rolagem |
 
     O mouse só arrasta pelo cabeçalho.
-  - **Sem recarregar a página:** arrastar para baixo acionaria o "puxar para atualizar" do navegador. Por isso o `touchmove` é cancelado quando o gesto é do painel, e `overscroll-contain` segura a rolagem no topo quando é dela.
+  - **Sem recarregar a página:** arrastar para baixo acionaria o "puxar para atualizar" do navegador. Por isso o `touchmove` é cancelado quando o gesto é do painel (também no próprio elemento tocado, que pode sair da página no meio do gesto quando chegam novas imagens), e `overscroll-contain` segura a rolagem no topo quando é dela.
   - **Botão voltar do celular:** limpa a seleção em vez de voltar uma página ([App shell](../../core/app-shell.md#botão-voltar-do-celular)).
   - **Movimento por `translate`, não por altura:** enquanto o painel se move (arraste ou animação), ele fica na altura expandida, empurrado para baixo; assim o navegador não refaz layout nem pintura a cada quadro. Parado, volta à altura do estado, para o conteúdo rolar até o fim.
   - **Arrastar** segue o dedo. Ao soltar, `settleSheet` decide pela distância (um quarto do caminho) ou pela velocidade:

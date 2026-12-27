@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
+import { useCloseWatcher } from '~/composables/useCloseWatcher'
 import ThemeSelectorPopover from './header/ThemeSelectorPopover.vue'
 import UserDropdown from './header/UserDropdown.vue'
 
@@ -20,6 +21,18 @@ const open = () => {
 
 const close = () => {
   isOpen.value = false
+}
+
+useCloseWatcher({
+  enabled: () => isOpen.value,
+  onClose: close,
+})
+
+const onEscape = (event: KeyboardEvent) => {
+  if (event.defaultPrevented) return
+
+  event.preventDefault()
+  close()
 }
 
 // The sheet is hidden on lg+, but a checked toggle would come back on shrinking
@@ -57,7 +70,7 @@ defineExpose({
     role="dialog"
     aria-labelledby="more-menu-title"
     :aria-modal="isOpen"
-    @keydown.esc.prevent="close"
+    @keydown.esc="onEscape"
   >
     <div class="modal-box rounded-t-sheet bg-ground p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:mb-[calc(1rem+env(safe-area-inset-bottom))] tablet:max-w-md tablet:rounded-sheet tablet:pb-3">
       <div class="flex items-center justify-between gap-2 p-2">

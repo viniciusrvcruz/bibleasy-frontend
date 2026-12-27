@@ -355,6 +355,50 @@ describe('useBottomSheetExpansion', () => {
       expect(onDismiss).toHaveBeenCalledOnce()
     })
 
+    describe('from an image that a new list removes from the page', () => {
+      function touch(target: Element) {
+        const event = new Event('touchmove', { cancelable: true, bubbles: true })
+        target.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      async function pressImage() {
+        const sheet = await mountExpansion()
+        const image = document.createElement('img')
+        sheet.content.append(image)
+        press(sheet, {}, image)
+        return { sheet, image }
+      }
+
+      it('keeps cancelling the touch until the finger lifts', async () => {
+        const { sheet, image } = await pressImage()
+        expect(touch(image)).toBe(false)
+
+        move(sheet, 20)
+        image.remove()
+        expect(touch(image)).toBe(true)
+
+        await sheet.onPointerUp(pointer('pointerup', 520))
+        expect(touch(image)).toBe(false)
+      })
+
+      it.each<[string, (sheet: Sheet) => unknown]>([
+        ['the drag ends', sheet => sheet.onPointerUp(pointer('pointerup', 520))],
+        ['the browser cancels the gesture', sheet => sheet.onPointerCancel(pointer('pointercancel', 520))],
+        ['the browser takes a sideways drag', sheet => move(sheet, 0, 60) || move(sheet, 10, 60)],
+        ['a second finger lands', sheet => press(sheet, { pointerId: 2, isPrimary: false })],
+        ['another press starts', sheet => press(sheet)],
+        ['the panel unmounts', () => mounted.splice(0).forEach(wrapper => wrapper.unmount())],
+      ])('stops listening to it when %s', async (_, end) => {
+        const { sheet, image } = await pressImage()
+        const removeListener = vi.spyOn(image, 'removeEventListener')
+
+        await end(sheet)
+
+        expect(removeListener).toHaveBeenCalledWith('touchmove', sheet.onTouchMove)
+      })
+    })
+
     it('expands on a drag up from the normal height', async () => {
       const sheet = await mountExpansion()
 

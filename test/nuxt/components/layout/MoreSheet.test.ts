@@ -69,6 +69,36 @@ describe('LayoutMoreSheet', () => {
     wrapper.unmount()
   })
 
+  it('leaves Escape to a popover open over the sheet', async () => {
+    const { wrapper, sheet } = await mountSheet()
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    escape.preventDefault()
+    wrapper.find(closeSelector).element.dispatchEvent(escape)
+
+    expect(sheet.isOpen).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('closes with the back button', async () => {
+    const watchers: EventTarget[] = []
+    vi.stubGlobal('CloseWatcher', class extends EventTarget {
+      constructor() {
+        super()
+        watchers.push(this)
+      }
+
+      destroy() {}
+    })
+    const { wrapper, sheet } = await mountSheet()
+
+    watchers[0]!.dispatchEvent(new Event('close'))
+
+    expect(sheet.isOpen).toBe(false)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
   it('closes when the screen grows to lg, where the sheet is hidden', async () => {
     const { wrapper, sheet } = await mountSheet()
 

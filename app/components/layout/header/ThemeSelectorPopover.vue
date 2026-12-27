@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
 
 const themeGroups = [
   {
@@ -24,6 +25,12 @@ const themeGroups = [
 const colorMode = useColorMode()
 
 const popover = ref()
+const isOpen = ref(false)
+
+usePopoverCloseWatcher({
+  isOpen: () => isOpen.value,
+  onClose: () => popover.value.hide(),
+})
 
 const setTheme = (theme: string) => {
   document.documentElement.setAttribute('data-theme', theme)
@@ -42,7 +49,7 @@ defineExpose({
 </script>
 
 <template>
-  <Popover ref="popover">
+  <Popover ref="popover" @show="isOpen = true" @hide="isOpen = false">
     <div class="max-h-96 overflow-y-auto">
       <div class="grid grid-cols-2 gap-3">
         <div v-for="group in themeGroups" :key="group.title">

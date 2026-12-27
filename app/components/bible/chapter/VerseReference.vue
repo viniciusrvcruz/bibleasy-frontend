@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { VerseReference } from '~/types/verseReference/VerseReference.type'
 import { useVerseFocusContext } from '~/composables/bible/useVerseFocusContext'
+import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
 
 const props = defineProps<{
   reference: VerseReference
@@ -19,6 +20,11 @@ const toggle = (event: Event) => {
 const close = () => {
   popoverRef.value?.hide()
 }
+
+usePopoverCloseWatcher({
+  isOpen: () => isPopoverOpen.value,
+  onClose: close,
+})
 
 const handleShow = () => {
   isPopoverOpen.value = true
