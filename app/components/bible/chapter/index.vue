@@ -6,6 +6,7 @@ import { VerseTitlePositionEnum } from '~/types/verseTitle/verseTitle.schema'
 import { useVerseFocus } from '~/composables/bible/useVerseFocus'
 import { useSelectedVerses } from '~/composables/bible/useSelectedVerses'
 import { provideSelectedVersesContext } from '~/composables/bible/useSelectedVersesContext'
+import { useVerseSelectorContext } from '~/composables/bible/useVerseSelectorContext'
 import { provideVerseFocusContext } from '~/composables/bible/useVerseFocusContext'
 import { useVerseHighlights } from '~/composables/bible/useVerseHighlights'
 import { useChapterHistory } from '~/composables/bible/useChapterHistory'
@@ -27,6 +28,7 @@ const { goToChapter, getChapterUrl } = useNavigateToBible()
 const versionStore = useVersionStore()
 const { addToHistory } = useChapterHistory()
 const { isFullscreen } = useFullscreen()
+const { openVerseSelector } = useVerseSelectorContext()
 
 const chapterContainerRef = ref<HTMLElement | null>(null)
 const { reset: resetHideOnScroll } = useHideOnScroll(chapterContainerRef)
@@ -342,15 +344,16 @@ provideVerseFocusContext({
 
       <div class="hide-on-scroll-compact-footer-slot absolute inset-x-0 bottom-0 z-2 lg:hidden">
         <div class="border-t border-base-200 bg-base-100 px-5 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
-          <label
-            for="select_verse_modal"
-            class="flex justify-center cursor-pointer py-1"
+          <button
+            type="button"
+            class="flex w-full justify-center cursor-pointer py-1"
             aria-label="Selecionar versículo"
+            @click="openVerseSelector"
           >
             <span class="font-display text-lg font-bold text-base-content/70">
               {{ bookName }} {{ chapter.number }}
             </span>
-          </label>
+          </button>
         </div>
       </div>
 
@@ -366,13 +369,14 @@ provideVerseFocusContext({
           <Icon icon="chevron_left" :size="28" />
         </RouterLink>
 
-        <label
-          for="select_verse_modal"
+        <button
+          type="button"
           class="btn btn-ghost h-14 flex-1 border-0 px-2 font-display text-lg font-bold hover:bg-base-300/60"
           aria-label="Selecionar versículo"
+          @click="openVerseSelector"
         >
           {{ bookName }} {{ chapter.number }}
-        </label>
+        </button>
 
         <RouterLink
           v-if="nextChapterLink"

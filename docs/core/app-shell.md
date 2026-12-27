@@ -68,7 +68,6 @@ Todos os atalhos do app, em um lugar só. Listeners em `window` (ou no próprio 
 | `↑` `↓` `PageUp` `PageDown` `Espaço` `Home` `End` | Rolam o capítulo (comportamento nativo; depende do foco no container) | `/bible/[reference]` | `useChapterScrollFocus` |
 | `←` / `→` | Imagem anterior / próxima (circular) | Modal de imagens de versículos aberto, inclusive na tela cheia (listener no `<dialog>`) | `VerseImageModal` |
 | `Esc` | Limpa a seleção e fecha o painel de versículos | `< lg`, com o painel aberto e nenhum modal por cima | `useCloseWatcher` em `SelectedVerses` |
-| `Esc` | Fecha a seleção de versículo | `< lg`, com o modal aberto | `useCloseWatcher` em `BibleVerseSelectorResponsivePanel` |
 
 Guardas que todo atalho global precisa ter:
 
@@ -79,7 +78,7 @@ Guardas que todo atalho global precisa ter:
 
 ## Botão voltar do celular
 
-No Android, o botão (ou gesto) de voltar fecha um `<dialog>` aberto em vez de voltar uma página. Para um elemento que não é `<dialog>` ter o mesmo comportamento, use `useCloseWatcher({ enabled, onClose })` (`app/composables/useCloseWatcher.ts`), como o painel de versículos selecionados e o modal de seleção de versículo.
+No Android, o botão (ou gesto) de voltar fecha um `<dialog>` aberto em vez de voltar uma página. Para um elemento que não é `<dialog>` ter o mesmo comportamento, use `useCloseWatcher({ enabled, onClose })` (`app/composables/useCloseWatcher.ts`), como o painel de versículos selecionados.
 
 - Usa a API `CloseWatcher` do navegador: o que abriu por último fecha primeiro, e o `Esc` também conta como pedido de fechar. Não cria entrada no histórico, então não interfere no `vue-router`.
 - O navegador não conhece os modais DaisyUI de checkbox. Um que possa abrir por cima de algo com `useCloseWatcher` precisa do seu próprio, ou de tratar o `Esc` com `preventDefault`, como o "Mais"; senão, o pedido fecha o que está atrás dele.
