@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, type Ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { h, nextTick, type Ref } from 'vue'
 import { mockComponent, mountSuspended } from '@nuxt/test-utils/runtime'
 import LayoutMoreSheet from '~/components/layout/MoreSheet.vue'
 
@@ -17,107 +17,115 @@ mockComponent('Icon', {
   template: '<span />',
 })
 
-const closeSelector = 'button[aria-label="Fechar menu"]'
+const togglePopover = vi.hoisted(() => vi.fn())
+
+mockComponent('Popover', {
+  props: ['appendTo'],
+  setup(props, { expose }) {
+    expose({ toggle: togglePopover, hide: () => {} })
+
+    return () => h('div', { 'class': 'popover-stub', 'data-append-to': props.appendTo })
+  },
+})
 
 async function mountSheet() {
-  const trigger = document.createElement('button')
-  document.body.appendChild(trigger)
-  trigger.focus()
-
   const wrapper = await mountSuspended(LayoutMoreSheet, { attachTo: document.body })
   const sheet = wrapper.vm as unknown as { open: () => void, isOpen: boolean }
+  const dialog = wrapper.find('dialog')
 
   sheet.open()
   await nextTick()
-  await nextTick()
 
-  return { wrapper, sheet, trigger }
+  return { wrapper, sheet, dialog }
 }
 
 describe('LayoutMoreSheet', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (this: HTMLDialogElement) {
+      this.removeAttribute('open')
+      this.dispatchEvent(new Event('close'))
+    })
+  })
+
   afterEach(() => {
     media.isLargeScreen!.value = false
+    togglePopover.mockReset()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     document.body.innerHTML = ''
   })
 
-  it('moves focus into the sheet when it opens', async () => {
-    const { wrapper } = await mountSheet()
-
-    expect(document.activeElement).toBe(wrapper.find(closeSelector).element)
-
-    wrapper.unmount()
-  })
-
-  it('closes on Escape and gives focus back to the trigger', async () => {
-    const { wrapper, sheet, trigger } = await mountSheet()
-
-    await wrapper.find(closeSelector).trigger('keydown', { key: 'Escape' })
-
-    expect(sheet.isOpen).toBe(false)
-    expect(document.activeElement).toBe(trigger)
-
-    wrapper.unmount()
-  })
-
-  it('keeps Escape from also closing what is behind the sheet', async () => {
-    const { wrapper } = await mountSheet()
-
-    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-    wrapper.find(closeSelector).element.dispatchEvent(escape)
-
-    expect(escape.defaultPrevented).toBe(true)
-    wrapper.unmount()
-  })
-
-  it('leaves Escape to a popover open over the sheet', async () => {
+  it('opens as a modal dialog, which blocks the page and the global shortcuts', async () => {
     const { wrapper, sheet } = await mountSheet()
 
-    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-    escape.preventDefault()
-    wrapper.find(closeSelector).element.dispatchEvent(escape)
-
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledOnce()
     expect(sheet.isOpen).toBe(true)
+
     wrapper.unmount()
   })
 
-  it('closes with the back button', async () => {
-    const watchers: EventTarget[] = []
-    vi.stubGlobal('CloseWatcher', class extends EventTarget {
-      constructor() {
-        super()
-        watchers.push(this)
-      }
+  it('closes with its close button', async () => {
+    const { wrapper, sheet, dialog } = await mountSheet()
 
-      destroy() {}
-    })
-    const { wrapper, sheet } = await mountSheet()
+    await wrapper.find('button[aria-label="Fechar menu"]').trigger('click')
 
-    watchers[0]!.dispatchEvent(new Event('close'))
+    expect(dialog.attributes('open')).toBeUndefined()
+    expect(sheet.isOpen).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('knows it was closed by the browser (Escape, back button or backdrop)', async () => {
+    const { wrapper, sheet, dialog } = await mountSheet()
+
+    await dialog.trigger('close')
 
     expect(sheet.isOpen).toBe(false)
+
     wrapper.unmount()
-    vi.unstubAllGlobals()
   })
 
   it('closes when the screen grows to lg, where the sheet is hidden', async () => {
-    const { wrapper, sheet } = await mountSheet()
+    const { wrapper, sheet, dialog } = await mountSheet()
 
     media.isLargeScreen!.value = true
     await nextTick()
 
+    expect(dialog.attributes('open')).toBeUndefined()
     expect(sheet.isOpen).toBe(false)
 
     wrapper.unmount()
   })
 
-  it('gives focus back to the trigger when closed by the backdrop', async () => {
-    const { wrapper, sheet, trigger } = await mountSheet()
+  it.each(['Tema', 'Conta'])('opens the %s popover', async (label) => {
+    const { wrapper } = await mountSheet()
 
-    await wrapper.find('input.modal-toggle').setValue(false)
+    await wrapper.findAll('button').find(button => button.text().startsWith(label))!.trigger('click')
 
-    expect(sheet.isOpen).toBe(false)
-    expect(document.activeElement).toBe(trigger)
+    expect(togglePopover).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
 
+  it('renders the popovers inside the dialog, out of the page scroll', async () => {
+    vi.stubGlobal('scrollY', 250)
+    const { wrapper, dialog } = await mountSheet()
+
+    const popovers = dialog.findAll('.popover-stub')
+    expect(popovers.map(popover => popover.attributes('data-append-to'))).toEqual(['self', 'self'])
+    expect(popovers[0]!.element.parentElement!.style.top).toBe('-250px')
+
+    wrapper.unmount()
+  })
+
+  it('takes an open popover down with it', async () => {
+    const { wrapper, dialog } = await mountSheet()
+
+    await dialog.trigger('close')
+
+    expect(dialog.find('.popover-stub').exists()).toBe(false)
     wrapper.unmount()
   })
 })

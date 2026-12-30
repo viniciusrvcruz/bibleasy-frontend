@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatVerseReference } from '~/composables/bible/useSelectedVerses'
 import { useNavigateToBible } from '~/composables/useNavigateToBible'
+import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
 import { useSelectedVersesContext } from '~/composables/bible/useSelectedVersesContext'
 import { useCompareChapterVersions } from '~/composables/bible/useCompareChapterVersions'
 
@@ -16,6 +17,12 @@ const emit = defineEmits<{
 
 const versionStore = useVersionStore()
 const popoverRef = useTemplateRef('popoverRef')
+const isPopoverOpen = ref(false)
+
+usePopoverCloseWatcher({
+  isOpen: () => isPopoverOpen.value,
+  onClose: () => popoverRef.value?.hide(),
+})
 
 const {
   selectedVerses,
@@ -153,6 +160,8 @@ watch(visibleVersions, loadVisibleVersions, { immediate: true })
               class: 'p-0! bg-base-200! shadow-xl! overflow-hidden!',
             },
           }"
+          @show="isPopoverOpen = true"
+          @hide="isPopoverOpen = false"
         >
           <div class="w-72 max-h-80 flex flex-col">
             <p class="px-4 pt-4 pb-2 text-xs font-bold text-base-content/70 shrink-0">

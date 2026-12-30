@@ -1,52 +1,29 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { useCloseWatcher } from '~/composables/useCloseWatcher'
 import ThemeSelectorPopover from './header/ThemeSelectorPopover.vue'
 import UserDropdown from './header/UserDropdown.vue'
 
-// A DaisyUI checkbox modal (not <dialog>): isModalOpen() finds it by .modal-toggle.
-const MORE_MENU_TOGGLE_ID = 'more_menu_modal'
-const isOpen = ref(false)
-const closeButtonRef = useTemplateRef<HTMLButtonElement>('closeButtonRef')
+const dialogRef = useTemplateRef<HTMLDialogElement>('dialogRef')
 const themeSelectorPopoverRef = useTemplateRef('themeSelectorPopoverRef')
 const userDropdownRef = useTemplateRef('userDropdownRef')
-
-let returnFocusTo: HTMLElement | null = null
+const isOpen = ref(false)
+const pageScrollY = ref(0)
 
 const open = () => {
-  returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  pageScrollY.value = window.scrollY
+  dialogRef.value?.showModal()
   isOpen.value = true
-  nextTick(() => closeButtonRef.value?.focus())
 }
 
 const close = () => {
-  isOpen.value = false
+  dialogRef.value?.close()
 }
 
-useCloseWatcher({
-  enabled: () => isOpen.value,
-  onClose: close,
-})
-
-const onEscape = (event: KeyboardEvent) => {
-  if (event.defaultPrevented) return
-
-  event.preventDefault()
-  close()
-}
-
-// The sheet is hidden on lg+, but a checked toggle would come back on shrinking
-// and keep isModalOpen() blocking the keyboard shortcuts.
-const isLargeScreen = useMediaQuery('(min-width: 1024px)')
+// The dialog is hidden on lg+, but while open it would still block the page.
+// rem, like Tailwind's lg: px would drift from lg:hidden when the browser font size isn't 16px.
+const isLargeScreen = useMediaQuery('(min-width: 64rem)')
 watch(isLargeScreen, (large) => {
   if (large) close()
-})
-
-// Closing by the backdrop flips the checkbox directly, so focus is restored here.
-watch(isOpen, (opened) => {
-  if (opened) return
-  returnFocusTo?.focus()
-  returnFocusTo = null
 })
 
 defineExpose({
@@ -56,21 +33,11 @@ defineExpose({
 </script>
 
 <template>
-  <input
-    :id="MORE_MENU_TOGGLE_ID"
-    v-model="isOpen"
-    type="checkbox"
-    class="modal-toggle"
-    tabindex="-1"
-    aria-hidden="true"
-  />
-
-  <div
+  <dialog
+    ref="dialogRef"
     class="modal modal-bottom lg:hidden"
-    role="dialog"
     aria-labelledby="more-menu-title"
-    :aria-modal="isOpen"
-    @keydown.esc="onEscape"
+    @close="isOpen = false"
   >
     <div class="modal-box rounded-t-sheet bg-ground p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tablet:mx-auto tablet:mb-[calc(1rem+env(safe-area-inset-bottom))] tablet:max-w-md tablet:rounded-sheet tablet:pb-3">
       <div class="flex items-center justify-between gap-2 p-2">
@@ -79,7 +46,6 @@ defineExpose({
           Bibleasy
         </h2>
         <button
-          ref="closeButtonRef"
           type="button"
           class="btn btn-square border-0 bg-base-100 hover:bg-base-200"
           aria-label="Fechar menu"
@@ -124,9 +90,17 @@ defineExpose({
       </div>
     </div>
 
-    <label :for="MORE_MENU_TOGGLE_ID" class="modal-backdrop">Fechar</label>
-  </div>
+    <form method="dialog" class="modal-backdrop">
+      <button aria-label="Fechar">close</button>
+    </form>
 
-  <ThemeSelectorPopover ref="themeSelectorPopoverRef" />
-  <UserDropdown ref="userDropdownRef" />
+    <!--
+      Inside the dialog: on <body> the popovers would be inert and behind it.
+      PrimeVue adds the page scroll to their position, but the dialog is fixed, so it is taken back here.
+    -->
+    <div v-if="isOpen" class="absolute left-0 w-full" :style="{ top: `${-pageScrollY}px` }">
+      <ThemeSelectorPopover ref="themeSelectorPopoverRef" append-to="self" />
+      <UserDropdown ref="userDropdownRef" append-to="self" />
+    </div>
+  </dialog>
 </template>

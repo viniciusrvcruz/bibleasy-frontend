@@ -10,7 +10,15 @@ interface CloseWatcherOptions {
   onClose: () => void
 }
 
+/** A dialog that contains the element is behind it, not over it. */
+export function isDialogOpenOver(element: Node | null | undefined): boolean {
+  return Array.from(document.querySelectorAll('dialog[open]'))
+    .some(dialog => !element || !dialog.contains(element))
+}
+
 export function useCloseWatcher({ enabled, onClose }: CloseWatcherOptions) {
+  const instance = getCurrentInstance()
+
   onMounted(() => {
     watch(enabled, (isEnabled, _, onCleanup) => {
       const { CloseWatcher } = window
@@ -18,9 +26,9 @@ export function useCloseWatcher({ enabled, onClose }: CloseWatcherOptions) {
 
       let watcher: InstanceType<typeof CloseWatcher> | null = null
 
-      // The newest watcher closes first, so one created under an open <dialog> would close before it.
+      // The newest watcher closes first, so one created behind an open <dialog> would close before it.
       const start = () => {
-        if (watcher || document.querySelector('dialog[open]')) return
+        if (watcher || isDialogOpenOver(instance?.proxy?.$el)) return
 
         watcher = new CloseWatcher()
         watcher.addEventListener('close', onClose)

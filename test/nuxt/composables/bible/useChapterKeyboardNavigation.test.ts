@@ -165,27 +165,13 @@ describe('useChapterKeyboardNavigation', () => {
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('ignores arrows while a DaisyUI modal toggle is checked', async () => {
+  it('navigates again once the dialog is closed', async () => {
     await mountNavigation()
 
-    const toggle = document.createElement('input')
-    toggle.type = 'checkbox'
-    toggle.className = 'modal-toggle'
-    toggle.checked = true
-    document.body.appendChild(toggle)
-
-    pressKey('ArrowRight')
-
-    expect(push).not.toHaveBeenCalled()
-  })
-
-  it('navigates again once the DaisyUI modal is closed', async () => {
-    await mountNavigation()
-
-    const toggle = document.createElement('input')
-    toggle.type = 'checkbox'
-    toggle.className = 'modal-toggle'
-    document.body.appendChild(toggle)
+    const dialog = document.createElement('dialog')
+    dialog.setAttribute('open', '')
+    document.body.appendChild(dialog)
+    dialog.removeAttribute('open')
 
     pressKey('ArrowRight')
 
