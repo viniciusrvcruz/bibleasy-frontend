@@ -14,11 +14,11 @@ mockComponent('Icon', {
 
 mockComponent('Popover', {
   emits: ['show', 'hide'],
-  setup(_props, { emit, expose }) {
+  setup(_props, { emit, expose, slots }) {
     hide.mockImplementation(() => emit('hide'))
     expose({ toggle: () => emit('show'), hide })
 
-    return () => h('div')
+    return () => h('div', slots.default?.())
   },
 })
 
@@ -60,6 +60,15 @@ describe('header popovers', () => {
 
     expect(hide).toHaveBeenCalledOnce()
     expect(watchers[0]!.destroy).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
+  it('offers the contribute page in the help menu and closes on click', async () => {
+    const wrapper = await mountSuspended(HelpDropdown)
+
+    await wrapper.find('a[href="/help/contribute"]').trigger('click')
+
+    expect(hide).toHaveBeenCalledOnce()
     wrapper.unmount()
   })
 })

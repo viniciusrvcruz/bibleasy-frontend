@@ -38,7 +38,7 @@ const popularBooks = computed(() =>
           Por onde começar a leitura
         </h2>
         <p class="mt-2 max-w-md text-base-content/70">
-          Selecione um livro para começar a ler.
+          Gênesis conta como tudo começou, os Salmos ensinam a orar e João apresenta quem é Jesus. Escolha um e leia o primeiro capítulo.
         </p>
       </div>
       <BibleLastChapterLink class="btn gap-1 border-0 bg-base-100 pe-3 hover:bg-base-200">

@@ -13,15 +13,15 @@ const versionsLabel = computed(() => {
     <div class="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-14">
       <div class="min-w-0 lg:flex-1">
         <p class="text-xs font-bold uppercase tracking-wider text-base-content/60 sm:text-sm">
-          Bíblia online · Open source
+          Bíblia online
         </p>
 
         <h1 class="mt-3 text-[2.25rem] font-bold leading-[1.04] tracking-tight sm:mt-4 sm:text-5xl lg:text-[4rem]">
-          Leia a Bíblia de forma fácil e intuitiva.
+          Abra a Bíblia hoje. Continue amanhã.
         </h1>
 
         <p class="mt-3 max-w-md leading-relaxed text-base-content/70 sm:mt-5 sm:text-lg">
-          O código é aberto: você pode usar, estudar e contribuir.
+          Comece por um capítulo. São poucos minutos de leitura, e o Bibleasy guarda onde você parou para a próxima vez.
         </p>
 
         <div class="mt-6 flex gap-3 sm:mt-8">
@@ -41,7 +41,7 @@ const versionsLabel = computed(() => {
         </div>
 
         <p class="mt-8 hidden text-sm font-semibold text-base-content/60 sm:block">
-          {{ versionsLabel }} · Gratuito · Open source
+          {{ versionsLabel }} · Gratuito · Sem cadastro
         </p>
       </div>
 

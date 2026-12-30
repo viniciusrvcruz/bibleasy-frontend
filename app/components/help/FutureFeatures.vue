@@ -11,8 +11,7 @@ const supportModal = useSupportModal()
       </h2>
       <div class="space-y-4">
         <p>
-          Estamos sempre trabalhando para melhorar sua experiência de leitura. 
-          As seguintes funcionalidades estão planejadas para futuras atualizações:
+          O que estamos preparando para acompanhar você na leitura da Bíblia:
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="card bg-base-200 rounded-group">
