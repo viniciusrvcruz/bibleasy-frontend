@@ -6,14 +6,14 @@ import { usePopoverCloseWatcher } from '~/composables/usePopoverCloseWatcher'
 let watchers: EventTarget[] = []
 const onClose = vi.fn()
 
-async function mountPopover(open = true) {
+async function mountPopover(open = true, attachTo?: HTMLElement) {
   const isOpen = ref(false)
   const wrapper = await mountSuspended(defineComponent({
     setup() {
       usePopoverCloseWatcher({ isOpen: () => isOpen.value, onClose })
       return () => h('div')
     },
-  }))
+  }), { attachTo })
   isOpen.value = open
   await nextTick()
 
@@ -85,6 +85,20 @@ describe('usePopoverCloseWatcher', () => {
     dialog.remove()
     expect(press('Escape')).toBe(true)
     wrapper.unmount()
+  })
+
+  it('takes Escape and the back button before the dialog it is inside of', async () => {
+    const dialog = document.createElement('dialog')
+    dialog.setAttribute('open', '')
+    document.body.append(dialog)
+    const { wrapper } = await mountPopover(true, dialog)
+
+    expect(watchers).toHaveLength(1)
+    expect(press('Escape')).toBe(true)
+    expect(onClose).toHaveBeenCalledOnce()
+
+    wrapper.unmount()
+    dialog.remove()
   })
 
   it('leaves the other keys alone', async () => {

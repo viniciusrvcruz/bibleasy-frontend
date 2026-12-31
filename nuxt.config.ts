@@ -44,7 +44,7 @@ export default defineNuxtConfig({
       name: 'Bibleasy',
       short_name: 'Bibleasy',
       description:
-        'Leia a Bíblia online de forma fácil e intuitiva. Acesse diferentes versões, personalize sua experiência e encontre qualquer versículo rapidamente.',
+        'Leia a Bíblia online e de graça, no seu ritmo. Compare versões, ajuste a letra e continue de onde parou, no celular ou no computador.',
       lang: 'pt-BR',
       start_url: '/',
       display: 'standalone',
@@ -119,7 +119,7 @@ export default defineNuxtConfig({
   site: {
     url: 'https://bibleasy.com',
     name: 'Bibleasy',
-    description: 'Leia a Bíblia online de forma fácil e intuitiva. Acesse diferentes versões, personalize sua experiência e encontre qualquer versículo rapidamente.',
+    description: 'Leia a Bíblia online e de graça, no seu ritmo. Compare versões, ajuste a letra e continue de onde parou, no celular ou no computador.',
     defaultLocale: 'pt-BR',
   },
 
@@ -134,7 +134,7 @@ export default defineNuxtConfig({
     enabled: true,
     defaults: {
       url: 'https://bibleasy.com/logo.png',
-      alt: 'Bibleasy - Bíblia Online Fácil e Gratuita',
+      alt: 'Bibleasy - Bíblia Online Gratuita para Ler Todos os Dias',
     },
   },
 
@@ -172,7 +172,7 @@ export default defineNuxtConfig({
         { property: 'og:image', content: 'https://bibleasy.com/logo.png' },
         { property: 'og:image:width', content: '215' },
         { property: 'og:image:height', content: '215' },
-        { property: 'og:image:alt', content: 'Bibleasy - Bíblia Online Fácil e Gratuita' },
+        { property: 'og:image:alt', content: 'Bibleasy - Bíblia Online Gratuita para Ler Todos os Dias' },
         { name: 'twitter:image', content: 'https://bibleasy.com/logo.png' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:site', content: '@Bibleasy' },

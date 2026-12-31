@@ -10,7 +10,7 @@ const canonicalUrl = `${requestURL.origin}${route.fullPath}`
 
 useSeoMeta({
   ogImage: 'https://bibleasy.com/logo.png',
-  ogImageAlt: 'Bibleasy - Bíblia Online Fácil e Gratuita',
+  ogImageAlt: 'Bibleasy - Bíblia Online Gratuita para Ler Todos os Dias',
   ogImageWidth: 215,
   ogImageHeight: 215,
   ogUrl: canonicalUrl,

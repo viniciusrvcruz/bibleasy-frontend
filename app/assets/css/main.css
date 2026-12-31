@@ -256,8 +256,7 @@ body {
  */
 :root:has(.modal[open]),
 :root:has(.modal.modal-open),
-:root:has(.modal:target),
-:root:has(.modal-toggle:checked + .modal) {
+:root:has(.modal:target) {
   animation: none !important;
   animation-timeline: auto !important;
   --page-scroll-transition: none;

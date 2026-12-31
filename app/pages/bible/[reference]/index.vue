@@ -69,7 +69,7 @@ const pageTitle = computed(() =>
 )
 const pageDescription = computed(() =>
   chapterData.value
-    ? `Leia ${bookName.value} capítulo ${chapterNumber.value} na versão ${version.name}. Acesse a Bíblia online gratuitamente com interface fácil e intuitiva.`
+    ? `Leia ${bookName.value} capítulo ${chapterNumber.value} na versão ${version.name}. Compare com outras versões e siga para o próximo capítulo, de graça, no Bibleasy.`
     : `O capítulo solicitado não está disponível nesta versão. Selecione outra versão da Bíblia.`
 )
 

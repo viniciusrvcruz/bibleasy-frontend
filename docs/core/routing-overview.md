@@ -10,6 +10,7 @@ Mapa de rotas file-based (`app/pages/`). Detalhes de URL bíblica ficam no domí
 | `/bible` | `pages/bible/index.vue` | [Bible](../domains/bible/overview.md) | Redirect → último capítulo ou João 1 |
 | `/bible/[reference]` | `pages/bible/[reference]/index.vue` | Bible | Leitor de capítulo |
 | `/help` | `pages/help/index.vue` | [Help](../domains/help/help-center.md) | Central de ajuda |
+| `/help/contribute` | `pages/help/contribute/index.vue` | [Help](../domains/help/help-center.md#página-de-contribuição) | Como contribuir |
 
 ## Layout compartilhado
 

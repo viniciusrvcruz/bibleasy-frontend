@@ -23,6 +23,7 @@ Padrões de SEO **transversais**. Copy e schema específicos ficam em cada page/
 | `/` | `WebSite`, `WebPage`, `ItemList` — [Home](../domains/home/landing-page.md) |
 | `/bible/[reference]` | `WebPage`, `Article` — [Chapter reader](../domains/bible/chapter-reader.md) |
 | `/help` | `FAQPage` — [Help center](../domains/help/help-center.md) |
+| `/help/contribute` | `WebPage` — [Help center](../domains/help/help-center.md#página-de-contribuição) |
 
 Idioma visível e meta: **pt-BR** (`inLanguage: 'pt-BR'` onde aplicável).
 
@@ -36,7 +37,7 @@ Entradas hoje:
 
 | `loc` | Origem |
 |-------|--------|
-| `/`, `/help` | Fixas na função |
+| `/`, `/help`, `/help/contribute` | Fixas na função |
 | `/bible/{book}.{chapter}` | Loop em `BOOKS` — domínio Bible |
 
 Detalhes das URLs de capítulo: [Catalog and metadata](../domains/bible/catalog-and-metadata.md).

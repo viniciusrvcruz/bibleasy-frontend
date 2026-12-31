@@ -42,11 +42,9 @@ function appendFocusedInput() {
 }
 
 function appendOpenModal() {
-  const toggle = document.createElement('input')
-  toggle.type = 'checkbox'
-  toggle.className = 'modal-toggle'
-  toggle.checked = true
-  document.body.appendChild(toggle)
+  const dialog = document.createElement('dialog')
+  dialog.setAttribute('open', '')
+  document.body.appendChild(dialog)
 }
 
 afterEach(() => {
