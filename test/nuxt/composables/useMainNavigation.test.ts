@@ -27,8 +27,8 @@ describe('useMainNavigation', () => {
     expect(nav.isHelpActive.value).toBe(false)
   })
 
-  it('marks Ajuda on the help page', async () => {
-    const nav = await visit('/help')
+  it.each(['/help', '/help/contribute'])('marks Ajuda on %s', async (path) => {
+    const nav = await visit(path)
 
     expect(nav.isHelpActive.value).toBe(true)
     expect(nav.isHomeActive.value).toBe(false)

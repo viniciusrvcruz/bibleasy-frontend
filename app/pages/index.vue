@@ -1,12 +1,12 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'Bibleasy - Leia a Bíblia Online de Forma Fácil e Intuitiva',
-  description: 'Leia a Bíblia online gratuitamente com interface fácil. Acesse diferentes versões, personalize temas, busque versículos e leia em qualquer dispositivo.',
-  ogTitle: 'Bibleasy - Bíblia Online Fácil e Gratuita',
-  ogDescription: 'Explore as Escrituras com uma interface bonita e fácil de usar. Diferentes versões da Bíblia, personalização de temas e busca rápida de versículos.',
+  title: 'Bíblia Online Gratuita para Ler Todos os Dias',
+  description: 'Leia a Bíblia online e de graça, no seu ritmo. Compare versões, ajuste a letra e continue de onde parou, no celular ou no computador.',
+  ogTitle: 'Bibleasy - Bíblia Online Gratuita para Ler Todos os Dias',
+  ogDescription: 'Abra a Bíblia hoje e continue amanhã. Um capítulo leva poucos minutos, e o Bibleasy guarda onde você parou.',
   ogType: 'website',
-  twitterTitle: 'Bibleasy - Bíblia Online Fácil e Gratuita',
-  twitterDescription: 'Leia a Bíblia online gratuitamente. Interface fácil, múltiplas versões e personalização completa.',
+  twitterTitle: 'Bibleasy - Bíblia Online Gratuita para Ler Todos os Dias',
+  twitterDescription: 'Abra a Bíblia hoje e continue amanhã. Um capítulo leva poucos minutos, e o Bibleasy guarda onde você parou.',
 })
 
 const { lastChapterUrl } = useNavigateToBible()
@@ -16,12 +16,12 @@ const siteUrl = useSiteConfig().url ?? 'https://bibleasy.com'
 useSchemaOrg([
   defineWebSite({
     name: 'Bibleasy',
-    description: 'Leia a Bíblia online de forma fácil e intuitiva',
+    description: 'Bíblia online e gratuita para ler todos os dias, no seu ritmo.',
   }),
   defineWebPage({
     '@type': 'WebPage',
     name: 'Página Inicial',
-    description: 'Leia a Bíblia online gratuitamente com interface fácil e intuitiva.',
+    description: 'Comece a ler a Bíblia ou continue do capítulo em que você parou.',
   }),
   defineItemList({
     name: 'Navegação principal',

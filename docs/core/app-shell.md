@@ -46,7 +46,7 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 | `lg+` | `LayoutHeader` no topo |
 
 - O breakpoint `tablet` é `--breakpoint-tablet` no `@theme` de `main.css`. Mudar a largura é mudar só esse valor: a variante `tablet:` e as regras de CSS acompanham.
-- Barra: **Início**, **Bíblia**, **Ajuda** (mesmo menu do botão de ajuda do header: feedback + central de ajuda) e **Mais**. O ativo de cada item vem de `useMainNavigation()`, o mesmo que o header usa.
+- Barra: **Início**, **Bíblia**, **Ajuda** (mesmo menu do botão de ajuda do header: feedback, central de ajuda e como contribuir) e **Mais**. O ativo de cada item vem de `useMainNavigation()`, o mesmo que o header usa.
 - **Mais** abre `LayoutMoreSheet`, um modal DaisyUI que sobe de baixo (`modal-bottom`), com tema, conta e links dos repositórios. Tema e conta reaproveitam os popovers do header.
 - `--bottom-nav-space` é o espaço que a barra ocupa embaixo (0 no `lg+`). As pages ganham esse respiro pelo espaçador do layout; o leitor não, porque ocupa a tela inteira e calcula o próprio espaço. Quem flutua acima da barra usa essa variável.
 - Fora do leitor a barra fica sempre visível; no leitor ela some com o hide-on-scroll ([Chapter reader](../domains/bible/chapter-reader.md)).

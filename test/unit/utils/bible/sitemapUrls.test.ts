@@ -7,6 +7,7 @@ describe('buildSitemapEntries', () => {
 
     expect(locations).toContain('/')
     expect(locations).toContain('/help')
+    expect(locations).toContain('/help/contribute')
     expect(locations).toContain('/bible/gen.1')
     expect(locations).toContain('/bible/rev.22')
   })
