@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'Central de Ajuda | Bibleasy',
+  title: 'Central de Ajuda',
   description: 'Encontre respostas para suas dúvidas sobre como usar o Bibleasy. Aprenda a personalizar temas, usar a busca de versículos e muito mais.',
   ogTitle: 'Central de Ajuda | Bibleasy',
   ogDescription: 'Guia completo de como usar o Bibleasy. Personalização, busca de versículos, perguntas frequentes e funcionalidades futuras.',

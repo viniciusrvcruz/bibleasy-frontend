@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const features = [
-  { icon: 'book_open' as const, title: 'Navegação Intuitiva', desc: 'Encontre qualquer livro, capítulo ou versículo em segundos. Interface limpa e organizada para você focar na leitura.' },
-  { icon: 'compare' as const, title: 'Múltiplas Versões', desc: 'Acesse diferentes traduções da Bíblia. Troque entre versões a qualquer momento.' },
-  { icon: 'palette' as const, title: 'Personalização Total', desc: 'Escolha entre dezenas de temas e cores. Ajuste fonte e tamanho do texto ao seu gosto.' },
-  { icon: 'search' as const, title: 'Busca Instantânea', desc: 'Encontre qualquer passagem pelo livro, capítulo e versículo. Digite o nome do livro e navegue em segundos.' },
-  { icon: 'globe' as const, title: 'Leia em Qualquer Lugar', desc: 'Funciona perfeitamente em celular, tablet ou computador. Leia a qualquer hora, em qualquer lugar.' },
-  { icon: 'history' as const, title: 'Histórico de Leitura', desc: 'Continue de onde parou automaticamente. Acesse seu histórico de capítulos lidos recentemente.' },
+  { icon: 'book_open' as const, title: 'Só você e o texto', desc: 'Abra o capítulo em tela cheia e leia sem nada em volta disputando sua atenção.' },
+  { icon: 'compare' as const, title: 'O mesmo versículo em outras palavras', desc: 'Travou em um trecho difícil? Compare as traduções e veja o que cada uma ajuda a entender.' },
+  { icon: 'palette' as const, title: 'Confortável para os olhos', desc: 'Aumente a letra, troque a fonte e escolha um tema claro para a manhã ou escuro para antes de dormir.' },
+  { icon: 'search' as const, title: 'Ache a passagem a tempo', desc: 'Alguém citou um versículo no culto ou no estudo? Busque pelo livro, capítulo e número e acompanhe a leitura.' },
+  { icon: 'globe' as const, title: 'Cabe nos intervalos do dia', desc: 'No ônibus, na fila ou na mesa do café: abra no navegador do celular, do tablet ou do computador e leia.' },
+  { icon: 'history' as const, title: 'Continue de onde parou', desc: 'Ao voltar, você cai no último capítulo aberto. O histórico guarda os que você leu recentemente.' },
 ]
 </script>
 
@@ -17,10 +17,10 @@ const features = [
           Recursos
         </p>
         <h2 class="mt-2 text-3xl font-bold leading-tight md:text-4xl">
-          Tudo que você precisa
+          Menos distração, mais leitura
         </h2>
         <p class="mt-3 leading-relaxed text-base-content/70">
-          Uma plataforma completa para sua leitura bíblica diária.
+          O hábito de ler a Bíblia se constrói aos poucos. Estes recursos ajudam você a voltar todos os dias.
         </p>
       </div>
 

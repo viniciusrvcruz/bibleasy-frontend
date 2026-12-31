@@ -1,12 +1,13 @@
 # Help center
 
-Domínio **Help** — rota `/help`, documentação in-app e suporte.
+Domínio **Help** — rotas `/help` e `/help/contribute`, documentação in-app e suporte.
 
 ## Rota e arquivo
 
 | Rota | Arquivo |
 |------|---------|
 | `/help` | `app/pages/help/index.vue` |
+| `/help/contribute` | `app/pages/help/contribute/index.vue` |
 
 ## Estrutura da page
 
@@ -23,6 +24,12 @@ Single page com âncoras internas:
 Navegação rápida: grid de cards no topo com `navigationItems`.
 
 Pasta: `app/components/help/`.
+
+## Página de contribuição
+
+`/help/contribute` é o **único lugar do app que fala em contribuir**. Quem lê a Bíblia é maioria e não deve ser abordado com isso, então o convite só aparece para quem abre o menu de ajuda (`HelpDropdown`). Home e leitor não pedem contribuição nem listam contribuidores.
+
+Os links dos repositórios (`SharedSocialLinks`) ficam nessa página e no "Mais"; a home tem o link do frontend. O fim de cada capítulo não tem link de repositório.
 
 ## Modal de suporte (global)
 
@@ -55,9 +62,9 @@ Usa [HTTP layer](../../core/http-layer.md) — `useApi().post` com `FormData` (s
 ## SEO
 
 - `useSeoMeta` — Central de Ajuda pt-BR
-- `useSchemaOrg` — `FAQPage`
+- `useSchemaOrg` — `FAQPage` em `/help`, `WebPage` em `/help/contribute`
 
-Sitemap: entrada `/help` em `buildSitemapEntries()` — ver [SEO](../../core/seo.md).
+Sitemap: entradas `/help` e `/help/contribute` em `buildSitemapEntries()` — ver [SEO](../../core/seo.md).
 
 ## Conteúdo vs Bible
 

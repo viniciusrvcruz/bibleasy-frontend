@@ -3,10 +3,10 @@
     <div class="flex flex-col gap-8 rounded-sheet bg-base-100 px-6 py-10 md:flex-row md:items-center md:justify-between md:px-12 md:py-12">
       <div class="max-w-md">
         <h2 class="text-3xl font-bold md:text-4xl">
-          Pronto para ler?
+          Sua leitura de hoje começa aqui
         </h2>
         <p class="mt-3 leading-relaxed text-base-content/70 md:text-lg">
-          O projeto é aberto: código no GitHub, melhorias e ideias são bem-vindas.
+          Volte ao capítulo em que você parou ou comece um livro que ainda não leu.
         </p>
       </div>
       <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
