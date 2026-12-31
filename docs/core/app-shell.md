@@ -47,7 +47,7 @@ Hoje o layout também **bootstrapa o catálogo bíblico** (versões + livros). I
 
 - O breakpoint `tablet` é `--breakpoint-tablet` no `@theme` de `main.css`. Mudar a largura é mudar só esse valor: a variante `tablet:` e as regras de CSS acompanham.
 - Barra: **Início**, **Bíblia**, **Ajuda** (mesmo menu do botão de ajuda do header: feedback, central de ajuda e como contribuir) e **Mais**. O ativo de cada item vem de `useMainNavigation()`, o mesmo que o header usa.
-- **Mais** abre `LayoutMoreSheet`, um modal DaisyUI que sobe de baixo (`modal-bottom`), com tema, conta e links dos repositórios. Tema e conta reaproveitam os popovers do header.
+- **Mais** abre `LayoutMoreSheet`, um `<dialog>` que sobe de baixo (`modal-bottom`), com tema, conta e links dos repositórios. Tema e conta reaproveitam os popovers do header, renderizados dentro do `<dialog>` (`append-to="self"`): no `<body>` ficariam atrás dele e sem receber cliques.
 - `--bottom-nav-space` é o espaço que a barra ocupa embaixo (0 no `lg+`). As pages ganham esse respiro pelo espaçador do layout; o leitor não, porque ocupa a tela inteira e calcula o próprio espaço. Quem flutua acima da barra usa essa variável.
 - Fora do leitor a barra fica sempre visível; no leitor ela some com o hide-on-scroll ([Chapter reader](../domains/bible/chapter-reader.md)).
 - O viewport tem `viewport-fit=cover` (`app.head.viewport` no `nuxt.config.ts`): a página vai até baixo do notch e da barra de gestos do iPhone. Por isso:
@@ -81,9 +81,8 @@ Guardas que todo atalho global precisa ter:
 No Android, o botão (ou gesto) de voltar fecha um `<dialog>` aberto em vez de voltar uma página. Para um elemento que não é `<dialog>` ter o mesmo comportamento, use `useCloseWatcher({ enabled, onClose })` (`app/composables/useCloseWatcher.ts`), como o painel de versículos selecionados.
 
 - Usa a API `CloseWatcher` do navegador: o que abriu por último fecha primeiro, e o `Esc` também conta como pedido de fechar. Não cria entrada no histórico, então não interfere no `vue-router`.
-- O navegador não conhece os modais DaisyUI de checkbox nem os `Popover` do PrimeVue. Um que possa abrir por cima de algo com `useCloseWatcher` precisa do seu próprio; senão, o pedido fecha o que está atrás dele. Também precisa cancelar o `Esc` que ele mesmo trata, porque o navegador só escolhe quem fechar depois do `keydown`, quando ele já fechou:
-  - **"Mais":** `useCloseWatcher` + `preventDefault` no `Esc`, que ignora quando um popover aberto por cima já o tratou.
-  - **`Popover` do PrimeVue:** `usePopoverCloseWatcher({ isOpen, onClose })` (`app/composables/usePopoverCloseWatcher.ts`), que faz as duas coisas. Com um `<dialog>` aberto por cima do popover, o `Esc` fica para o dialog.
+- O navegador não conhece os `Popover` do PrimeVue. Um que possa abrir por cima de algo com `useCloseWatcher` precisa do seu próprio; senão, o pedido fecha o que está atrás dele. Também precisa cancelar o `Esc` que ele mesmo trata, porque o navegador só escolhe quem fechar depois do `keydown`, quando ele já fechou. `usePopoverCloseWatcher({ isOpen, onClose })` (`app/composables/usePopoverCloseWatcher.ts`) faz as duas coisas.
+- Popover e `<dialog>` abertos juntos: quem está por cima fecha primeiro. Com o `<dialog>` por cima do popover, o `Esc` fica para o dialog; com o popover **dentro** do `<dialog>` (Tema e Conta no "Mais", filtro do "Comparar versões" no celular), fica para o popover. Quem decide é `isDialogOpenOver()` (`app/composables/useCloseWatcher.ts`), pela posição do componente no DOM.
 - Onde a API não existe (Safari), voltar continua navegando.
 
 ## SEO global

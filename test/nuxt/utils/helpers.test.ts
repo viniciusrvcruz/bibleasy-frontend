@@ -30,26 +30,12 @@ describe('isInputFocused', () => {
 
 describe('isModalOpen', () => {
   it('returns false when no modal is open', () => {
-    const closedToggle = document.createElement('input')
-    closedToggle.type = 'checkbox'
-    closedToggle.className = 'modal-toggle'
-    document.body.appendChild(closedToggle)
+    const closedDialog = document.createElement('dialog')
+    document.body.appendChild(closedDialog)
 
     expect(isModalOpen()).toBe(false)
 
-    closedToggle.remove()
-  })
-
-  it('returns true when a DaisyUI checkbox modal is checked', () => {
-    const toggle = document.createElement('input')
-    toggle.type = 'checkbox'
-    toggle.className = 'modal-toggle'
-    toggle.checked = true
-    document.body.appendChild(toggle)
-
-    expect(isModalOpen()).toBe(true)
-
-    toggle.remove()
+    closedDialog.remove()
   })
 
   it('returns true when a <dialog> is open', () => {
